@@ -346,6 +346,14 @@ function buildPluginPanel(parentEl) {
       <span class="tl-toggle-hint" style="font-size:11px;color:#888;font-weight:normal;">▸ Expand</span>
     </summary>
     <div class="tl-body" style="padding:0 10px 10px;">
+      <div style="display:flex;gap:6px;align-items:center;margin:8px 0 10px;flex-wrap:wrap;">
+        <button id="tl-sync-official" style="padding:6px 14px;border:none;border-radius:4px;background:#3a7d5c;color:#fff;cursor:pointer;font-weight:bold;font-size:12px;">Sync Official Translation</button>
+        <select id="tl-sync-mode" style="padding:5px 6px;border:1px solid #555;border-radius:4px;background:#2a2a2a;color:#ddd;font-size:12px;">
+          <option value="fill">Fill Missing Only</option>
+          <option value="align">Force Align Official</option>
+        </select>
+        <span id="tl-sync-status" style="font-size:11px;color:#888;"></span>
+      </div>
       <div style="margin-bottom:6px;color:#aaa;font-size:12px;">Uncheck to disable node translation for a plugin. Click Save & Reload to apply.</div>
       <input type="text" placeholder="Search plugins..." id="tl-plugin-search"
         style="width:100%;padding:5px 8px;margin-bottom:6px;border:1px solid #555;border-radius:4px;background:#2a2a2a;color:#ddd;box-sizing:border-box;outline:none;" />
@@ -367,6 +375,51 @@ function buildPluginPanel(parentEl) {
   const menuT_ph = window.__UiTranslated?.Menu || {};
   searchEl.placeholder = menuT_ph["Search plugins..."] || "Search plugins...";
   const statusEl = panel.querySelector("#tl-status");
+
+  // 同步官方最新翻译：拉取官方语言包后合并进本插件字典
+  // 仅补缺失为默认；强制对齐会覆盖与官方措辞不同的已有词条
+  const syncBtn = panel.querySelector("#tl-sync-official");
+  const syncModeEl = panel.querySelector("#tl-sync-mode");
+  const syncStatusEl = panel.querySelector("#tl-sync-status");
+  syncBtn.addEventListener("click", async () => {
+    const menuT_s = window.__UiTranslated?.Menu || {};
+    const tr = (key) => menuT_s[key] || key;
+
+    syncBtn.disabled = true;
+    syncBtn.style.opacity = "0.6";
+    syncStatusEl.style.color = "#888";
+    syncStatusEl.textContent = tr("Syncing official translation...");
+
+    try {
+      const fd = new FormData();
+      fd.append("mode", syncModeEl.value || "fill");
+      const resp = await fetch("./translation_node/sync_official", { method: "POST", body: fd });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) throw new Error(data.error || resp.statusText);
+
+      const parts = [];
+      if (data.ui_terms_added) parts.push(`${tr("UI terms added")}: ${data.ui_terms_added}`);
+      if (data.ui_terms_updated) parts.push(`${tr("UI terms updated")}: ${data.ui_terms_updated}`);
+      if (data.node_classes_added) parts.push(`${tr("Node classes added")}: ${data.node_classes_added}`);
+      if (data.node_fields_added) parts.push(`${tr("Node fields added")}: ${data.node_fields_added}`);
+      if (data.node_fields_overwritten) parts.push(`${tr("Node fields updated")}: ${data.node_fields_overwritten}`);
+
+      syncStatusEl.style.color = "#4caf7d";
+      syncStatusEl.textContent = parts.length
+        ? `${tr("Sync completed")} - ${parts.join(", ")}`
+        : tr("Sync completed - already up to date");
+
+      // 字典已更新：强制重新拉取并刷新界面译文
+      await window.__UiUtils?.switchLocale?.(currentConfig.locale);
+    } catch (e) {
+      syncStatusEl.style.color = "#e05555";
+      syncStatusEl.textContent = `${tr("Sync failed")}: ${e?.message || e}`;
+      error("同步官方翻译失败:", e);
+    } finally {
+      syncBtn.disabled = false;
+      syncBtn.style.opacity = "";
+    }
+  });
 
   // 先显示加载状态
   statusEl.textContent = "Loading plugin list...";

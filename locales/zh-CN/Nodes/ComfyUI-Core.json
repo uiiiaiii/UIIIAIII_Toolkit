@@ -85,10 +85,10 @@
         "inputs": {
             "audio": "音频",
             "control_after_generate": "生成后控制",
-            "files": "音频文件",
+            "files": "文件",
             "images": "图像",
             "model": "模型",
-            "prompt": "提示词",
+            "prompt": "提示",
             "seed": "种子",
             "system_prompt": "系统提示词",
             "video": "视频"
@@ -107,17 +107,20 @@
     },
     "HeyGenDecisionYesNo": {
         "title": "HeyGen 决策（是/否）",
-        "description": "针对文本、图像、音频或视频提出一个是/否问题。将 `result` 连接到 If/Else Switch 节点以在两条路径之间选择。",
+        "description": "针对文本、图像、音频或视频提出是/否问题。将 `result` 连接到 If/Else Switch 节点，以在两条路径之间进行选择。",
         "inputs": {
             "model": "模型",
             "question": "问题",
             "threshold": "阈值",
-            "images": "图片",
+            "images": "图像",
             "audio_1": "音频_1",
             "video_1": "视频_1",
             "text": "文本"
         },
         "outputs": {
+            "0": "结果",
+            "1": "答案",
+            "2": "概率",
             "answer": "答案",
             "probability": "概率",
             "result": "人脸解析结果"
@@ -142,17 +145,20 @@
     },
     "GeminiDecisionChoice": {
         "title": "Google Gemini 决策（选择）",
-        "description": "针对文本、图像、音频或视频从你的选项中选择一个。将 `choice` 连接到输入携带选项名称的 Branch 节点，或使用 `option_index`。",
+        "description": "从文本、图像、音频或视频的选项中选择一个。将 `choice` 连接到分支节点，其输入携带选项名称；或使用 `option_index`。",
         "inputs": {
             "model": "模型",
             "question": "问题",
-            "options": "ReActor设置组",
-            "images": "图片",
+            "options": "选项",
+            "images": "图像",
             "audio": "音频",
             "video": "视频",
             "text": "文本"
         },
         "outputs": {
+            "0": "选择",
+            "1": "选项索引",
+            "2": "置信度",
             "choice": "选择",
             "option_index": "选项索引",
             "confidence": "置信度"
@@ -187,7 +193,11 @@
         "inputs": {
             "audio": "音频",
             "audio_inject_scale": "音频注入比例",
-            "video_frames": "帧数"
+            "video_frames": "视频帧"
+        },
+        "outputs": {
+            "0": "音频编码器输出",
+            "1": "fps字符串"
         }
     },
     "MiniMaxH3EasySelectedVideoContext": {
@@ -252,14 +262,16 @@
     },
     "GeminiDecisionPickImage": {
         "title": "Google Gemini 决策（选择图像）",
-        "description": "从一批图像中选择一张。将 `index` 连接到 Get Image from Batch 以保留所选图像。",
+        "description": "从一个批次中选择一张图像。将 `index` 连接到“从批次获取图像”以保留所选图像。",
         "inputs": {
             "model": "模型",
             "question": "问题",
-            "images": "图片",
+            "images": "图像",
             "text": "文本"
         },
         "outputs": {
+            "0": "索引",
+            "1": "置信度",
             "index": "索引",
             "confidence": "置信度"
         },
@@ -310,7 +322,7 @@
             "image": "图像",
             "max_images": "最大图片数",
             "model": "模型",
-            "prompt": "提示词",
+            "prompt": "提示",
             "seed": "种子",
             "sequential_image_generation": "顺序图像生成",
             "size_preset": "尺寸预设",
@@ -361,7 +373,7 @@
         }
     },
     "SDPoseFaceBBoxes": {
-        "title": "SDPose 面部边界框",
+        "title": "SDPoseFaceBBoxes",
         "inputs": {
             "keypoints": "关键点",
             "scale": "规模",
@@ -380,12 +392,12 @@
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
-            "files": "音频文件",
+            "files": "文件",
             "images": "图像",
             "model": "模型",
             "prompt": "提示词",
             "resolution": "分辨率",
-            "response_modalities": "响应模态",
+            "response_modalities": "响应模式",
             "seed": "种子",
             "system_prompt": "系统提示词",
             "thinking_level": "思考层级"
@@ -521,7 +533,7 @@
         }
     },
     "ColorTransfer": {
-        "title": "转移颜色",
+        "title": "ColorTransfer",
         "inputs": {
             "source_stats": "源统计",
             "source_stats_target_index": "源统计目标索引",
@@ -547,6 +559,7 @@
     "CFGZeroStar": {
         "title": "CFGZeroStar",
         "outputs": {
+            "0": "模型",
             "patched_model": "模型"
         },
         "inputs": {
@@ -554,7 +567,7 @@
         }
     },
     "OpenAIGPTImageSVGNode": {
-        "title": "OpenAI GPT Image 2.6 SVG",
+        "title": "OpenAI GPT 图像 2.6 SVG",
         "description": "通过 OpenAI 的 GPT Image 端点生成 SVG。",
         "inputs": {
             "control_after_generate": "生成后控制",
@@ -563,7 +576,7 @@
             "model_complexity": "复杂度",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_size": "尺寸"
         }
     },
@@ -574,10 +587,10 @@
             "custom_height": "自定义高度",
             "background": "背景",
             "control_after_generate": "生成后控制",
-            "image": "图像",
+            "image": "参考图像",
             "mask": "遮罩",
             "model": "模型",
-            "n": "图像数量",
+            "n": "数量",
             "prompt": "提示词",
             "quality": "质量",
             "seed": "种子",
@@ -792,17 +805,19 @@
     },
     "HeyGenDecisionScore": {
         "title": "HeyGen 决策（评分）",
-        "description": "对文本、图像、音频或视频按 1 到 10 分进行评分。将 `result` 连接到 If/Else Switch 节点以根据评分执行操作。",
+        "description": "对文本、图像、音频或视频按 1 到 10 分进行评分。将 `result` 连接到 If/Else Switch 节点，以根据评分执行操作。",
         "inputs": {
             "model": "模型",
             "question": "问题",
             "threshold": "阈值",
-            "images": "图片",
+            "images": "图像",
             "audio_1": "音频_1",
             "video_1": "视频_1",
             "text": "文本"
         },
         "outputs": {
+            "0": "结果",
+            "1": "评分",
             "score": "评分",
             "result": "人脸解析结果"
         },
@@ -974,15 +989,15 @@
         "title": "EasyCache",
         "description": "原生 EasyCache 实现。",
         "inputs": {
-            "end_percent": "结束百分比",
+            "end_percent": "结束位置",
             "model": "模型",
             "reuse_threshold": "重用阈值",
-            "start_percent": "起始百分比",
+            "start_percent": "开始位置",
             "verbose": "调试信息"
         }
     },
     "ReferenceTimbreAudio": {
-        "title": "设置参考音频",
+        "title": "ReferenceTimbreAudio",
         "description": "此节点设置音色参考音频（用于 ace step 1.5）",
         "inputs": {
             "conditioning": "条件",
@@ -1116,7 +1131,7 @@
         }
     },
     "SDPoseKeypointExtractor": {
-        "title": "SDPose 关键点提取器",
+        "title": "SDPoseKeypointExtractor",
         "inputs": {
             "model": "模型",
             "vae": "Vae",
@@ -1320,7 +1335,8 @@
             "prompt": "提示词",
             "rendering_speed": "生成速度",
             "resolution": "分辨率",
-            "seed": "种子"
+            "seed": "随机种",
+            "magic_prompt_option": "Magic Prompt"
         }
     },
     "MiniMaxH3EasyMediaSplitter": {
@@ -1459,11 +1475,14 @@
         "description": "通过 OpenRouter 生成文本回复。路由至来自 Anthropic（Claude）、OpenAI（GPT）、Google（Gemini）、xAI（Grok）、Meta（Muse）、DeepSeek、Qwen、Mistral、Z.AI（GLM）、Moonshot（Kimi）和 Perplexity Sonar 的精选热门模型。"
     },
     "ResizeImagesByShorterEdge": {
-        "title": "按短边调整图像大小（已弃用）",
+        "title": "Resize Images by Shorter Edge",
         "description": "调整图像尺寸，使较短边与指定尺寸相同，同时保持宽高比。",
         "inputs": {
             "images": "图像",
             "shorter_edge": "短边"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "MiniMaxH3EasySegmentRefine": {
@@ -1505,18 +1524,18 @@
         "description": "使用 VEED Fabric 将静态图像和语音音轨转换为会说话、口型同步的视频。适用于照片、插画和吉祥物；视频时长与音频相同。"
     },
     "LtxApiVideoReframe": {
-        "title": "LTX Video Reframe",
+        "title": "LTX 视频重新构图",
         "inputs": {
             "placement_x": "放置X坐标",
             "placement_y": "放置Y坐标",
             "placement_width": "放置宽度",
             "control_after_generate": "生成后控制",
-            "placement": "放置方式",
+            "placement": "位置",
             "resolution": "分辨率",
             "seed": "种子",
             "video": "视频"
         },
-        "description": "将视频重新构图为新的分辨率和宽高比。原始视频之外的区域会生成与其相匹配的内容。"
+        "description": "将视频重新构图为新的分辨率和宽高比。原始视频之外的区域会被生成，以与其匹配。"
     },
     "LatentInpaintTTM": {
         "title": "潜空间修复 TTM",
@@ -1551,7 +1570,7 @@
         }
     },
     "SDPoseDrawKeypoints": {
-        "title": "SDPose 绘制关键点",
+        "title": "SDPoseDrawKeypoints",
         "inputs": {
             "draw_face": "绘制面部",
             "face_point_size": "面部点大小",
@@ -1615,13 +1634,17 @@
             "model": "模型",
             "model_patch": "模型补丁",
             "motion_frame_count": "运动帧数",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负向提示",
+            "positive": "正向提示",
             "previous_frames": "前置帧",
             "start_image": "起始图像",
             "width": "宽度"
         },
         "outputs": {
+            "0": "模型",
+            "1": "正向提示",
+            "2": "负向提示",
+            "4": "裁剪图像",
             "latent": "潜空间"
         }
     },
@@ -1644,17 +1667,20 @@
     },
     "GeminiDecisionYesNo": {
         "title": "Google Gemini 决策（是/否）",
-        "description": "针对文本、图像、音频或视频提出一个是/否问题。将 `result` 连接到 If/Else Switch 节点以在两条路径之间选择。",
+        "description": "针对文本、图像、音频或视频提出是/否问题。将 `result` 连接到 If/Else Switch 节点，以在两条路径之间进行选择。",
         "inputs": {
             "model": "模型",
             "question": "问题",
             "threshold": "阈值",
-            "images": "图片",
+            "images": "图像",
             "audio": "音频",
             "video": "视频",
             "text": "文本"
         },
         "outputs": {
+            "0": "结果",
+            "1": "答案",
+            "2": "概率",
             "answer": "答案",
             "probability": "概率",
             "result": "人脸解析结果"
@@ -1840,7 +1866,7 @@
         }
     },
     "QwenImageDiffsynthControlnet": {
-        "title": "应用 Qwen 图像 DiffSynth ControlNet",
+        "title": "QwenImageDiffsynthControlnet",
         "inputs": {
             "vae": "Vae",
             "start_percent": "起始百分比",
@@ -1933,17 +1959,19 @@
     },
     "GeminiDecisionScore": {
         "title": "Google Gemini 决策（评分）",
-        "description": "对文本、图像、音频或视频按 1 到 10 分进行评分。将 `result` 连接到 If/Else Switch 节点以根据评分执行操作。",
+        "description": "为文本、图像、音频或视频按 1 到 10 评分。将 `result` 连接到“如果/否则切换”节点，以根据评分执行操作。",
         "inputs": {
             "model": "模型",
             "question": "问题",
             "threshold": "阈值",
-            "images": "图片",
+            "images": "图像",
             "audio": "音频",
             "video": "视频",
             "text": "文本"
         },
         "outputs": {
+            "0": "结果",
+            "1": "分数",
             "score": "评分",
             "result": "人脸解析结果"
         },
@@ -2054,7 +2082,7 @@
         }
     },
     "VOIDQuadmaskPreprocess": {
-        "title": "VOID 四边形遮罩预处理器",
+        "title": "VOIDQuadmaskPreprocess",
         "inputs": {
             "dilate_width": "膨胀宽度",
             "mask": "遮罩"
@@ -2064,7 +2092,7 @@
         }
     },
     "CropByBBoxes": {
-        "title": "按边界框裁剪",
+        "title": "CropByBBoxes",
         "inputs": {
             "image": "图像",
             "bboxes": "边界框",
@@ -2191,16 +2219,18 @@
             "clip_vision_output": "clip视觉输出",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
+            "negative": "负向",
             "pose_end": "姿态结束步",
             "pose_start": "姿态起始步",
             "pose_strength": "姿态强度",
             "pose_video": "姿态视频",
-            "positive": "正面条件",
+            "positive": "正向",
             "reference_image": "参考图像",
             "width": "宽度"
         },
         "outputs": {
+            "0": "正向",
+            "1": "负向",
             "video_frame_offset": "视频帧偏移",
             "latent": "潜空间"
         }
@@ -2216,12 +2246,15 @@
         }
     },
     "LtxApiVideoAlphaGen": {
-        "title": "LTX Video AlphaGen",
-        "description": "提取与输入视频逐帧匹配的灰度 Alpha 蒙版（白色为前景）。使用 Get Video Components 和 Image To Mask 将其转换为蒙版。不保留音频。",
+        "title": "LTX 视频 AlphaGen",
+        "description": "提取与输入视频逐帧匹配的灰度 Alpha 蒙版（白色为前景）。使用 Get Video Components 和 Image To Mask 将其转换为遮罩。不保留音频。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "seed": "种子",
             "video": "视频"
+        },
+        "outputs": {
+            "0": "蒙版"
         }
     },
     "ModelMemoryUseReportPatch": {
@@ -2511,10 +2544,15 @@
             "images": "图像",
             "num_segments": "片段数量",
             "segment_length": "片段长度"
+        },
+        "outputs": {
+            "0": "关键帧序列",
+            "1": "关键帧掩码",
+            "2": "音频片段"
         }
     },
     "MiniMaxH3SigmaShift": {
-        "title": "ModelSamplingMiniMaxH3",
+        "title": "MiniMax H3 Sigma Shift",
         "inputs": {
             "model": "模型",
             "shift_audio": "音频偏移",
@@ -2531,21 +2569,23 @@
             "clip_vision_output_ref": "clip视觉参考输出",
             "height": "高度",
             "length": "长度",
-            "mask": "遮罩",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "mask": "掩码",
+            "negative": "负向",
+            "positive": "正向",
             "start_image": "起始图像",
             "width": "宽度"
         },
         "outputs": {
+            "0": "正向",
+            "1": "负向",
             "latent": "潜空间"
         }
     },
     "TextGenerateLTX2Prompt": {
-        "title": "生成 LTX2 提示词",
+        "title": "TextGenerateLTX2Prompt",
         "inputs": {
-            "sampling_mode_top_k": "采样模式Top K",
-            "sampling_mode_top_p": "采样模式Top P",
+            "sampling_mode_top_k": "Top K",
+            "sampling_mode_top_p": "Top P",
             "sampling_mode_presence_penalty": "采样模式存在惩罚",
             "clip": "剪辑",
             "use_default_template": "使用默认模板",
@@ -2560,8 +2600,12 @@
             "sampling_mode_seed": "种子",
             "sampling_mode_temperature": "温度",
             "system_prompt": "系统提示词",
-            "thinking": "思考",
+            "thinking": "思考模式",
             "video": "视频"
+        },
+        "outputs": {
+            "0": "生成文本",
+            "1": "思考"
         }
     },
     "ByteDanceSeedAudio": {
@@ -2597,17 +2641,19 @@
     },
     "HeyGenDecisionChoice": {
         "title": "HeyGen 决策（选择）",
-        "description": "针对文本、图像、音频或视频从你的选项中选择一个。将 `choice` 连接到输入携带选项名称的 Branch 节点，或使用 `option_index`。",
+        "description": "为文本、图像、音频或视频选择您的一个选项。将 `choice` 连接到输入携带选项名称的 Branch 节点，或使用 `option_index`。",
         "inputs": {
             "model": "模型",
             "question": "问题",
-            "options": "ReActor设置组",
-            "images": "图片",
+            "options": "选项",
+            "images": "图像",
             "audio_1": "音频_1",
             "video_1": "视频_1",
             "text": "文本"
         },
         "outputs": {
+            "0": "选择",
+            "2": "置信度",
             "choice": "选择",
             "option_index": "选项索引",
             "confidence": "置信度"
@@ -2722,12 +2768,17 @@
         }
     },
     "HunyuanRefinerLatent": {
-        "title": "混元潜空间细化",
+        "title": "HunyuanRefinerLatent",
         "inputs": {
-            "latent": "潜空间",
-            "negative": "负面条件",
+            "latent": "Latent",
+            "negative": "负面",
             "noise_augmentation": "噪声增强",
-            "positive": "正面条件"
+            "positive": "正面"
+        },
+        "outputs": {
+            "0": "正面",
+            "1": "负面",
+            "2": "潜在"
         }
     },
     "VOIDSampler": {
@@ -2753,14 +2804,19 @@
         "inputs": {
             "clip": "剪辑",
             "vae": "Vae",
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "height": "高度",
             "images": "图像",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
             "width": "宽度"
         },
-        "description": "对 Fibo 2.0 提示词、结构化 JSON 字幕或纯文本进行编码。使用图像时，提示词为编辑指令，或为带有 edit_instruction 键的结果 JSON 字幕；连接 vae 后，图像会成为两个输出的参考潜空间。对 latent 输出进行采样，图像会裁剪为结果尺寸。"
+        "description": "对 Fibo 2.0 提示词、结构化 JSON 字幕或纯文本进行编码。使用图像时，提示词为编辑指令，或为带有 edit_instruction 键的结果 JSON 字幕；连接 vae 后，图像会成为两个输出的参考潜空间。对 latent 输出进行采样，图像会裁剪为结果尺寸。",
+        "outputs": {
+            "0": "正面",
+            "1": "负面",
+            "2": "潜空间"
+        }
     },
     "GeminiNanoBanana2V2": {
         "title": "Nano Banana 2.1",
@@ -2784,10 +2840,10 @@
         "description": "通过 Google Vertex API 同步生成或编辑图像。"
     },
     "LTXAVTextEncoderLoader": {
-        "description": "配方：\nltxav：gemma 3 12B 或匹配的 gemma 4 模型",
+        "description": "[Recipes]\n\nltxav: gemma 3 12B",
         "title": "LTXV音频文本编码器加载器",
         "inputs": {
-            "ckpt_name": "Checkpoint名称",
+            "ckpt_name": "ckpt名称",
             "device": "设备",
             "text_encoder": "文本编码器"
         }
@@ -2815,7 +2871,7 @@
             "prompt": "提示词",
             "seed": "种子"
         },
-        "description": "使用 Sonilo Music 1.5 根据文本提示词生成带有人声演唱的歌曲。"
+        "description": "使用 Sonilo Music 1.5 根据文本提示词生成带演唱人声的歌曲。"
     },
     "WanDancerPadKeyframes": {
         "title": "WanDancerPadKeyframes",
@@ -2824,6 +2880,11 @@
             "images": "图像",
             "segment_index": "片段索引",
             "segment_length": "片段长度"
+        },
+        "outputs": {
+            "0": "关键帧序列",
+            "1": "关键帧掩码",
+            "2": "音频片段"
         }
     },
     "APG": {
@@ -2848,14 +2909,18 @@
             "opacity": "不透明度",
             "rotation": "旋转",
             "width": "宽度",
-            "z_index": "层级"
+            "z_index": "层级",
+            "x": "X",
+            "y": "Y"
         }
     },
     "AddNoise": {
         "title": "添加噪波",
         "inputs": {
             "model": "模型",
-            "noise": "噪波"
+            "noise": "噪波",
+            "sigmas": "Sigmas",
+            "latent_image": "Latent"
         }
     },
     "AddTextPrefix": {
@@ -2864,6 +2929,9 @@
         "inputs": {
             "prefix": "前缀",
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "AddTextSuffix": {
@@ -2872,6 +2940,9 @@
         "inputs": {
             "suffix": "后缀",
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "AdjustBrightness": {
@@ -2880,6 +2951,9 @@
         "inputs": {
             "factor": "系数",
             "images": "图像"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "AdjustContrast": {
@@ -2888,6 +2962,9 @@
         "inputs": {
             "factor": "系数",
             "images": "图像"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "AlignYourStepsScheduler": {
@@ -2903,7 +2980,7 @@
         "inputs": {
             "end_percent": "结束百分比",
             "image": "图像",
-            "mask": "遮罩",
+            "mask": "掩码",
             "model": "模型",
             "model_patch": "模型补丁",
             "start_percent": "起始百分比",
@@ -2976,12 +3053,18 @@
     },
     "BakeTextureFromViews": {
         "title": "从视图烘焙纹理",
-        "description": "将图像投影回网格的 UV 布局：使用“渲染网格”渲染，编辑或重新生成图像，然后使用相同的网格和相机进行烘焙。没有任何视图覆盖的纹素会保留网格自身的纹理（或顶点颜色）。输出可用于“将纹理应用到网格”的 base_color，以及表示各视图对每个纹素观察效果的置信度遮罩。使用查看器模型变换生成的渲染无法对齐。",
+        "description": "将图像投影回网格的 UV 布局：使用渲染网格进行渲染，编辑或重新生成图像，然后使用相同的网格和相机进行烘焙。没有任何视图覆盖的纹素会保留网格自身的纹理（或顶点颜色）。输出可供应用纹理到网格使用的 base_color，以及显示各视图对每个纹素观察程度的置信度 mask。使用查看器模型变换生成的渲染结果无法对齐。",
         "inputs": {
             "images": "图像",
             "mask": "遮罩",
             "mesh": "网格",
-            "resolution": "分辨率"
+            "resolution": "分辨率",
+            "blend_exponent": "混合指数",
+            "fill_unseen": "填充未观察区域",
+            "camera_info": "相机信息"
+        },
+        "outputs": {
+            "1": "置信度"
         }
     },
     "BakeTextureFromVoxel": {
@@ -3009,6 +3092,9 @@
         "description": "按输入顺序将相机和轨道视图合并为一个相机列表。",
         "inputs": {
             "cameras": "相机"
+        },
+        "outputs": {
+            "0": "相机信息"
         }
     },
     "BatchImagesNode": {
@@ -3018,10 +3104,16 @@
         }
     },
     "BatchLatentsNode": {
-        "title": "批量latent"
+        "title": "批量latent",
+        "inputs": {
+            "latents": "latent"
+        }
     },
     "BatchMasksNode": {
-        "title": "批量mask"
+        "title": "批量mask",
+        "inputs": {
+            "masks": "mask"
+        }
     },
     "BeebleSwitchXImageEdit": {
         "title": "Beeble SwitchX 图像编辑",
@@ -3033,6 +3125,9 @@
             "prompt": "提示词",
             "reference_image": "参考图像",
             "seed": "种子"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "BeebleSwitchXVideoEdit": {
@@ -3045,6 +3140,9 @@
             "reference_image": "参考图像",
             "seed": "种子",
             "video": "视频"
+        },
+        "outputs": {
+            "0": "视频"
         }
     },
     "BetaSamplingScheduler": {
@@ -3056,11 +3154,14 @@
     },
     "BlockSparseAttention": {
         "title": "模型稀疏注意力",
-        "description": "将块稀疏注意力应用于符合条件的模型注意力层，减少长序列的计算量。序列越长，速度提升越明显，因为短序列通常使用稠密注意力更快。在 start/end_percent 范围外、dense_blocks 以及低于 min_tokens 时，模型会使用稠密模型注意力后端。请使用“模型注意力后端”节点选择该回退后端。"
+        "description": "将块稀疏注意力应用于符合条件的模型注意力层，减少长序列的计算量。序列越长，速度提升越明显，因为短序列通常使用稠密注意力更快。在 start/end_percent 范围外、dense_blocks 以及低于 min_tokens 时，模型会使用稠密模型注意力后端。请使用“模型注意力后端”节点选择该回退后端。",
+        "outputs": {
+            "0": "模型"
+        }
     },
     "BranchNode": {
         "title": "分支",
-        "description": "按名称从已连接的输入中选择。双击输入可重命名。",
+        "description": "按名称从已连接的输入中选择。双击输入即可重命名。",
         "inputs": {
             "autogrow": "自动扩展",
             "branch": "分支"
@@ -3082,13 +3183,17 @@
         }
     },
     "BreezeVoiceClone": {
-        "title": "Breeze 声音克隆",
-        "description": "根据一位说话人的录音创建声音。",
+        "title": "Breeze 语音克隆",
+        "description": "根据单个说话人的录音创建语音。",
         "inputs": {
             "audio": "音频",
             "control_after_generate": "生成后控制",
             "remove_background_noise": "移除背景噪声",
-            "seed": "种子"
+            "seed": "随机种子"
+        },
+        "outputs": {
+            "0": "声音",
+            "1": "预览"
         }
     },
     "BreezeVoiceDesign": {
@@ -3100,38 +3205,53 @@
             "language": "语言",
             "language_model": "模型",
             "preview_text": "预览文本",
-            "seed": "种子",
+            "seed": "随机种子",
             "strength": "强度"
+        },
+        "outputs": {
+            "0": "声音",
+            "1": "预览"
         }
     },
     "BreezeVoiceLocalize": {
         "title": "Breeze 声音本地化",
-        "description": "创建能以另一种语言母语般说话的声音副本。",
+        "description": "创建一个能以另一种语言母语般说话的声音副本。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "language": "语言",
-            "seed": "种子",
-            "voice": "语音"
+            "seed": "随机种子",
+            "voice": "声音"
+        },
+        "outputs": {
+            "0": "声音",
+            "1": "预览"
         }
     },
     "BreezeVoiceRemix": {
-        "title": "Breeze 语音混音",
-        "description": "根据描述或预设，以相同语言创建已改变的语音副本。",
+        "title": "Breeze 声音混音",
+        "description": "根据描述或预设，创建同一语言中经过改变的声音副本。",
         "inputs": {
-            "change": "改变",
+            "change": "更改",
             "change_prompt": "提示词",
             "control_after_generate": "生成后控制",
-            "seed": "种子",
+            "seed": "随机种子",
             "strength": "强度",
-            "voice": "语音"
+            "voice": "声音"
+        },
+        "outputs": {
+            "0": "语音",
+            "1": "预览"
         }
     },
     "BreezeVoiceSelector": {
         "title": "Breeze 语音选择器",
-        "description": "选择一个精选 Breeze 语音，或输入任意 Breeze 语音 ID。",
+        "description": "选择一个精选的 Breeze 语音，或输入任意 Breeze 语音 ID。",
         "inputs": {
             "language": "语言",
             "language_voice": "语音"
+        },
+        "outputs": {
+            "0": "语音"
         }
     },
     "BriaAddObject": {
@@ -3229,7 +3349,7 @@
     },
     "BriaRemoveImageBackground": {
         "title": "Bria 移除图像背景",
-        "description": "使用 Bria RMBG 2.0 或 RMBG 3.0 移除图像背景。",
+        "description": "使用 Bria RMBG 2.0 或 RMBG 3.0 从图像中移除背景。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "image": "图像",
@@ -3261,6 +3381,9 @@
             "moderation": "内容审核",
             "original_quality": "原始质量",
             "seed": "种子"
+        },
+        "outputs": {
+            "1": "优化后的提示词"
         }
     },
     "BriaReplaceObject": {
@@ -3272,6 +3395,9 @@
             "instruction": "指令",
             "moderation": "内容审核",
             "seed": "种子"
+        },
+        "outputs": {
+            "1": "结构化提示词"
         }
     },
     "BriaReseason": {
@@ -3281,6 +3407,9 @@
             "image": "图像",
             "moderation": "内容审核",
             "season": "季节"
+        },
+        "outputs": {
+            "1": "结构化提示词"
         }
     },
     "BriaRestorePhoto": {
@@ -3298,6 +3427,9 @@
             "control_after_generate": "生成后控制",
             "seed": "种子",
             "video": "视频"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "BriaVideoEraser": {
@@ -3328,12 +3460,15 @@
         "inputs": {
             "aesthetics": "美学",
             "background": "背景",
-            "color_palette": "调色板",
+            "color_palette": "色板",
             "element": "元素",
             "high_level_description": "高级描述",
             "lighting": "光照",
             "medium": "媒介",
             "style": "风格"
+        },
+        "outputs": {
+            "0": "提示"
         }
     },
     "BuildPoseFile": {
@@ -3345,7 +3480,7 @@
     },
     "ByteDance2DraftToFinalVideoNode": {
         "title": "ByteDance Seedance 2.5 草稿转最终视频",
-        "description": "渲染 Seedance 2.5 草稿的 1080p 或 4k 最终视频。最终视频会保留草稿的场景和运动，并复用其提示词、参考图、时长、宽高比和音频设置。",
+        "description": "渲染 Seedance 2.5 Draft 的 1080p 或 4k 最终视频。最终视频会保留草稿的场景和运动，并复用其提示词、参考图、时长、宽高比和音频设置。",
         "inputs": {
             "resolution": "分辨率",
             "watermark": "水印"
@@ -3437,10 +3572,10 @@
             "camera_fixed": "相机固定",
             "control_after_generate": "生成后控制",
             "duration": "时长",
-            "first_frame": "首帧图像",
-            "last_frame": "末帧图像",
+            "first_frame": "第一帧",
+            "last_frame": "最后一帧",
             "model": "模型",
-            "prompt": "提示词",
+            "prompt": "提示",
             "resolution": "分辨率",
             "seed": "种子",
             "watermark": "水印"
@@ -3451,12 +3586,12 @@
         "description": "通过API基于图像和提示使用字节跳动模型生成视频",
         "inputs": {
             "aspect_ratio": "宽高比",
-            "camera_fixed": "相机固定",
+            "camera_fixed": "摄像头已固定",
             "control_after_generate": "生成后控制",
             "duration": "时长",
-            "image": "图像",
+            "image": "图片",
             "model": "模型",
-            "prompt": "提示词",
+            "prompt": "提示",
             "resolution": "分辨率",
             "seed": "种子",
             "watermark": "水印"
@@ -3475,14 +3610,19 @@
     },
     "ByteDanceSeedreamLayerSeparationNodeV2": {
         "title": "ByteDance Seedream 5.0 和 5.5 图层分离",
-        "description": "将图像分解为背景底图和可重新定位的透明图层（Seedream 5.5 最多 99 层，5.0 最多 16 层），每层均包含堆叠顺序、边界框、名称和描述。",
+        "description": "将图像分解为背景底板和可重新定位的透明图层（Seedream 5.5 最多 99 层，5.0 最多 16 层），每层均包含堆叠顺序、边界框、名称和描述。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
             "model_prompt": "提示词",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_size": "尺寸",
             "model_watermark": "水印"
+        },
+        "outputs": {
+            "2": "图层",
+            "3": "蒙版",
+            "4": "边界框"
         }
     },
     "ByteDanceSeedreamNodeV2": {
@@ -3507,7 +3647,7 @@
             "model": "模型",
             "model_background": "背景",
             "model_height": "高度",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_size_preset": "尺寸预设",
             "model_watermark": "水印",
             "model_width": "宽度",
@@ -3519,11 +3659,11 @@
         "description": "通过API基于提示使用字节跳动模型生成视频",
         "inputs": {
             "aspect_ratio": "宽高比",
-            "camera_fixed": "相机固定",
+            "camera_fixed": "固定相机",
             "control_after_generate": "生成后控制",
             "duration": "时长",
             "model": "模型",
-            "prompt": "提示词",
+            "prompt": "提示",
             "resolution": "分辨率",
             "seed": "种子",
             "watermark": "水印"
@@ -3546,7 +3686,8 @@
         "inputs": {
             "model": "模型",
             "negative": "负面条件",
-            "positive": "正面条件"
+            "positive": "正面条件",
+            "cfg": "CFG"
         }
     },
     "CFGNorm": {
@@ -3554,6 +3695,9 @@
         "inputs": {
             "model": "模型",
             "strength": "强度"
+        },
+        "outputs": {
+            "0": "模型"
         }
     },
     "CFGOverride": {
@@ -3568,7 +3712,8 @@
     "CLIPAttentionMultiply": {
         "title": "CLIP注意力相乘",
         "inputs": {
-            "out": "输出"
+            "out": "输出",
+            "clip": "CLIP"
         }
     },
     "CLIPLoader": {
@@ -3693,7 +3838,7 @@
     "CLIPVisionLoader": {
         "title": "加载CLIP视觉",
         "inputs": {
-            "clip_name": "CLIP名称"
+            "clip_name": "clip名称"
         }
     },
     "CameraAngle": {
@@ -3703,6 +3848,9 @@
             "image": "图像",
             "view": "视图",
             "zoom": "缩放"
+        },
+        "outputs": {
+            "1": "提示词"
         }
     },
     "Canny": {
@@ -3727,6 +3875,9 @@
             "height": "高度",
             "images": "图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "CheckpointLoader": {
@@ -3783,6 +3934,9 @@
         "description": "将颜色转换为RGB整数值。",
         "inputs": {
             "color": "颜色"
+        },
+        "outputs": {
+            "0": "rgb整数"
         }
     },
     "CombineHooks2": {
@@ -3838,7 +3992,7 @@
         "description": "测试版。Comfy Cloud 节点集仍在不断变化：可能会添加或移除选项，工作流也可能会停用。使用 MiniMax H3 生成两个关键帧之间的运动，并配以匹配的音轨。提供开头和结尾帧，模型会补全其间的镜头。最后一帧为可选项：省略后，运动将从第一帧开始延展。在 Comfy Cloud GPU 上运行，按运行时长以 {'$'}0.001295/GPU-秒（0.27 积分）计费。使用积分支付，无需 Cloud 订阅。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "last_frame": "末帧图像"
+            "last_frame": "末帧"
         }
     },
     "ComfyCloudMiniMaxH3ImageToVideoNode": {
@@ -3848,7 +4002,7 @@
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
             "duration_seconds": "时长（秒）",
-            "first_frame": "首帧图像",
+            "first_frame": "首帧",
             "prompt": "提示词",
             "resolution": "分辨率",
             "seed": "种子"
@@ -3893,7 +4047,10 @@
         "title": "数学表达式",
         "inputs": {
             "expression": "表达式",
-            "values": "值"
+            "values": "数值"
+        },
+        "outputs": {
+            "2": "布尔值"
         }
     },
     "ComfyNotNode": {
@@ -3906,7 +4063,7 @@
     "ComfyNumberConvert": {
         "title": "数字转换",
         "inputs": {
-            "value": "值"
+            "value": "数值"
         }
     },
     "ComfyOrNode": {
@@ -3922,6 +4079,9 @@
             "on_false": "为假时",
             "on_true": "为真时",
             "switch": "切换"
+        },
+        "outputs": {
+            "0": "输出"
         }
     },
     "ConcatenateVideo": {
@@ -3969,7 +4129,7 @@
     "ConditioningSetAreaPercentage": {
         "title": "条件采样区域（系数）",
         "inputs": {
-            "conditioning": "条件",
+            "conditioning": "条件化",
             "height": "高度",
             "strength": "强度",
             "width": "宽度"
@@ -3978,7 +4138,7 @@
     "ConditioningSetAreaPercentageVideo": {
         "title": "调节设置区域百分比视频",
         "inputs": {
-            "conditioning": "条件",
+            "conditioning": "调节",
             "height": "高度",
             "strength": "强度",
             "temporal": "时间",
@@ -3988,7 +4148,7 @@
     "ConditioningSetAreaStrength": {
         "title": "条件采样区域强度",
         "inputs": {
-            "conditioning": "条件",
+            "conditioning": "条件化",
             "strength": "强度"
         }
     },
@@ -4003,7 +4163,7 @@
     "ConditioningSetMask": {
         "title": "条件遮罩",
         "inputs": {
-            "conditioning": "条件",
+            "conditioning": "条件化",
             "mask": "遮罩",
             "set_cond_area": "设置条件区域",
             "strength": "强度"
@@ -4047,13 +4207,21 @@
             "positive": "正面条件",
             "seconds_start": "开始秒数",
             "seconds_total": "总秒数"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "ConditioningTimestepsRange": {
         "title": "条件间隔范围",
         "inputs": {
             "end_percent": "结束百分比",
-            "start_percent": "起始百分比"
+            "start_percent": "开始百分比"
+        },
+        "outputs": {
+            "1": "范围前",
+            "2": "范围后"
         }
     },
     "ConditioningZeroOut": {
@@ -4073,7 +4241,8 @@
             "context_stride": "上下文步幅",
             "dim": "维度",
             "fuse_method": "融合方法",
-            "model": "模型"
+            "model": "模型",
+            "freenoise": "Freenoise"
         }
     },
     "ControlNetApply": {
@@ -4081,7 +4250,8 @@
         "inputs": {
             "conditioning": "条件",
             "image": "图像",
-            "strength": "强度"
+            "strength": "强度",
+            "control_net": "ControlNet"
         }
     },
     "ControlNetApplyAdvanced": {
@@ -4091,8 +4261,13 @@
             "image": "图像",
             "negative": "负面条件",
             "positive": "正面条件",
-            "start_percent": "起始百分比",
-            "strength": "强度"
+            "start_percent": "开始百分比",
+            "strength": "强度",
+            "control_net": "ControlNet"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "ControlNetApplySD3": {
@@ -4102,8 +4277,13 @@
             "image": "图像",
             "negative": "负面条件",
             "positive": "正面条件",
-            "start_percent": "起始百分比",
-            "strength": "强度"
+            "start_percent": "开始百分比",
+            "strength": "强度",
+            "control_net": "ControlNet"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "ControlNetInpaintingAliMamaApply": {
@@ -4114,8 +4294,13 @@
             "mask": "遮罩",
             "negative": "负面条件",
             "positive": "正面条件",
-            "start_percent": "起始百分比",
-            "strength": "强度"
+            "start_percent": "开始百分比",
+            "strength": "强度",
+            "control_net": "ControlNet"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "ControlNetLoader": {
@@ -4145,14 +4330,14 @@
             "end_image": "结束图像",
             "height": "高度",
             "length": "长度",
-            "start_image": "起始图像",
+            "start_image": "开始图像",
             "width": "宽度"
         }
     },
     "CosmosPredict2ImageToVideoLatent": {
         "title": "图像到视频Latent（CosmosPredict2）",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "end_image": "结束图像",
             "height": "高度",
             "length": "长度",
@@ -4168,11 +4353,16 @@
             "editor_state": "编辑器状态",
             "height": "高度",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "预览",
+            "1": "边界框",
+            "2": "元素"
         }
     },
     "CreateCameraInfo": {
         "title": "创建相机信息",
-        "description": "构建 camera_info。模式“orbit”会通过围绕目标的偏航角、俯仰角和距离进行对准；“look_at”会将相机置于世界坐标位置。坐标采用观察者的世界空间（右手坐标系，Y 轴向上）；若连接了网格，则采用该网格的坐标系，因此相同设置可框选任意网格。",
+        "description": "构建一个 camera_info。模式“orbit”会以目标为中心，按照偏航角/俯仰角/距离定位；“look_at”会将相机放置在世界坐标位置。坐标采用查看器的世界空间（右手系、Y 轴向上）；若连接了网格，则采用该网格的坐标系，因此相同设置可框选任意网格。",
         "inputs": {
             "camera_type": "相机类型",
             "fov": "视场角",
@@ -4190,14 +4380,23 @@
     },
     "CreateCameraOrbit": {
         "title": "创建相机环绕",
-        "description": "围绕第一台相机目标的多台相机：默认形成转台环绕，可按需倾斜，并额外提供正上方俯视和正下方仰视视角。Render Mesh 会为每台相机渲染一张图像；Bake Texture From Views 会将它们投影回去。"
+        "description": "围绕第一台相机目标创建多台相机：默认形成转台环绕，可按需倾斜，并添加从正上方和正下方直视目标的视角。Render Mesh 为每台相机渲染一张图像；Bake Texture From Views 将它们投影回去。",
+        "inputs": {
+            "count": "数量",
+            "yaw": "偏航",
+            "pitch": "俯仰",
+            "poles": "极点"
+        }
     },
     "CreateHookKeyframe": {
         "title": "创建约束关键帧",
         "inputs": {
             "prev_hook_kf": "前一个约束关键帧",
-            "start_percent": "起始百分比",
+            "start_percent": "开始百分比",
             "strength_mult": "强度倍数"
+        },
+        "outputs": {
+            "0": "约束关键帧"
         }
     },
     "CreateHookKeyframesFromFloats": {
@@ -4207,7 +4406,10 @@
             "floats_strength": "浮点强度",
             "prev_hook_kf": "前一个约束关键帧",
             "print_keyframes": "打印关键帧",
-            "start_percent": "起始百分比"
+            "start_percent": "开始百分比"
+        },
+        "outputs": {
+            "0": "约束关键帧"
         }
     },
     "CreateHookKeyframesInterpolated": {
@@ -4218,9 +4420,12 @@
             "keyframes_count": "关键帧数量",
             "prev_hook_kf": "前一个约束关键帧",
             "print_keyframes": "打印关键帧",
-            "start_percent": "起始百分比",
+            "start_percent": "开始百分比",
             "strength_end": "结束强度",
             "strength_start": "开始强度"
+        },
+        "outputs": {
+            "0": "约束关键帧"
         }
     },
     "CreateHookLora": {
@@ -4261,6 +4466,9 @@
         "title": "创建列表",
         "inputs": {
             "inputs": "输入"
+        },
+        "outputs": {
+            "0": "列表"
         }
     },
     "CreateVideo": {
@@ -4277,8 +4485,8 @@
         }
     },
     "CreatifyAurora2AvatarNode": {
-        "title": "Creatify Aurora 2.0 头像",
-        "description": "Creatify Aurora 2.0：将一张照片和一段语音或歌曲片段转换为会说话或唱歌的视频。视频时长与音频一致，并保持音频不变。",
+        "title": "Creatify Aurora 2.0 虚拟形象",
+        "description": "Creatify Aurora 2.0：将一张照片和一段语音或歌曲片段转换为说话或唱歌的视频。视频时长与音频一致，并保持音频不变。",
         "inputs": {
             "audio": "音频",
             "control_after_generate": "生成后控制",
@@ -4289,7 +4497,7 @@
     },
     "CreatifyBorealH3ReferenceVideoNode": {
         "title": "Creatify Boreal-H3 参考生成视频",
-        "description": "Creatify Boreal-H3，Creatify 专为视频广告打造的后训练 H3 模型。根据参考图像、视频和音频生成带声音的视频。",
+        "description": "Creatify Boreal-H3，Creatify 专为视频广告打造、经过后训练的 H3 模型。根据参考图像、视频和音频引导生成带声音的视频。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "duration": "时长",
@@ -4300,7 +4508,7 @@
     },
     "CreatifyBorealH3VideoNode": {
         "title": "Creatify Boreal-H3 视频",
-        "description": "Creatify Boreal-H3，Creatify 专为视频广告打造的后训练 H3 模型。根据文本生成带声音的视频，可选用首帧开始并以末帧结束。",
+        "description": "Creatify Boreal-H3，Creatify 专为视频广告打造、经过后训练的 H3 模型。根据文本生成带声音的视频，也可选择以首帧开始并以尾帧结束。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "duration": "时长",
@@ -4325,12 +4533,18 @@
         "inputs": {
             "curve": "曲线",
             "histogram": "直方图"
+        },
+        "outputs": {
+            "0": "曲线"
         }
     },
     "CustomCombo": {
         "title": "自定义组合",
         "inputs": {
             "choice": "选择"
+        },
+        "outputs": {
+            "1": "索引"
         }
     },
     "DA3GeometryToMesh": {
@@ -4377,6 +4591,9 @@
         "inputs": {
             "bboxes": "边界框",
             "image": "图像"
+        },
+        "outputs": {
+            "0": "输出图像"
         }
     },
     "DualCFGGuider": {
@@ -4388,7 +4605,7 @@
             "cond2": "条件2",
             "model": "模型",
             "negative": "负面条件",
-            "style": "风格"
+            "style": "样式"
         }
     },
     "DualCLIPLoader": {
@@ -4406,8 +4623,8 @@
         "inputs": {
             "model": "模型",
             "model_negative": "负向模型",
-            "negative": "负面条件",
-            "positive": "正面条件"
+            "negative": "负向",
+            "positive": "正向"
         }
     },
     "ElevenLabsAudioIsolation": {
@@ -4422,14 +4639,17 @@
         "description": "通过音频样本创建克隆语音。请提供 1-8 段需要克隆的语音录音。",
         "inputs": {
             "files": "音频文件",
-            "remove_background_noise": "移除背景噪声"
+            "remove_background_noise": "去除背景噪音"
+        },
+        "outputs": {
+            "0": "语音"
         }
     },
     "ElevenLabsSpeechToSpeech": {
         "title": "ElevenLabs 语音转换",
         "description": "将一种声音的语音转换为另一种声音，同时保留原始内容和情感。",
         "inputs": {
-            "audio": "音频",
+            "audio": "源音频",
             "control_after_generate": "生成后控制",
             "model": "模型",
             "model_similarity_boost": "相似度增强",
@@ -4437,10 +4657,10 @@
             "model_style": "风格",
             "model_use_speaker_boost": "扬声器增强",
             "output_format": "输出格式",
-            "remove_background_noise": "移除背景噪声",
-            "seed": "种子",
+            "remove_background_noise": "去除背景噪音",
+            "seed": "随机种子",
             "stability": "稳定性",
-            "voice": "语音"
+            "voice": "目标语音"
         }
     },
     "ElevenLabsSpeechToText": {
@@ -4458,6 +4678,11 @@
             "model_timestamps_granularity": "时间戳粒度",
             "num_speakers": "说话人数",
             "seed": "种子"
+        },
+        "outputs": {
+            "0": "文本",
+            "1": "语言代码",
+            "2": "单词 JSON"
         }
     },
     "ElevenLabsTextToDialogue": {
@@ -4466,7 +4691,7 @@
         "inputs": {
             "apply_text_normalization": "应用文本规范化",
             "control_after_generate": "生成后控制",
-            "inputs": "输入",
+            "inputs": "对话条数",
             "inputs_text1": "文本1",
             "language_code": "语言代码",
             "model": "模型",
@@ -4505,7 +4730,7 @@
     "EmptyAceStepLatentAudio": {
         "title": "空Latent音频（AceStep）",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "seconds": "秒数"
         }
     },
@@ -4513,14 +4738,14 @@
         "title": "空音频",
         "inputs": {
             "channels": "通道",
-            "duration": "时长",
+            "duration": "长度",
             "sample_rate": "采样率"
         }
     },
     "EmptyChromaRadianceLatentImage": {
         "title": "空Latent图像（ChromaRadiance）",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "height": "高度",
             "width": "宽度"
         }
@@ -4549,7 +4774,7 @@
     "EmptyHunyuanImageLatent": {
         "title": "空 Hunyuan 图像潜空间",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "height": "高度",
             "width": "宽度"
         }
@@ -4566,9 +4791,9 @@
     "EmptyHunyuanVideo15Latent": {
         "title": "空 Hunyuan Video 1.5 潜空间",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "height": "高度",
-            "length": "长度",
+            "length": "时长",
             "width": "宽度"
         }
     },
@@ -4594,13 +4819,13 @@
         "title": "空Latent音频",
         "inputs": {
             "batch_size": "批量大小",
-            "seconds": "秒数"
+            "seconds": "秒"
         }
     },
     "EmptyLatentHunyuan3Dv2": {
         "title": "空 Hunyuan 3D v2 潜空间",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "resolution": "分辨率"
         }
     },
@@ -4638,9 +4863,9 @@
     "EmptyQwenImageLayeredLatentImage": {
         "title": "空Latent图像（QwenImageLayerd）",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "height": "高度",
-            "layers": "图层组",
+            "layers": "图层",
             "width": "宽度"
         }
     },
@@ -4689,9 +4914,9 @@
         "title": "羽化遮罩",
         "inputs": {
             "bottom": "底",
-            "left": "左侧",
+            "left": "左",
             "mask": "遮罩",
-            "right": "右侧",
+            "right": "右",
             "top": "顶"
         }
     },
@@ -4716,6 +4941,9 @@
         "inputs": {
             "audio": "音频",
             "language": "语言"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "FishAudioTextToSpeech": {
@@ -4736,7 +4964,10 @@
         "title": "Fish Audio 声音选择器",
         "description": "从 Fish Audio 库中选择用于文本转语音生成的声音。",
         "inputs": {
-            "voice": "语音"
+            "voice": "声音"
+        },
+        "outputs": {
+            "0": "声音"
         }
     },
     "FlipSigmas": {
@@ -4763,7 +4994,7 @@
             "images": "图像",
             "prompt": "提示词",
             "prompt_upsampling": "提示词上采样",
-            "seed": "种子",
+            "seed": "随机种",
             "width": "宽度"
         }
     },
@@ -4776,7 +5007,7 @@
             "images": "图像",
             "prompt": "提示词",
             "prompt_upsampling": "提示词上采样",
-            "seed": "种子",
+            "seed": "随机种",
             "width": "宽度"
         }
     },
@@ -4808,6 +5039,9 @@
         "inputs": {
             "element": "元素",
             "prompt": "提示词"
+        },
+        "outputs": {
+            "0": "提示词"
         }
     },
     "Flux3MaxImageToVideoNode": {
@@ -4891,7 +5125,7 @@
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
-            "guidance": "引导",
+            "guidance": "引导强度",
             "input_image": "输入图像",
             "prompt": "提示词",
             "prompt_upsampling": "提示词上采样",
@@ -4902,7 +5136,7 @@
     "FluxKontextMultiReferenceLatentMethod": {
         "title": "FluxKontext多参考潜在方法",
         "inputs": {
-            "conditioning": "条件",
+            "conditioning": "条件化",
             "reference_latents_method": "参考潜在方法"
         }
     },
@@ -4912,7 +5146,7 @@
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
-            "guidance": "引导",
+            "guidance": "引导强度",
             "input_image": "输入图像",
             "prompt": "提示词",
             "prompt_upsampling": "提示词上采样",
@@ -4924,17 +5158,17 @@
         "title": "Flux.1 扩展图像",
         "description": "根据提示词对图像进行外扩。",
         "inputs": {
-            "bottom": "底",
+            "bottom": "下方扩展",
             "control_after_generate": "生成后控制",
-            "guidance": "引导",
+            "guidance": "引导强度",
             "image": "图像",
-            "left": "左侧",
+            "left": "左侧扩展",
             "prompt": "提示词",
             "prompt_upsampling": "提示词上采样",
-            "right": "右侧",
+            "right": "右侧扩展",
             "seed": "种子",
             "steps": "步数",
-            "top": "顶"
+            "top": "上方扩展"
         }
     },
     "FluxProFillNode": {
@@ -4942,7 +5176,7 @@
         "description": "根据 mask 和提示词对图像进行修复填充。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "guidance": "引导",
+            "guidance": "引导强度",
             "image": "图像",
             "mask": "遮罩",
             "prompt": "提示词",
@@ -4959,7 +5193,7 @@
             "garment": "服装",
             "person": "人物",
             "prompt": "提示词",
-            "seed": "种子"
+            "seed": "随机种子"
         }
     },
     "FluxVideoEditNode": {
@@ -4970,7 +5204,7 @@
         }
     },
     "FluxVideoUpscaleNode": {
-        "title": "Flux 视频放大（旧版）",
+        "title": "flux 视频放大（旧版）",
         "description": "使用 FLUX 超分辨率将视频放大 1.5 至 3 倍，可精确保留源视频，或创造性地增强其细节。",
         "inputs": {
             "control_after_generate": "生成后控制",
@@ -4981,10 +5215,17 @@
         }
     },
     "FluxVideoUpscaleNodeV2": {
-        "title": "Flux 视频放大",
-        "description": "使用 FLUX 超分辨率将视频放大至 1080p、2K 或 4K，或放大 1.5 至 3 倍，同时可精确保留源视频，或创造性地增强其细节。",
+        "title": "flux 视频放大",
+        "description": "使用 FLUX 超分辨率将视频放大至 1080p、2K 或 4K，或放大 1.5 至 3 倍；既可精确保留源视频，也可创造性地增强其细节。",
         "inputs": {
-            "control_after_generate": "生成后控制"
+            "control_after_generate": "生成后控制",
+            "video": "视频",
+            "target_resolution": "目标分辨率",
+            "mode": "模式",
+            "prompt": "提示词",
+            "auto_downscale": "自动缩小",
+            "safety_tolerance": "安全容忍度",
+            "seed": "种子"
         }
     },
     "FrameInterpolate": {
@@ -4992,7 +5233,7 @@
         "inputs": {
             "images": "图像",
             "interp_model": "插值模型",
-            "multiplier": "乘数"
+            "multiplier": "倍数"
         }
     },
     "FrameInterpolationModelLoader": {
@@ -5022,7 +5263,8 @@
             "gligen_textbox_model": "GLIGEN文本框模型",
             "height": "高度",
             "text": "文本",
-            "width": "宽度"
+            "width": "宽度",
+            "clip": "CLIP"
         }
     },
     "GLSLShader": {
@@ -5039,13 +5281,13 @@
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
-            "files": "音频文件",
+            "files": "文件",
             "images": "图像",
             "model": "模型",
             "prompt": "提示词",
             "resolution": "分辨率",
             "response_modalities": "响应模态",
-            "seed": "种子",
+            "seed": "随机种",
             "system_prompt": "系统提示词"
         }
     },
@@ -5055,11 +5297,11 @@
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
-            "files": "音频文件",
+            "files": "文件",
             "images": "图像",
             "model": "模型",
             "prompt": "提示词",
-            "response_modalities": "响应模态",
+            "response_modalities": "回复模态",
             "seed": "种子",
             "system_prompt": "系统提示词"
         }
@@ -5068,7 +5310,7 @@
         "title": "Gemini 输入文件",
         "description": "加载并准备输入文件，作为 Gemini LLM 节点的输入。文件将在生成响应时由 Gemini 模型读取。文本文件的内容计入令牌限制。🛈 提示：可与其他 Gemini 输入文件节点链式连接。",
         "inputs": {
-            "GEMINI_INPUT_FILES": "GEMINI 输入文件",
+            "GEMINI_INPUT_FILES": "Gemini 输入文件",
             "file": "文件"
         }
     },
@@ -5078,7 +5320,7 @@
     },
     "GeminiVideoOmniV2": {
         "title": "Google Gemini Omni（视频）",
-        "description": "使用 Google 的 Gemini Omni Flash 模型，根据文本提示词生成带音频的视频。可选提供参考图像和/或视频，以引导或编辑结果。请直接在提示词中描述所需时长（Omni Flash 1.2 为 3-15 秒，较旧模型为 3-10 秒）。",
+        "description": "使用 Google 的 Gemini Omni Flash 模型根据文本提示词生成带音频的视频。可选择提供参考图像和/或视频来引导或编辑结果。请直接在提示词中描述所需时长（Omni Flash 1.2 为 3-15 秒，旧版模型为 3-10 秒）。",
         "inputs": {
             "control_after_generate": "生成后控制"
         }
@@ -5100,6 +5342,9 @@
             "track_mask": "轨道遮罩",
             "track_spread": "轨道分布",
             "width": "宽度"
+        },
+        "outputs": {
+            "1": "轨迹长度"
         }
     },
     "Get3DComponents": {
@@ -5111,6 +5356,11 @@
         "description": "返回音频潜空间的长度、音频通道数和批次大小。",
         "inputs": {
             "latent": "潜空间"
+        },
+        "outputs": {
+            "0": "长度",
+            "1": "音频通道数",
+            "2": "批次大小"
         }
     },
     "GetICLoRAParameters": {
@@ -5122,6 +5372,11 @@
         "description": "返回图像的宽度、高度和批次大小。",
         "inputs": {
             "image": "图像"
+        },
+        "outputs": {
+            "0": "宽度",
+            "1": "高度",
+            "2": "批处理大小"
         }
     },
     "GetItemFromList": {
@@ -5129,23 +5384,40 @@
     },
     "GetLatentSize": {
         "title": "获取图像/视频 latent 尺寸",
-        "description": "返回图像或视频 latent 的宽度、高度、帧数和批次大小。"
+        "description": "返回图像或视频 latent 的宽度、高度、帧数和批次大小。",
+        "outputs": {
+            "0": "宽度",
+            "1": "高度",
+            "2": "帧数"
+        }
     },
     "GetMeshInfo": {
         "title": "获取网格信息",
         "inputs": {
             "mesh": "网格"
+        },
+        "outputs": {
+            "0": "网格",
+            "1": "信息"
         }
     },
     "GetSplatCount": {
         "title": "获取 Splat 数量",
-        "description": "返回批处理中所有 splat 的总数。"
+        "description": "返回批处理中所有 splat 的总数。",
+        "outputs": {
+            "1": "数量"
+        }
     },
     "GetVideoComponents": {
         "title": "获取视频元素",
         "description": "提取视频帧、音频、帧率、位深度和色彩空间。",
         "inputs": {
             "video": "视频"
+        },
+        "outputs": {
+            "0": "图像",
+            "1": "音频",
+            "2": "帧率"
         }
     },
     "GrokImageEditNode": {
@@ -5262,10 +5534,10 @@
     },
     "HeyGenAvatar6IdentityToVideoNode": {
         "title": "HeyGen Avatar 6 身份转视频",
-        "description": "使用 HeyGen Avatar 6 生成 HeyGen 虚拟形象的说话视频，由文本脚本或您自己的音频驱动。",
+        "description": "使用 HeyGen Avatar 6 根据文本脚本或您自己的音频生成 HeyGen 虚拟形象说话视频。",
         "inputs": {
             "aspect_ratio": "宽高比",
-            "avatar": "头像",
+            "avatar": "虚拟形象",
             "control_after_generate": "生成后控制",
             "motion_expressiveness": "动作表现力",
             "motion_prompt": "动作提示词",
@@ -5275,12 +5547,13 @@
             "speech_custom_voice_id": "自定义语音 ID",
             "speech_text": "文本",
             "speech_voice": "语音",
-            "speech_voice_speed": "语音速度"
+            "speech_voice_speed": "语速",
+            "model": "模型"
         }
     },
     "HeyGenAvatar6ReferenceToVideoNode": {
-        "title": "HeyGen Avatar 6 参考图转视频",
-        "description": "使用 HeyGen Avatar 6，让照片或视频中的人物或角色说出所连接的音频。连接图像、视频，或同时连接两者。",
+        "title": "HeyGen Avatar 6 参考转视频",
+        "description": "使用 HeyGen Avatar 6 让照片或视频中的人物或角色说出所连接的音频。可连接图像、视频，或同时连接两者。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
@@ -5288,7 +5561,7 @@
             "model_motion_expressiveness": "动作表现力",
             "model_motion_prompt": "动作提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "HeyGenAvatarVideoNode": {
@@ -5316,6 +5589,9 @@
         "inputs": {
             "source": "来源",
             "source_prompt": "提示词"
+        },
+        "outputs": {
+            "1": "预览"
         }
     },
     "HeyGenImageToVideoNode": {
@@ -5328,12 +5604,12 @@
             "model_duration": "时长",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "HeyGenReferenceToVideoNode": {
         "title": "HeyGen Video 1.0 参考转视频",
-        "description": "使用 HeyGen Video 1.0 根据文本提示词生成对白和声音同步的视频。可选择连接最多 15 个参考图像、视频和音频片段，并在提示词中将其称为 {'@'}Image1、{'@'}Video1、{'@'}Audio1。",
+        "description": "使用 HeyGen Video 1.0 根据文本提示词生成带有同步对白和声音的视频。可选连接最多 15 个参考图像、视频和音频片段，并在提示词中将它们标注为 {'@'}Image1、{'@'}Video1、{'@'}Audio1。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
@@ -5342,7 +5618,7 @@
             "model_duration": "时长",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "HeyGenTalkingPhotoNode": {
@@ -5367,11 +5643,12 @@
         "description": "使用 HeyGen 的 Starfish TTS 引擎将文本生成语音音频。包含 HeyGen 最受欢迎的17种语言语音。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "custom_voice_id": "自定义语音 ID",
+            "custom_voice_id": "自定义语音ID",
             "seed": "种子",
-            "speed": "速度",
+            "speed": "语速",
             "text": "文本",
-            "voice": "语音"
+            "voice": "语音",
+            "ssml": "SSML"
         }
     },
     "HeyGenVideoTranslateNode": {
@@ -5381,7 +5658,7 @@
             "control_after_generate": "生成后控制",
             "mode": "模式",
             "output_language": "目标语言",
-            "seed": "种子",
+            "seed": "随机种子",
             "speaker_count": "说话人数",
             "translate_audio_only": "仅翻译音频",
             "video": "视频"
@@ -5394,13 +5671,13 @@
             "audio": "音频",
             "control_after_generate": "生成后控制",
             "language": "语言",
-            "seed": "种子",
+            "seed": "随机种子",
             "similarity": "相似度"
         }
     },
     "HeyGenVoiceTextToSpeechNode": {
         "title": "HeyGen Voice 1.0 文本转语音",
-        "description": "使用通过 HeyGen Voice 1.0 即时克隆创建的声音朗读文本。",
+        "description": "使用 HeyGen Voice 1.0，以 HeyGen 声音朗读文本。若要使用从录音中克隆的声音朗读，请使用 HeyGen Voice 1.0 即时克隆文本转语音。",
         "inputs": {
             "model": "模型",
             "model_language": "语言",
@@ -5424,9 +5701,13 @@
         "title": "HiDream-O1 参考图像",
         "description": "将按顺序排列的参考图像连接到正向和负向条件输入。",
         "inputs": {
-            "images": "图像",
-            "negative": "负面条件",
-            "positive": "正面条件"
+            "images": "参考图像",
+            "negative": "负向",
+            "positive": "正向"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向"
         }
     },
     "HiggsfieldMotionTransferNode": {
@@ -5437,14 +5718,14 @@
             "model": "模型",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "HitPawGeneralImageEnhance": {
         "title": "HitPaw 通用图像增强",
         "description": "将低分辨率图像放大至超分辨率，消除伪影和噪点。最大输出：3200万像素。",
         "inputs": {
-            "auto_downscale": "自动降采样",
+            "auto_downscale": "自动缩小",
             "image": "图像",
             "model": "模型",
             "upscale_factor": "放大倍数"
@@ -5463,6 +5744,10 @@
         "title": "Hunyuan3Dv2条件",
         "inputs": {
             "clip_vision_output": "clip视觉输出"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "反向"
         }
     },
     "Hunyuan3Dv2ConditioningMultiView": {
@@ -5470,8 +5755,12 @@
         "inputs": {
             "back": "后",
             "front": "前",
-            "left": "左侧",
-            "right": "右侧"
+            "left": "左",
+            "right": "右"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "反向"
         }
     },
     "HunyuanImageEditApi": {
@@ -5485,7 +5774,7 @@
             "model_prompt": "提示词",
             "model_reference_detail": "参考细节",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_watermark": "水印",
             "model_width": "宽度"
         }
@@ -5500,7 +5789,7 @@
             "model_height": "高度",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_watermark": "水印",
             "model_width": "宽度"
         }
@@ -5512,22 +5801,30 @@
             "guidance_type": "指导类型",
             "height": "高度",
             "length": "长度",
-            "positive": "正面条件",
+            "positive": "正向",
             "start_image": "起始图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "Latent"
         }
     },
     "HunyuanVideo15ImageToVideo": {
         "title": "图像到视频（Hunyuan Video 15 ）",
         "inputs": {
-            "batch_size": "批量大小",
-            "clip_vision_output": "clip视觉输出",
+            "batch_size": "批次大小",
+            "clip_vision_output": "CLIP视觉输出",
             "height": "高度",
-            "length": "长度",
+            "length": "帧数",
             "negative": "负面条件",
             "positive": "正面条件",
-            "start_image": "起始图像",
+            "start_image": "图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "HunyuanVideo15LatentUpscaleWithModel": {
@@ -5537,17 +5834,23 @@
             "height": "高度",
             "model": "模型",
             "upscale_method": "放大方法",
-            "width": "宽度"
+            "width": "宽度",
+            "samples": "Latent"
         }
     },
     "HunyuanVideo15SuperResolution": {
         "title": "Hunyuan Video 15超分辨率",
         "inputs": {
-            "clip_vision_output": "clip视觉输出",
+            "clip_vision_output": "CLIP视觉输出",
             "negative": "负面条件",
-            "noise_augmentation": "噪声增强",
+            "noise_augmentation": "噪波增强",
             "positive": "正面条件",
-            "start_image": "起始图像"
+            "start_image": "图像"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "HyperTile": {
@@ -5580,7 +5883,7 @@
     },
     "IdeogramEditApi": {
         "title": "Ideogram 编辑",
-        "description": "使用 Ideogram 4.6 或 4.5，根据文本提示词编辑或合并最多 5 张图像。会重新渲染整张图像，并且可能更改其尺寸或宽高比；若要保持未触及的像素不变，请使用 Ideogram 精确编辑。",
+        "description": "使用 Ideogram 4.6 或 4.5，根据文本提示词编辑或合并最多 5 张图像。会重新渲染整张图像，并可更改其尺寸或宽高比；如需保持未触及的像素不变，请使用 Ideogram 精确编辑。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
@@ -5588,7 +5891,7 @@
             "model_height": "高度",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_size": "尺寸",
             "model_width": "宽度"
         }
@@ -5599,18 +5902,18 @@
     },
     "IdeogramPreciseEditApi": {
         "title": "Ideogram 精确编辑",
-        "description": "使用 Ideogram 4.6 或 4.5 的精确编辑功能，根据文本提示词编辑图像：仅会更改提示词要求的内容，未触及的像素保持完全一致，输出保留图像 1 的尺寸（大图像会先缩小）。还可编辑由遮罩或边界框设置的单个区域，并以完整尺寸返回图像。最多接受 4 张参考图像（使用遮罩时为 3 张）。",
+        "description": "使用 Ideogram 4.6 或 4.5 的精确编辑功能，根据文本提示词编辑图像：仅会更改提示词所要求的内容，未触及的像素保持完全一致，输出会保留图像 1 的尺寸（大图会先缩小）。还可编辑由 mask 或边界框设定的单个区域，并以完整尺寸返回图像。最多接受 4 张参考图像（使用 mask 时为 3 张）。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
             "model_context_window": "上下文窗口",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "IdeogramTextToImageApi": {
-        "title": "Ideogram 文生图",
+        "title": "Ideogram 文本生成图像",
         "description": "使用 Ideogram 4.6 或 4.5 根据文本提示词生成图像。",
         "inputs": {
             "control_after_generate": "生成后控制",
@@ -5619,7 +5922,7 @@
             "model_height": "高度",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_size": "尺寸",
             "model_width": "宽度"
         }
@@ -5632,7 +5935,7 @@
             "model": "模型",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子"
+            "model_seed": "随机种"
         }
     },
     "IdeogramVectorImageToSVGApi": {
@@ -5678,7 +5981,7 @@
     },
     "ImageColorSpace": {
         "title": "转换图像色彩空间",
-        "description": "转换 sRGB、线性 Rec.709、HDR（Rec.2020 HLG）、HDR PQ（Rec.2020 PQ）、HDR LogC3、线性 ACEScg 和 HDR ACEScct。LogC3 使用 EI 800 曲线、Rec.709 原色，并将编码值限制在 [0, 1]。ACEScg 是采用 D60 白点的场景线性 AP1。ACEScct 是 ACEScg 的对数编码。两者均使用 Bradford 适配至 D65。保存 EXR 前，请将 LogC3 或 ACEScct 转换为线性 ACEScg（AP1 场景线性）或线性（Rec.709）。线性 1.0 和 ACEScg 1.0 使用与 sRGB 相同的 203 尼特参考白；HLG 使用 1000 尼特参考显示器。线性、ACEScg 和 ACEScct 输出会保留扩展值。线性转 HDR 的转换会在不进行色调映射的情况下保留高光；HLG 和 PQ 输出会裁剪负值通道。SDR 输出和 PQ 转 HLG 会对批次中的过量亮度进行色调映射，并压缩色域外颜色。转换以 float32 计算，并返回中间设备和数据类型。直通 Alpha 不进行颜色转换。"
+        "description": "转换 sRGB、线性 Rec.709、HDR（Rec.2020 HLG）、HDR PQ（Rec.2020 PQ）、HDR LogC3、线性 ACEScg 和 HDR ACEScct。LogC3 使用 EI 800 曲线、Rec.709 原色，并将编码值限制在 [0, 1]。ACEScg 是采用 D60 白点的场景线性 AP1。ACEScct 是 ACEScg 的对数编码。两者均使用 Bradford 适配至 D65。保存 EXR 前，请将 LogC3 或 ACEScct 转换为线性 ACEScg（AP1 场景线性）或线性（Rec.709）。线性 1.0 和 ACEScg 1.0 使用与 sRGB 相同的 203 尼特参考白；HLG 使用 1000 尼特参考显示器。线性、ACEScg 和 ACEScct 输出会保留扩展值。线性到 HDR 的转换会在不进行色调映射的情况下保留高光；HLG 和 PQ 输出会裁剪负通道。SDR 输出及 PQ 到 HLG 的转换会对整个批次的超额亮度进行色调映射，并压缩超出色域的颜色。转换使用 float32 计算，并返回中间设备和 dtype。直通 alpha 不进行颜色转换。"
     },
     "ImageColorToMask": {
         "title": "图像颜色到遮罩",
@@ -5697,7 +6000,7 @@
             "destination": "目标图像",
             "mask": "遮罩",
             "resize_source": "缩放来源图像",
-            "source": "来源"
+            "source": "来源图像"
         }
     },
     "ImageCompositor": {
@@ -5717,8 +6020,11 @@
             "background": "背景",
             "height": "高度",
             "images": "图像",
-            "masks": "蒙版",
+            "masks": "遮罩",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "ImageCropV2": {
@@ -5735,6 +6041,9 @@
         "inputs": {
             "images": "图像",
             "similarity_threshold": "相似度阈值"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "ImageFlip": {
@@ -5761,12 +6070,22 @@
             "columns": "列数",
             "images": "图像",
             "padding": "间距"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "ImageHistogram": {
         "title": "图像直方图",
         "inputs": {
             "image": "图像"
+        },
+        "outputs": {
+            "0": "RGB",
+            "1": "亮度",
+            "2": "红色",
+            "3": "绿色",
+            "4": "蓝色"
         }
     },
     "ImageInvert": {
@@ -5795,12 +6114,12 @@
     "ImagePadForOutpaint": {
         "title": "外补画板",
         "inputs": {
-            "bottom": "底",
+            "bottom": "下",
             "feathering": "羽化",
             "image": "图像",
-            "left": "左侧",
-            "right": "右侧",
-            "top": "顶"
+            "left": "左",
+            "right": "右",
+            "top": "上"
         }
     },
     "ImageQuantize": {
@@ -5838,7 +6157,7 @@
             "crop": "裁剪",
             "height": "高度",
             "image": "图像",
-            "upscale_method": "放大方法",
+            "upscale_method": "缩放算法",
             "width": "宽度"
         }
     },
@@ -5847,7 +6166,7 @@
         "inputs": {
             "image": "图像",
             "scale_by": "缩放系数",
-            "upscale_method": "放大方法"
+            "upscale_method": "缩放算法"
         }
     },
     "ImageScaleToMaxDimension": {
@@ -5862,16 +6181,17 @@
         "title": "缩放图像（像素）",
         "inputs": {
             "image": "图像",
-            "megapixels": "百万像素",
+            "megapixels": "像素数量",
             "resolution_steps": "分辨率步数",
-            "upscale_method": "放大方法"
+            "upscale_method": "缩放算法"
         }
     },
     "ImageSharpen": {
         "title": "锐化图像",
         "inputs": {
             "image": "图像",
-            "sharpen_radius": "锐化半径"
+            "sharpen_radius": "锐化半径",
+            "sigma": "Sigma"
         }
     },
     "ImageStitch": {
@@ -5911,6 +6231,11 @@
             "noise_mask": "噪波遮罩",
             "pixels": "像素",
             "positive": "正面条件"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "InstructPixToPixConditioning": {
@@ -5919,6 +6244,11 @@
             "negative": "负面条件",
             "pixels": "像素",
             "positive": "正面条件"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "InvertMask": {
@@ -5985,13 +6315,19 @@
     "Kandinsky5ImageToVideo": {
         "title": "图像到视频（Kandinsky5）",
         "inputs": {
-            "batch_size": "批量大小",
-            "height": "高度",
-            "length": "长度",
+            "batch_size": "批次大小",
+            "height": "高度  ",
+            "length": "时长",
             "negative": "负面条件",
             "positive": "正面条件",
-            "start_image": "起始图像",
+            "start_image": "初始图象",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent",
+            "3": "条件Latent"
         }
     },
     "KarrasScheduler": {
@@ -6012,12 +6348,12 @@
             "model_audio": "音频",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "Kling4ImageNode": {
         "title": "Kling 4.0 图像",
-        "description": "根据文本提示词和最多 10 张参考图像生成或编辑图像，可生成单张图像或一系列关联图像。",
+        "description": "根据文本提示词和最多 10 张参考图像生成或编辑图像，可生成单张图像或一系列相关图像。",
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
@@ -6030,30 +6366,30 @@
     },
     "Kling4ImageToVideoNode": {
         "title": "Kling 4.0 图像转视频",
-        "description": "通过 kling-4.0 上最多 10 个关键帧生成带音频的视频，或通过 kling-4.0-flash 上的首帧生成。中间帧将均匀间隔；视频采用第一个关键帧的宽高比。",
+        "description": "使用 kling-4.0 最多通过 10 个关键帧生成带音频的视频，或使用 kling-4.0-flash 根据首帧生成。中间帧会均匀间隔；视频采用第一个关键帧的宽高比。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
             "model_duration": "时长",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "Kling4LongImageNode": {
-        "title": "Kling 4.0 长图",
-        "description": "生成一张长图：网页设计或电商商品详情页。",
+        "title": "Kling 4.0 长图像",
+        "description": "生成一张竖长图像：网页设计或电子商务产品详情页。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "skill": "技能",
             "skill_prompt": "提示词",
             "skill_resolution": "分辨率",
-            "skill_seed": "随机种子"
+            "skill_seed": "种子"
         }
     },
     "Kling4ReferenceToVideoNode": {
-        "title": "Kling 4.0 参考图像转视频",
-        "description": "根据参考图像和视频生成带音频的视频，也可选择以给定帧开始或结束。",
+        "title": "Kling 4.0 参考图转视频",
+        "description": "根据参考图像和视频生成带音频的视频，也可选择从给定帧开始或结束。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
@@ -6061,7 +6397,7 @@
             "model_duration": "时长",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "Kling4TextToVideoNode": {
@@ -6074,7 +6410,7 @@
             "model_duration": "时长",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "KlingFirstLastFrameNode": {
@@ -6084,7 +6420,7 @@
             "control_after_generate": "生成后控制",
             "duration": "时长",
             "end_frame": "末帧",
-            "first_frame": "首帧图像",
+            "first_frame": "首帧",
             "generate_audio": "生成音频",
             "model": "模型",
             "model_resolution": "分辨率",
@@ -6098,10 +6434,15 @@
             "aspect_ratio": "宽高比",
             "duration": "时长",
             "mode": "模式",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
-            "start_frame": "起始帧"
+            "start_frame": "起始帧",
+            "cfg_scale": "CFG"
+        },
+        "outputs": {
+            "1": "视频ID",
+            "2": "时长"
         }
     },
     "KlingImageGenerationNode": {
@@ -6114,7 +6455,7 @@
             "image": "图像",
             "image_fidelity": "图像参考强度",
             "image_type": "图像类型",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "n": "图像数量",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
@@ -6124,10 +6465,10 @@
     "KlingImageToVideoWithAudio": {
         "title": "Kling 图像到视频音频",
         "inputs": {
-            "duration": "时长",
+            "duration": "时长（秒）",
             "generate_audio": "生成音频",
             "mode": "模式",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "prompt": "提示词",
             "start_frame": "起始帧"
         }
@@ -6139,6 +6480,10 @@
             "audio": "音频",
             "video": "视频",
             "voice_language": "语音语言"
+        },
+        "outputs": {
+            "1": "视频ID",
+            "2": "时长"
         }
     },
     "KlingLipSyncTextToVideoNode": {
@@ -6148,7 +6493,11 @@
             "text": "文本",
             "video": "视频",
             "voice": "语音",
-            "voice_speed": "语音速度"
+            "voice_speed": "语速"
+        },
+        "outputs": {
+            "1": "视频ID",
+            "2": "时长"
         }
     },
     "KlingMotionControl": {
@@ -6169,7 +6518,7 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "keep_original_sound": "保留原音频",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "prompt": "提示词",
             "reference_images": "参考图像",
             "resolution": "分辨率",
@@ -6183,10 +6532,10 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "duration": "时长",
-            "end_frame": "末帧",
-            "first_frame": "首帧图像",
+            "end_frame": "结束帧",
+            "first_frame": "起始帧",
             "generate_audio": "生成音频",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "prompt": "提示词",
             "reference_images": "参考图像",
             "resolution": "分辨率",
@@ -6200,7 +6549,7 @@
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "prompt": "提示词",
             "reference_images": "参考图像",
             "resolution": "分辨率",
@@ -6216,7 +6565,7 @@
             "control_after_generate": "生成后控制",
             "duration": "时长",
             "generate_audio": "生成音频",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "prompt": "提示词",
             "reference_images": "参考图像",
             "resolution": "分辨率",
@@ -6232,7 +6581,7 @@
             "control_after_generate": "生成后控制",
             "duration": "时长",
             "generate_audio": "生成音频",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "prompt": "提示词",
             "resolution": "分辨率",
             "seed": "种子",
@@ -6247,7 +6596,7 @@
             "control_after_generate": "生成后控制",
             "duration": "时长",
             "keep_original_sound": "保留原音频",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "prompt": "提示词",
             "reference_images": "参考图像",
             "reference_video": "参考视频",
@@ -6262,7 +6611,12 @@
             "mode": "模式",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
-            "start_frame": "起始帧"
+            "start_frame": "起始帧",
+            "cfg_scale": "CFG"
+        },
+        "outputs": {
+            "1": "视频ID",
+            "2": "时长"
         }
     },
     "KlingTextToVideoNode": {
@@ -6272,7 +6626,12 @@
             "aspect_ratio": "宽高比",
             "mode": "模式",
             "negative_prompt": "负面提示词",
-            "prompt": "提示词"
+            "prompt": "提示词",
+            "cfg_scale": "CFG"
+        },
+        "outputs": {
+            "1": "视频ID",
+            "2": "时长"
         }
     },
     "KlingTextToVideoWithAudio": {
@@ -6282,7 +6641,7 @@
             "duration": "时长",
             "generate_audio": "生成音频",
             "mode": "模式",
-            "model_name": "模型名称",
+            "model_name": "模型",
             "prompt": "提示词"
         }
     },
@@ -6325,16 +6684,19 @@
             "model_moodboard_strength": "情绪板强度",
             "model_resolution": "分辨率",
             "prompt": "提示词",
-            "seed": "种子"
+            "seed": "随机种子"
         }
     },
     "Krea2StyleReferenceNode": {
         "title": "Krea 2 风格参考",
         "description": "为 Krea 2 生成添加图像风格参考。可串联多个 Krea 2 风格参考节点（最多 10 个），并将最终的 `style_reference` 输出连接到 Krea 2 图像。每张图像会上传到 ComfyAPI 存储并以 URL 形式传递。",
         "inputs": {
-            "image": "图像",
-            "strength": "强度",
+            "image": "参考图像",
+            "strength": "参考强度",
             "style_reference": "风格参考"
+        },
+        "outputs": {
+            "0": "风格参考"
         }
     },
     "Krea3ImageNode": {
@@ -6347,7 +6709,7 @@
             "model_precise_edit": "精确编辑",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子",
+            "model_seed": "随机种",
             "model_thinking_mode": "思考模式"
         }
     },
@@ -6360,10 +6722,15 @@
         "inputs": {
             "frame_idx": "帧索引",
             "image": "图像",
-            "latent": "潜空间",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "latent": "潜在空间",
+            "negative": "负向",
+            "positive": "正向",
             "strength": "强度"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向",
+            "2": "潜在空间"
         }
     },
     "LTXVAddLatentGuide": {
@@ -6375,6 +6742,9 @@
         "inputs": {
             "audio_vae": "音频VAE",
             "samples": "样本"
+        },
+        "outputs": {
+            "0": "音频"
         }
     },
     "LTXVAudioVAEEncode": {
@@ -6382,12 +6752,18 @@
         "inputs": {
             "audio": "音频",
             "audio_vae": "音频VAE"
+        },
+        "outputs": {
+            "0": "音频latent"
         }
     },
     "LTXVAudioVAELoader": {
         "title": "LTXV音频VAE加载器",
         "inputs": {
-            "ckpt_name": "Checkpoint名称"
+            "ckpt_name": "ckpt名称"
+        },
+        "outputs": {
+            "0": "音频VAE"
         }
     },
     "LTXVConcatAVLatent": {
@@ -6400,6 +6776,10 @@
             "frame_rate": "帧率",
             "negative": "负面条件",
             "positive": "正面条件"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "LTXVContextWindows": {
@@ -6409,9 +6789,14 @@
     "LTXVCropGuides": {
         "title": "LTXV裁剪指导",
         "inputs": {
-            "latent": "潜空间",
-            "negative": "负面条件",
-            "positive": "正面条件"
+            "latent": "潜在空间",
+            "negative": "负向",
+            "positive": "正向"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向",
+            "2": "潜在空间"
         }
     },
     "LTXVDualCFGGuider": {
@@ -6429,6 +6814,9 @@
             "batch_size": "批量大小",
             "frame_rate": "帧率",
             "frames_number": "帧数"
+        },
+        "outputs": {
+            "0": "潜空间"
         }
     },
     "LTXVFreezeLatent": {
@@ -6436,6 +6824,9 @@
         "description": "将 noise_mask 设为 0，使该潜空间在采样期间保持干净。适用于视频或音频。典型用途：在 Concat AV 之前冻结音频，使其仅提供交叉注意力；或冻结任何不应被去噪的潜空间。",
         "inputs": {
             "latent": "潜空间"
+        },
+        "outputs": {
+            "0": "潜空间"
         }
     },
     "LTXVGeneratedKeyframesToGuides": {
@@ -6447,6 +6838,11 @@
             "negative": "负面条件",
             "positive": "正面条件",
             "strength": "强度"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "潜空间"
         }
     },
     "LTXVImgToVideo": {
@@ -6460,6 +6856,11 @@
             "positive": "正面条件",
             "strength": "强度",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "LTXVImgToVideoInplace": {
@@ -6469,6 +6870,9 @@
             "image": "图像",
             "latent": "潜空间",
             "strength": "强度"
+        },
+        "outputs": {
+            "0": "潜空间"
         }
     },
     "LTXVLatentUpsampler": {
@@ -6487,6 +6891,9 @@
         "inputs": {
             "image": "图像",
             "img_compression": "图像压缩"
+        },
+        "outputs": {
+            "0": "输出图像"
         }
     },
     "LTXVReferenceAudio": {
@@ -6500,7 +6907,8 @@
             "max_shift": "最大移位",
             "steps": "步数",
             "stretch": "拉伸",
-            "terminal": "终值"
+            "terminal": "终值",
+            "latent": "Latent"
         }
     },
     "LTXVSeparateAVLatent": {
@@ -6517,6 +6925,12 @@
             "latent": "潜空间",
             "negative": "负面条件",
             "positive": "正面条件"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "潜空间",
+            "3": "关键帧"
         }
     },
     "LTXVSpatioTemporalGuidance": {
@@ -6530,12 +6944,17 @@
         }
     },
     "LatentAdd": {
-        "title": "Latent相加"
+        "title": "Latent相加",
+        "inputs": {
+            "samples1": "Latent1",
+            "samples2": "Latent2"
+        }
     },
     "LatentApplyOperation": {
         "title": "Latent应用操作",
         "inputs": {
-            "operation": "操作"
+            "operation": "操作",
+            "samples": "Latent"
         }
     },
     "LatentApplyOperationCFG": {
@@ -6546,18 +6965,25 @@
         }
     },
     "LatentBatch": {
-        "title": "组合Latent批次"
+        "title": "组合Latent批次",
+        "inputs": {
+            "samples1": "Latent1",
+            "samples2": "Latent2"
+        }
     },
     "LatentBatchSeedBehavior": {
         "title": "Latent批处理随机种行为",
         "inputs": {
-            "seed_behavior": "随机种行为"
+            "seed_behavior": "随机种行为",
+            "samples": "Latent"
         }
     },
     "LatentBlend": {
         "title": "混合Latent",
         "inputs": {
-            "blend_factor": "系数"
+            "blend_factor": "系数",
+            "samples1": "Latent1",
+            "samples2": "Latent2"
         }
     },
     "LatentComposite": {
@@ -6571,10 +6997,10 @@
     "LatentCompositeMasked": {
         "title": "合成Latent遮罩",
         "inputs": {
-            "destination": "目标图像",
+            "destination": "目标Latent",
             "mask": "遮罩",
-            "resize_source": "缩放来源图像",
-            "source": "来源"
+            "resize_source": "调整来源大小",
+            "source": "来源Latent"
         }
     },
     "LatentConcat": {
@@ -6589,7 +7015,8 @@
         "title": "裁剪Latent",
         "inputs": {
             "height": "高度",
-            "width": "宽度"
+            "width": "宽度",
+            "samples": "Latent"
         }
     },
     "LatentCut": {
@@ -6605,32 +7032,38 @@
         "title": "Latent切割",
         "inputs": {
             "dim": "维度",
-            "slice_size": "碎片大小"
+            "slice_size": "碎片大小",
+            "samples": "Latent"
         }
     },
     "LatentFlip": {
         "title": "翻转Latent",
         "inputs": {
-            "flip_method": "翻转方法"
+            "flip_method": "翻转方法",
+            "samples": "Latent"
         }
     },
     "LatentFromBatch": {
         "title": "从批次获取Latent",
         "inputs": {
             "batch_index": "批次索引",
-            "length": "长度"
+            "length": "长度",
+            "samples": "Latent"
         }
     },
     "LatentInterpolate": {
         "title": "Latent插值",
         "inputs": {
-            "ratio": "比例"
+            "ratio": "比率",
+            "samples1": "Latent1",
+            "samples2": "Latent2"
         }
     },
     "LatentMultiply": {
         "title": "Latent相乘",
         "inputs": {
-            "multiplier": "乘数"
+            "multiplier": "乘数",
+            "samples": "Latent"
         }
     },
     "LatentOperationBlend": {
@@ -6658,32 +7091,39 @@
     "LatentRotate": {
         "title": "旋转Latent",
         "inputs": {
-            "rotation": "旋转"
+            "rotation": "旋转",
+            "samples": "Latent"
         }
     },
     "LatentSubtract": {
-        "title": "Latent相减"
+        "title": "Latent相减",
+        "inputs": {
+            "samples1": "Latent1",
+            "samples2": "Latent2"
+        }
     },
     "LatentUpscale": {
         "title": "缩放Latent",
         "inputs": {
             "crop": "裁剪",
             "height": "高度",
-            "upscale_method": "放大方法",
-            "width": "宽度"
+            "upscale_method": "缩放算法",
+            "width": "宽度",
+            "samples": "Latent"
         }
     },
     "LatentUpscaleBy": {
         "title": "缩放Latent（比例）",
         "inputs": {
-            "scale_by": "缩放系数",
-            "upscale_method": "放大方法"
+            "scale_by": "缩放比例",
+            "upscale_method": "缩放算法",
+            "samples": "Latent"
         }
     },
     "LatentUpscaleModelLoader": {
         "title": "加载Latent放大模型",
         "inputs": {
-            "model_name": "模型名称"
+            "model_name": "模型"
         }
     },
     "LayersFromBoundingBoxes": {
@@ -6698,7 +7138,7 @@
             "model": "模型",
             "reuse_threshold": "重用阈值",
             "start_percent": "起始百分比",
-            "verbose": "调试信息"
+            "verbose": "详细模式"
         }
     },
     "Load3D": {
@@ -6708,6 +7148,13 @@
             "image": "图像",
             "model_file": "模型文件",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "图像",
+            "2": "网格路径",
+            "3": "法线",
+            "4": "相机信息",
+            "5": "录制视频"
         }
     },
     "Load3DAdvanced": {
@@ -6742,6 +7189,9 @@
         "description": "从指定文件夹加载图像数据集并返回图像列表。支持格式：PNG、JPG、JPEG、WEBP。",
         "inputs": {
             "folder": "文件夹"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "LoadImageMask": {
@@ -6765,10 +7215,17 @@
         "description": "从指定文件夹加载图像与文本描述对的数据集，并以列表形式返回。支持格式：PNG、JPG、JPEG、WEBP。",
         "inputs": {
             "folder": "文件夹"
+        },
+        "outputs": {
+            "0": "图像",
+            "1": "文本"
         }
     },
     "LoadLatent": {
-        "title": "加载Latent"
+        "title": "加载Latent",
+        "inputs": {
+            "latent": "Latent"
+        }
     },
     "LoadLoraModel": {
         "title": "加载 LoRA（模型）",
@@ -6777,7 +7234,11 @@
             "loras_$add": "添加 lora",
             "loras_0_enabled": "启用 lora #1",
             "loras_0_strength": "lora #1 强度",
-            "model": "模型"
+            "model": "模型",
+            "loras": "lora",
+            "loras_$notice": "lora",
+            "loras_0": "lora #1",
+            "loras_0_lora_name": "lora #1 lora_name"
         }
     },
     "LoadLoraTextEncoder": {
@@ -6786,7 +7247,11 @@
         "inputs": {
             "loras_$add": "添加 lora",
             "loras_0_enabled": "启用 lora #1",
-            "loras_0_strength": "lora #1 强度"
+            "loras_0_strength": "lora #1 强度",
+            "loras": "lora",
+            "loras_$notice": "lora",
+            "loras_0": "lora #1",
+            "loras_0_lora_name": "lora #1 lora_name"
         }
     },
     "LoadMediaPipeFaceLandmarker": {
@@ -6800,6 +7265,10 @@
         "description": "从磁盘加载已编码的训练数据集（latent + 条件信息），用于训练。",
         "inputs": {
             "folder_name": "文件夹名"
+        },
+        "outputs": {
+            "0": "Latent",
+            "1": "条件"
         }
     },
     "LoadVideo": {
@@ -6814,6 +7283,9 @@
         "description": "从指定文件夹加载视频数据集并返回视频列表。支持的格式：MP4、AVI、MOV、WEBM、MKV、FLV。",
         "inputs": {
             "folder": "文件夹"
+        },
+        "outputs": {
+            "0": "视频"
         }
     },
     "LoadVideoTextDataSetFromFolder": {
@@ -6821,6 +7293,10 @@
         "description": "从指定文件夹加载视频和文本字幕对的数据集，并以列表形式返回。支持的格式：MP4、AVI、MOV、WEBM、MKV、FLV。",
         "inputs": {
             "folder": "文件夹"
+        },
+        "outputs": {
+            "0": "视频",
+            "1": "文本"
         }
     },
     "LoraLoader": {
@@ -6830,7 +7306,8 @@
             "lora_name": "LoRA名称",
             "model": "模型",
             "strength_clip": "CLIP强度",
-            "strength_model": "模型强度"
+            "strength_model": "模型强度",
+            "clip": "CLIP"
         }
     },
     "LoraLoaderBypass": {
@@ -6855,6 +7332,9 @@
         "inputs": {
             "model": "模型",
             "strength_model": "模型强度"
+        },
+        "outputs": {
+            "0": "模型"
         }
     },
     "LoraSave": {
@@ -6876,7 +7356,10 @@
         }
     },
     "LotusConditioning": {
-        "title": "Lotus条件"
+        "title": "Lotus条件",
+        "outputs": {
+            "0": "条件"
+        }
     },
     "LtxApi25AudioToVideo": {
         "title": "LTX 2.5 音频转视频",
@@ -6897,7 +7380,7 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "image": "图像",
-            "last_frame": "末帧图像",
+            "last_frame": "末帧",
             "model": "模型",
             "model_duration": "时长",
             "model_fps": "帧率",
@@ -6922,8 +7405,8 @@
         }
     },
     "LtxApiVideoSdrToHdr": {
-        "title": "LTX Video SDR 转 HDR",
-        "description": "将 SDR 视频转换为相同分辨率的 10 位 HDR 视频（BT.2020、HLG）。不保留音频。",
+        "title": "LTX 视频 SDR 转 HDR",
+        "description": "以相同分辨率将 SDR 视频转换为 10 位 HDR 视频（BT.2020、HLG）。不保留音频。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "seed": "种子",
@@ -6931,8 +7414,8 @@
         }
     },
     "LtxApiVideoUpscale": {
-        "title": "LTX Video 放大",
-        "description": "将视频放大至 1080p、4K 或 8K，并保留其宽高比、帧率和音频。",
+        "title": "LTX 视频放大",
+        "description": "将视频放大至 1080p、4K 或 8K，同时保持其宽高比、帧率和音频。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "resolution": "分辨率",
@@ -7007,13 +7490,17 @@
     },
     "LumaRay32VideoReframeNode": {
         "title": "Luma Ray 3.2 视频重构",
-        "description": "更改现有视频的宽高比，并使用 Luma Ray 3.2 填充新露出的画布区域。源视频最长 10 秒。按输出时长按秒计费。"
+        "description": "使用 Luma Ray 3.2 更改现有视频的宽高比，并填充新露出的画布区域。源视频最长 10 秒。按输出时长计费。"
     },
     "MOSSImageControl": {
         "title": "MOSS-Image 颜色/深度控制",
         "description": "为通过 LoRA 加载器加载的 MOSS-Image 颜色/深度控制适配器添加颜色区域和深度图。",
         "inputs": {
             "depth_map": "深度图"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向"
         }
     },
     "MOSSImageLayoutPrompt": {
@@ -7025,6 +7512,9 @@
             "height": "高度",
             "prompt": "提示词",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "提示词"
         }
     },
     "MagnificImageRelightNode": {
@@ -7044,14 +7534,15 @@
         "description": "基于提示词的增强、风格化，以及 2x/4x/8x/16x 放大。最大输出：25.3 百万像素。",
         "inputs": {
             "auto_downscale": "自动降采样",
-            "creativity": "创造性",
+            "creativity": "创意",
             "engine": "引擎",
             "fractality": "复杂度",
             "image": "图像",
             "optimized_for": "优化目标",
             "prompt": "提示词",
             "resemblance": "相似度",
-            "scale_factor": "缩放系数"
+            "scale_factor": "放大倍数",
+            "hdr": "HDR"
         }
     },
     "MagnificImageUpscalerPreciseV2Node": {
@@ -7061,7 +7552,7 @@
             "auto_downscale": "自动降采样",
             "flavor": "风格",
             "image": "图像",
-            "scale_factor": "缩放系数",
+            "scale_factor": "放大倍数",
             "sharpen": "锐化",
             "smart_grain": "智能颗粒",
             "ultra_detail": "超细节"
@@ -7072,6 +7563,9 @@
         "description": "修改引导以更多地侧重于正面条件提示的'方向'，而不是负面条件提示之间的差异。",
         "inputs": {
             "model": "模型"
+        },
+        "outputs": {
+            "0": "修补后的模型"
         }
     },
     "MakeTrainingDataset": {
@@ -7079,7 +7573,13 @@
         "description": "使用VAE对图像编码，使用CLIP对文本编码，生成包含latent和条件信息的训练数据集。",
         "inputs": {
             "images": "图像",
-            "texts": "文本"
+            "texts": "文本",
+            "vae": "VAE",
+            "clip": "CLIP"
+        },
+        "outputs": {
+            "0": "Latent",
+            "1": "条件"
         }
     },
     "ManualSigmas": {
@@ -7092,9 +7592,9 @@
     "MaskComposite": {
         "title": "合成遮罩",
         "inputs": {
-            "destination": "目标图像",
+            "destination": "目标",
             "operation": "操作",
-            "source": "来源"
+            "source": "源"
         }
     },
     "MaskPreview": {
@@ -7127,6 +7627,9 @@
         "description": "将多个图像列表合并为一个。",
         "inputs": {
             "images": "图像"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "MergeMeshes": {
@@ -7134,6 +7637,9 @@
         "description": "通过偏移面索引并堆叠顶点、面、UV 和颜色，将 N 个网格连接为一个。",
         "inputs": {
             "meshes": "网格"
+        },
+        "outputs": {
+            "0": "网格"
         }
     },
     "MergeSplat": {
@@ -7145,6 +7651,9 @@
         "description": "将多个文本列表连接为一个。",
         "inputs": {
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "MeshSmoothNormals": {
@@ -7152,6 +7661,9 @@
         "description": "计算平滑的逐顶点法线并将其附加到网格。没有法线的网格会被 glTF 查看器以平面方式（逐面）着色；此操作会使其平滑着色。当 crease_angle 小于 180 时，通过沿这些边拆分顶点来保持锐于该阈值的边为硬边。",
         "inputs": {
             "mesh": "网格"
+        },
+        "outputs": {
+            "0": "网格"
         }
     },
     "MeshTextureToImage": {
@@ -7159,6 +7671,13 @@
         "description": "将网格的烘焙纹理提取为单独的 IMAGE：base_color、metallic、roughness、occlusion 和 normal_map。未烘焙内容的通道将返回中性值（occlusion 为白色，normal 为平面）。",
         "inputs": {
             "mesh": "网格"
+        },
+        "outputs": {
+            "0": "基础颜色",
+            "1": "金属度",
+            "2": "粗糙度",
+            "3": "环境遮挡",
+            "4": "法线贴图"
         }
     },
     "MeshToFile3D": {
@@ -7166,17 +7685,26 @@
         "description": "将网格序列化为供保存 / 预览 3D 节点使用的 GLB File3D 对象，包含其 UV、颜色、法线、纹理、法线/环境遮挡/自发光贴图和材质。每个批次仅支持一个项目。",
         "inputs": {
             "mesh": "网格"
+        },
+        "outputs": {
+            "0": "3D 模型"
         }
     },
     "MeshyAnimateModelNode": {
         "title": "Meshy：动画模型",
-        "description": "为已绑定骨骼的角色应用特定动画动作。"
+        "description": "为已绑定骨骼的角色应用特定动画动作。",
+        "outputs": {
+            "0": "模型文件"
+        }
     },
     "MeshyImageToModelNode": {
         "title": "Meshy：图像转模型",
         "inputs": {
             "should_texture_texture_resolution": "纹理分辨率",
             "ultra_mode": "超精细模式"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "MeshyImageToModelSmartTopologyNode": {
@@ -7187,7 +7715,7 @@
             "image": "图像",
             "model": "模型",
             "pose_mode": "姿势模式",
-            "seed": "种子",
+            "seed": "随机种",
             "should_texture": "生成纹理",
             "should_texture_enable_pbr": "启用 PBR",
             "should_texture_texture_prompt": "纹理提示词",
@@ -7199,6 +7727,9 @@
         "title": "Meshy：多图像转模型",
         "inputs": {
             "should_texture_texture_resolution": "纹理分辨率"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "MeshyRefineNode": {
@@ -7206,16 +7737,25 @@
         "description": "对先前创建的草稿模型进行精细化处理。",
         "inputs": {
             "texture_resolution": "纹理分辨率"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "MeshyRigModelNode": {
         "title": "Meshy：骨骼绑定模型",
-        "description": "以标准格式提供带骨骼的角色模型。自动骨骼绑定目前不适用于无贴图网格、非类人资产或肢体结构不清晰的类人资产。"
+        "description": "以标准格式提供带骨骼的角色模型。自动骨骼绑定目前不适用于无贴图网格、非类人资产或肢体结构不清晰的类人资产。",
+        "outputs": {
+            "0": "模型文件"
+        }
     },
     "MeshyTextToModelNode": {
         "title": "Meshy：文本生成模型",
         "inputs": {
             "ultra_mode": "超精细模式"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "MeshyTextToModelSmartTopologyNode": {
@@ -7236,17 +7776,26 @@
             "meshy_task_id": "Meshy 任务 ID",
             "model": "模型",
             "multiview_images": "多视图图像",
-            "texture_resolution": "纹理分辨率"
+            "texture_resolution": "纹理分辨率",
+            "pbr": "PBR"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "Meshy 任务 ID"
         }
     },
     "MeshyTextureNode": {
         "title": "Meshy：纹理模型",
         "inputs": {
-            "enable_original_uv": "启用原始 UV",
+            "enable_original_uv": "启用原始UV",
             "image_style": "图像风格",
             "model": "模型",
             "text_style_prompt": "文本风格提示",
-            "texture_resolution": "纹理分辨率"
+            "texture_resolution": "纹理分辨率",
+            "pbr": "PBR"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "MetaMuseImageEditApi": {
@@ -7270,35 +7819,54 @@
         "description": "将图像、短 clip、音频或带有其音轨的 clip 锚定到 MiniMax H3 视频的任意帧。串联多个节点可锚定多个帧。",
         "inputs": {
             "latent": "潜空间",
-            "positive": "正面条件"
+            "positive": "正向"
         }
     },
     "MiniMaxH3ContextWindows": {
         "title": "MiniMax H3 上下文窗口",
-        "description": "为 MiniMax H3 设置上下文窗口。窗口从模型的 17 帧分块开始，以保持视频和音频同步。"
+        "description": "为 MiniMax H3 设置上下文窗口。窗口从模型的 17 帧块开始，以保持视频与音频同步。",
+        "inputs": {
+            "model": "模型",
+            "context_length": "上下文长度",
+            "context_overlap": "上下文重叠",
+            "fuse_method": "融合方法",
+            "split_conds_to_windows": "将条件拆分到窗口"
+        }
     },
     "MiniMaxH3FunControlNetApply": {
         "title": "应用 MiniMax H3 Fun ControlNet",
         "description": "将 MiniMax H3 Fun ControlNet 作为模型补丁应用于文生视频模型。"
     },
     "MiniMaxH3ImageConditioning": {
-        "title": "MiniMax H3 图像条件化",
-        "description": "文本生成图像，或结合图像进行由其引导的编辑。提示词中将它们称为 <Picture 1>、<Picture 2>，……"
+        "title": "MiniMax H3 图像条件",
+        "description": "文生图，或使用图像进行由其引导的编辑。提示词中将它们称为 <Picture 1>、<Picture 2>，……",
+        "inputs": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "images": "图像"
+        },
+        "outputs": {
+            "0": "正向"
+        }
     },
     "MiniMaxH3ImageToVideo": {
         "title": "MiniMax H3 图像转视频",
         "inputs": {
-            "first_frame": "首帧图像",
+            "first_frame": "首帧",
             "height": "高度",
-            "last_frame": "末帧图像",
+            "last_frame": "末帧",
             "length": "长度",
             "prompt": "提示词",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正向"
         }
     },
     "MiniMaxH3LatentUpscaleWithModel": {
-        "title": "使用模型放大 MiniMax H3 latent",
-        "description": "使用 latent 放大模型调整 MiniMax H3 latent 视频的大小；音频保持不变并直接传递。",
+        "title": "MiniMax H3 使用模型放大 latent",
+        "description": "使用 latent 放大模型调整 MiniMax H3 latent 的视频大小；音频保持不变。",
         "inputs": {
             "height": "高度",
             "model": "模型",
@@ -7319,6 +7887,9 @@
             "ref_video_audios": "参考视频音频",
             "ref_videos": "参考视频",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正向"
         }
     },
     "MiniMaxMusic3TextEncode": {
@@ -7330,16 +7901,26 @@
             "lyrics": "歌词",
             "max_duration": "最大时长",
             "seed": "种子"
+        },
+        "outputs": {
+            "1": "秒"
         }
     },
     "MinimaxH3ImageNode": {
         "title": "MiniMax H3 图像",
-        "description": "使用 MiniMax H3-Image 根据文本生成图像，或编辑和组合最多 16 张参考图像。在提示词中按参考图像的顺序引用它们：{'@'}Image1、{'@'}Image2，依此类推。",
+        "description": "使用 MiniMax H3-Image 根据文本生成图像，或编辑和组合最多 16 张参考图像。在提示词中按顺序引用参考图像：{'@'}Image1、{'@'}Image2，依此类推。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "images": "图像",
             "seed": "种子",
-            "size_aspect_ratio": "宽高比"
+            "size_aspect_ratio": "宽高比",
+            "model": "模型",
+            "prompt": "提示词",
+            "size": "尺寸",
+            "enhance_prompt": "增强提示词"
+        },
+        "outputs": {
+            "1": "修订后的提示词"
         }
     },
     "MinimaxHailuo03ContextIRNode": {
@@ -7352,23 +7933,23 @@
     },
     "MinimaxHailuo03MaxCameraControlNode": {
         "title": "MiniMax H3 Max 摄像机控制",
-        "description": "生成以该图像开头的视频，并将摄像机移动至主体周围的新角度和距离。",
+        "description": "生成从图像开始的视频，并将摄像机移动到主体周围的新角度和距离。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
             "model_azimuth": "方位角",
             "model_distance": "距离",
             "model_duration": "时长",
-            "model_elevation": "仰角",
+            "model_elevation": "俯仰角",
             "model_prompt": "提示词",
             "model_prompt_expansion_mode": "提示词扩展模式",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "MinimaxHailuo03MaxExtendVideoNode": {
-        "title": "MiniMax H3 Max 延长视频",
-        "description": "根据提示词和可选的音频参考，使用新片段继续延长视频。",
+        "title": "MiniMax H3 Max 扩展视频",
+        "description": "根据提示词和可选的音频参考，使用新镜头继续延长视频。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
@@ -7378,7 +7959,7 @@
             "model_prompt": "提示词",
             "model_prompt_expansion": "提示词扩展",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "MinimaxHailuo03MaxInsertVideoNode": {
@@ -7393,48 +7974,48 @@
             "model_prompt_expansion": "提示词扩展",
             "model_resolution": "分辨率",
             "model_resume_time": "恢复时间",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_start_time": "开始时间"
         }
     },
     "MinimaxHailuo03MaxLipSyncNode": {
-        "title": "MiniMax H3 Max 口型同步",
-        "description": "为图像添加动画，使其嘴部动作与音频同步。视频时长与音频相同。",
+        "title": "MiniMax H3 Max 唇形同步",
+        "description": "为图像制作动画，使其嘴部动作与音频同步。视频时长与音频相同。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_transcription": "转录文本"
         }
     },
     "MinimaxHailuo03MaxRecastNode": {
-        "title": "MiniMax H3 Max 角色替换",
-        "description": "将视频中的人物替换为参考照片中的人物，同时保留源视频的动作、镜头、剪辑和声音。",
+        "title": "MiniMax H3 Max 重铸",
+        "description": "使用参考照片中的人物替换视频中的人物，同时保留源视频的动作、镜头、剪辑和声音。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
             "model_enhance_realism": "增强真实感",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "MinimaxHailuo03MaxReframeVideoNode": {
-        "title": "MiniMax H3 Max 视频重构画幅",
-        "description": "通过将视频适配到新画布并生成周围区域，使视频适应新的宽高比。保留源视频的时序和声音。",
+        "title": "MiniMax H3 Max 视频重新取景",
+        "description": "通过将视频适配到新画布并生成周围区域，使视频适应新的宽高比。保留源视频的时长和声音。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
             "model_aspect_ratio": "宽高比",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "MinimaxHailuo03ReferenceNode": {
         "title": "MiniMax H3 参考生成视频",
-        "description": "使用 MiniMax H3 模型，根据参考图像、视频和音频生成视频。在提示词中按顺序引用参考素材：{'@'}Image1、{'@'}Image2、{'@'}Video1、{'@'}Audio1，依此类推。",
+        "description": "使用 MiniMax H3 模型，根据参考图像、视频和音频生成视频。在提示词中按顺序引用参考内容：{'@'}Image1、{'@'}Image2、{'@'}Video1、{'@'}Audio1，依此类推。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
@@ -7442,7 +8023,7 @@
             "model_prompt": "提示词",
             "model_ratio": "比例",
             "model_resolution": "分辨率",
-            "seed": "种子",
+            "seed": "随机种子",
             "watermark": "水印"
         }
     },
@@ -7460,7 +8041,7 @@
             "model_prompt": "提示词",
             "model_ratio": "比例",
             "model_resolution": "分辨率",
-            "seed": "种子",
+            "seed": "随机种子",
             "watermark": "水印"
         }
     },
@@ -7484,8 +8065,8 @@
             "control_after_generate": "生成后控制",
             "image": "图像",
             "model": "模型",
-            "prompt_text": "提示文本",
-            "seed": "种子"
+            "prompt_text": "提示词",
+            "seed": "随机种"
         }
     },
     "MinimaxTextToVideoNode": {
@@ -7494,8 +8075,8 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
-            "prompt_text": "提示文本",
-            "seed": "种子"
+            "prompt_text": "提示词",
+            "seed": "随机种"
         }
     },
     "MireloTextToSFX": {
@@ -7509,7 +8090,8 @@
         "title": "Mirelo 视频转 SFX",
         "description": "使用 Mirelo SFX 生成与视频同步的音效。",
         "inputs": {
-            "control_after_generate": "生成后控制"
+            "control_after_generate": "生成后控制",
+            "model_auto_downscale": "自动缩小"
         }
     },
     "MoGeGeometryToFOV": {
@@ -7518,6 +8100,10 @@
         "inputs": {
             "axis": "轴",
             "unit": "单位"
+        },
+        "outputs": {
+            "0": "视场",
+            "1": "焦距（像素）"
         }
     },
     "MoGeInference": {
@@ -7538,7 +8124,10 @@
     },
     "ModelAttentionBackend": {
         "title": "模型注意力后端",
-        "description": "选择模型的稠密注意力实现。与块稀疏注意力配合使用时，只要稀疏注意力未激活或不受支持，就会使用此后端。"
+        "description": "选择模型的稠密注意力实现。与块稀疏注意力配合使用时，只要稀疏注意力未激活或不受支持，就会使用此后端。",
+        "outputs": {
+            "0": "模型"
+        }
     },
     "ModelComputeDtype": {
         "title": "模型计算Dtype",
@@ -7805,7 +8394,49 @@
     },
     "ModelMergeMiniMaxH3": {
         "title": "模型合并 MiniMax H3",
-        "description": "按组件合并两个兼容的 MiniMax H3 模型。每个比例均为 model1 所占的份额。缓冲区保留自 model1。"
+        "description": "按组件合并两个兼容的 MiniMax H3 模型。每个比例都是 model1 所占的份额。缓冲区保留自 model1。",
+        "inputs": {
+            "blocks_11_": "块.11.",
+            "blocks_12_": "块.12.",
+            "blocks_13_": "块.13.",
+            "blocks_14_": "块.14.",
+            "blocks_15_": "块.15.",
+            "blocks_16_": "块.16.",
+            "blocks_17_": "块.17.",
+            "blocks_18_": "块.18.",
+            "blocks_19_": "块.19.",
+            "blocks_20_": "块.20.",
+            "blocks_21_": "块.21.",
+            "blocks_22_": "块.22.",
+            "blocks_23_": "块.23.",
+            "blocks_24_": "块.24.",
+            "blocks_25_": "块.25.",
+            "blocks_26_": "块.26.",
+            "blocks_27_": "块.27.",
+            "blocks_28_": "块.28.",
+            "blocks_29_": "块.29.",
+            "blocks_30_": "块.30.",
+            "blocks_31_": "块.31.",
+            "blocks_32_": "块.32.",
+            "blocks_33_": "块.33.",
+            "blocks_34_": "块.34.",
+            "blocks_35_": "块.35.",
+            "blocks_36_": "块.36.",
+            "blocks_37_": "块.37.",
+            "blocks_38_": "块.38.",
+            "blocks_39_": "块.39.",
+            "blocks_40_": "块.40.",
+            "blocks_41_": "块.41.",
+            "blocks_42_": "块.42.",
+            "blocks_43_": "块.43.",
+            "blocks_44_": "块.44.",
+            "blocks_45_": "块.45.",
+            "blocks_46_": "块.46.",
+            "blocks_47_": "块.47.",
+            "blocks_48_": "块.48.",
+            "blocks_49_": "块.49.",
+            "final_layer_norm_": "最终层.归一化."
+        }
     },
     "ModelMergeMochiPreview": {
         "title": "模型融合（Mochi预览）",
@@ -8078,8 +8709,8 @@
         "inputs": {
             "model": "模型",
             "sampling": "采样",
-            "sigma_max": "最大Sigma",
-            "sigma_min": "最小Sigma"
+            "sigma_max": "最大西格玛",
+            "sigma_min": "最小西格玛"
         }
     },
     "ModelSamplingContinuousV": {
@@ -8087,8 +8718,8 @@
         "inputs": {
             "model": "模型",
             "sampling": "采样",
-            "sigma_max": "最大Sigma",
-            "sigma_min": "最小Sigma"
+            "sigma_max": "最大西格玛",
+            "sigma_min": "最小西格玛"
         }
     },
     "ModelSamplingDiscrete": {
@@ -8113,7 +8744,8 @@
         "inputs": {
             "base_shift": "基础移位",
             "max_shift": "最大移位",
-            "model": "模型"
+            "model": "模型",
+            "latent": "Latent"
         }
     },
     "ModelSamplingSD3": {
@@ -8166,6 +8798,9 @@
             "images": "图像",
             "mean": "平均",
             "std": "标准差"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "NormalizeVideoLatentStart": {
@@ -8173,7 +8808,8 @@
         "description": "将视频初始帧的 Latent 规格化，使其符合后续参考帧的平均值与标准差。有助于减少起始帧与视频其余部分之间的差异。",
         "inputs": {
             "reference_frame_count": "参考数量",
-            "start_frame_count": "规格化数量"
+            "start_frame_count": "规格化数量",
+            "latent": "Latent"
         }
     },
     "OpenAIChatConfig": {
@@ -8189,7 +8825,7 @@
         "description": "从OpenAI模型生成文本响应。",
         "inputs": {
             "advanced_options": "高级设置",
-            "files": "音频文件",
+            "files": "文件",
             "images": "图像",
             "model": "模型",
             "persist_context": "保持上下文",
@@ -8198,7 +8834,7 @@
     },
     "OpenAIGPTImageGIFNode": {
         "title": "OpenAI GPT 图像 2.6 GIF",
-        "description": "通过 OpenAI 的 GPT 图像端点生成动画 GIF，并输出其帧和帧率。",
+        "description": "通过 OpenAI 的 GPT Image 端点生成动画 GIF，并输出其帧和帧率。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
@@ -8208,8 +8844,11 @@
             "model_frame_duration_ms": "帧时长（毫秒）",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_size": "尺寸"
+        },
+        "outputs": {
+            "0": "帧"
         }
     },
     "OpenAIGPTImageNodeV2": {
@@ -8224,14 +8863,14 @@
             "model_custom_width": "自定义宽度",
             "model_quality": "质量",
             "model_size": "尺寸",
-            "n": "图像数量",
+            "n": "数量",
             "prompt": "提示词",
             "seed": "种子"
         }
     },
     "OpenAIGPTImageNodeV3": {
         "title": "OpenAI GPT 图像 2.6",
-        "description": "通过 OpenAI 的 GPT 图像端点生成和编辑图像，并支持标注引导的编辑。",
+        "description": "通过 OpenAI 的 GPT Image 端点生成和编辑图像，并支持注释引导的编辑。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
@@ -8241,7 +8880,7 @@
             "model_custom_width": "自定义宽度",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_size": "尺寸"
         }
     },
@@ -8261,7 +8900,7 @@
             "model_aspect_ratio": "宽高比",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "OpticalFlowLoader": {
@@ -8270,19 +8909,22 @@
     "OptimalStepsScheduler": {
         "title": "OptimalSteps调度器",
         "inputs": {
-            "denoise": "降噪",
-            "model_type": "模型类型",
+            "denoise": "去噪",
+            "model_type": "模型",
             "steps": "步数"
         }
     },
     "PH3ImageConditioning": {
-        "title": "p-h3-image 条件化",
-        "description": "文生图，或使用图像将 image_1 编辑为其他图像作为参考。提示词中将它们称为 <Picture 1>、<Picture 2>、……。模型需要将 ModelSamplingMiniMaxH3 设置为 1.0/1.0。",
+        "title": "p-h3-image 条件",
+        "description": "文生图；或者使用图像时，将 image_1 编辑为以其他图像作为参考的图像。提示词将它们称为 <Picture 1>、<Picture 2>，……。模型需要将 ModelSamplingMiniMaxH3 设为 1.0/1.0。",
         "inputs": {
             "height": "高度",
             "images": "图像",
             "prompt": "提示词",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面"
         }
     },
     "PadImageNode": {
@@ -8298,6 +8940,9 @@
             "padding_type_left": "左侧",
             "padding_type_right": "右侧",
             "padding_type_top": "顶部"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "PaintMesh": {
@@ -8306,6 +8951,9 @@
         "inputs": {
             "mesh": "网格",
             "voxel_colors": "体素颜色"
+        },
+        "outputs": {
+            "0": "网格"
         }
     },
     "PairConditioningCombine": {
@@ -8315,6 +8963,10 @@
             "negative_B": "负面条件_B",
             "positive_A": "正面条件_A",
             "positive_B": "正面条件_B"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "PairConditioningSetDefaultCombine": {
@@ -8325,6 +8977,10 @@
             "negative_DEFAULT": "默认负面条件",
             "positive": "正面条件",
             "positive_DEFAULT": "默认正面条件"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "PairConditioningSetProperties": {
@@ -8337,6 +8993,10 @@
             "set_cond_area": "设置条件区域",
             "strength": "强度",
             "timesteps": "间隔"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "PairConditioningSetPropertiesAndCombine": {
@@ -8351,6 +9011,10 @@
             "set_cond_area": "设置条件区域",
             "strength": "强度",
             "timesteps": "间隔"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件"
         }
     },
     "PatchModelAddDownscale": {
@@ -8362,13 +9026,13 @@
             "downscale_method": "收缩算法",
             "end_percent": "结束百分比",
             "model": "模型",
-            "start_percent": "起始百分比",
+            "start_percent": "开始百分比",
             "upscale_method": "放大方法"
         }
     },
     "PatinaMaterialExtractNode": {
         "title": "Patina 材质提取",
-        "description": "在提示词引导下，从输入图像的某个区域提取可无缝平铺的 PBR 材质（纹理图像 + PBR 贴图）。",
+        "description": "根据提示词，从输入图像的一个区域中提取可无缝平铺的 PBR 材质（纹理图像 + PBR 贴图）。",
         "inputs": {
             "basecolor": "基础色",
             "control_after_generate": "生成后控制",
@@ -8376,7 +9040,7 @@
             "image": "图像",
             "image_size": "图像尺寸",
             "metalness": "金属度",
-            "normal": "正常",
+            "normal": "法线",
             "num_inference_steps": "推理步数",
             "prompt": "提示词",
             "prompt_expansion": "提示词扩展",
@@ -8384,45 +9048,76 @@
             "safety_checker": "安全检查器",
             "seed": "种子",
             "strength": "强度",
-            "tile_size": "分块尺寸",
-            "tile_stride": "分块步长",
+            "tile_size": "图块大小",
+            "tile_stride": "图块步幅",
             "tiling_mode": "平铺模式",
-            "upscale_factor": "放大倍数"
+            "upscale_factor": "放大系数"
+        },
+        "outputs": {
+            "0": "纹理",
+            "1": "基础颜色",
+            "2": "法线",
+            "3": "粗糙度",
+            "4": "金属度",
+            "5": "高度",
+            "6": "扩展后的提示词"
         }
     },
     "PatinaMaterialNode": {
         "title": "Patina 材质",
-        "description": "根据文本提示词生成完整的无缝平铺 PBR 材质（纹理图像 + PBR 贴图），最高可达 8K。还可选择使用输入图像（图生图）或图像 + mask（局部重绘）来驱动生成。",
+        "description": "根据文本提示词生成完整的无缝平铺 PBR 材质（纹理图像 + PBR 贴图），最高可达 8K。也可选择使用输入图像（img2img）或图像 + mask（inpaint）进行驱动。",
         "inputs": {
-            "basecolor": "基础色",
+            "basecolor": "基础颜色",
             "control_after_generate": "生成后控制",
             "height": "高度",
             "image": "图像",
-            "image_size": "图像尺寸",
+            "image_size": "图像大小",
             "metalness": "金属度",
-            "normal": "正常",
+            "normal": "法线",
             "num_inference_steps": "推理步数",
             "prompt": "提示词",
             "roughness": "粗糙度",
-            "seed": "种子",
+            "seed": "随机种",
             "strength": "强度",
-            "tile_size": "分块尺寸",
+            "tile_size": "分块大小",
             "tiling_mode": "平铺模式",
-            "upscale_factor": "放大倍数"
+            "upscale_factor": "放大倍率",
+            "tile_stride": "分块步长",
+            "prompt_expansion": "提示词扩展",
+            "safety_checker": "安全检查器",
+            "mask": "蒙版"
+        },
+        "outputs": {
+            "0": "纹理",
+            "1": "基础颜色",
+            "2": "法线",
+            "3": "粗糙度",
+            "4": "金属度",
+            "5": "高度",
+            "6": "扩展后的提示词"
         }
     },
     "PatinaPBRMapsNode": {
         "title": "Patina PBR 材质贴图",
         "description": "从纹理图像生成 PBR 材质贴图（基础颜色、法线、粗糙度、金属度、高度）。",
         "inputs": {
-            "basecolor": "基础色",
+            "basecolor": "基础颜色",
             "control_after_generate": "生成后控制",
             "height": "高度",
             "image": "图像",
             "metalness": "金属度",
-            "normal": "正常",
+            "normal": "法线",
             "roughness": "粗糙度",
-            "seed": "种子"
+            "seed": "种子",
+            "safety_checker": "安全检查器",
+            "auto_downscale": "自动缩小"
+        },
+        "outputs": {
+            "0": "基础颜色",
+            "1": "法线",
+            "2": "粗糙度",
+            "3": "金属度",
+            "4": "高度"
         }
     },
     "PerpNeg": {
@@ -8468,12 +9163,12 @@
         "description": "为 PiD 解码/放大附加 latent 和 degrade_sigma 标量到 CONDITIONING",
         "inputs": {
             "latent_format": "latent 格式",
-            "positive": "正面条件"
+            "positive": "正向"
         }
     },
     "PikaH3FlexReferenceVideoNode": {
         "title": "Pika H3 Flex 参考图转视频",
-        "description": "Pika H3 Flex，即 Pika 后训练的 MiniMax H3。根据参考图像、视频和音频引导，生成或编辑带有同步音频的视频。",
+        "description": "Pika H3 Flex，Pika 后训练的 MiniMax H3。根据参考图像、视频和音频引导，生成或编辑带同步音频的视频。",
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
@@ -8490,7 +9185,7 @@
     },
     "PikaH3FlexVideoNode": {
         "title": "Pika H3 Flex 视频",
-        "description": "Pika H3 Flex，Pika 后训练的 MiniMax H3。根据文本以及可选的首帧和尾帧生成带有同步音频的视频。",
+        "description": "Pika H3 Flex，Pika 后训练的 MiniMax H3。根据文本以及可选的首帧和尾帧生成带同步音频的视频。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "duration": "时长",
@@ -8501,7 +9196,7 @@
     },
     "PikaMusicNode": {
         "title": "Pika 音乐",
-        "description": "使用 Pika 根据文本描述和可选歌词生成音乐，或为歌曲制作翻唱。",
+        "description": "使用 Pika 根据文本描述和可选歌词生成音乐，或翻唱歌曲。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "mode": "模式",
@@ -8523,7 +9218,7 @@
     },
     "PikaSoundtrackNode": {
         "title": "Pika 原声带",
-        "description": "使用 Pika 为视频生成同步原声带。画面和时长将保持不变；仅替换音频。",
+        "description": "使用 Pika 为视频生成同步配乐。画面和时长保持不变；仅替换音频。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "instruction": "指令",
@@ -8537,6 +9232,10 @@
             "camera_angle_x": "相机水平视场角",
             "clip_vision_model": "clip 视觉模型",
             "image": "图像"
+        },
+        "outputs": {
+            "0": "正面",
+            "1": "负面"
         }
     },
     "Pixal3DMultiViewConditioning": {
@@ -8544,8 +9243,12 @@
         "inputs": {
             "back": "后",
             "front": "前",
-            "left": "左侧",
-            "right": "右侧"
+            "left": "左",
+            "right": "右"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向"
         }
     },
     "PixverseImageToVideoNode": {
@@ -8556,7 +9259,7 @@
             "duration_seconds": "时长（秒）",
             "image": "图像",
             "motion_mode": "运动模式",
-            "negative_prompt": "负面提示词",
+            "negative_prompt": "反向提示词",
             "pixverse_template": "PixVerse 模板",
             "prompt": "提示词",
             "quality": "质量",
@@ -8567,6 +9270,9 @@
         "title": "PixVerse 模板",
         "inputs": {
             "template": "模板"
+        },
+        "outputs": {
+            "0": "Pixverse模板"
         }
     },
     "PixverseTextToVideoNode": {
@@ -8577,7 +9283,7 @@
             "control_after_generate": "生成后控制",
             "duration_seconds": "时长（秒）",
             "motion_mode": "运动模式",
-            "negative_prompt": "负面提示词",
+            "negative_prompt": "反向提示词",
             "pixverse_template": "PixVerse 模板",
             "prompt": "提示词",
             "quality": "质量",
@@ -8590,10 +9296,10 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "duration_seconds": "时长（秒）",
-            "first_frame": "首帧图像",
-            "last_frame": "末帧图像",
+            "first_frame": "首帧",
+            "last_frame": "末帧",
             "motion_mode": "运动模式",
-            "negative_prompt": "负面提示词",
+            "negative_prompt": "反向提示词",
             "prompt": "提示词",
             "quality": "质量",
             "seed": "种子"
@@ -8607,7 +9313,7 @@
             "model": "模型",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_style": "风格",
             "video": "视频"
         }
@@ -8617,12 +9323,12 @@
         "description": "使用 PixVerse 生成从首帧过渡到尾帧的视频，可选择生成原生音频。输出保留首帧的宽高比。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "first_frame": "首帧图像",
-            "last_frame": "末帧图像",
+            "first_frame": "首帧",
+            "last_frame": "尾帧",
             "model": "模型",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_style": "风格"
         }
     },
@@ -8638,7 +9344,7 @@
             "model_negative_prompt": "负面提示词",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_style": "风格",
             "subjects": "主体",
             "videos": "视频"
@@ -8657,7 +9363,7 @@
             "model_negative_prompt": "负面提示词",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_style": "风格"
         }
     },
@@ -8674,15 +9380,15 @@
             "model_negative_prompt": "负面提示词",
             "model_prompt": "提示词",
             "model_quality": "质量",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_style": "风格"
         }
     },
     "PolyexponentialScheduler": {
         "title": "Polyexponential调度器",
         "inputs": {
-            "sigma_max": "最大Sigma",
-            "sigma_min": "最小Sigma",
+            "sigma_max": "sigma最大值",
+            "sigma_min": "sigma最小值",
             "steps": "步数"
         }
     },
@@ -8692,7 +9398,7 @@
             "destination": "目标图像",
             "destination_alpha": "目标图像alpha",
             "mode": "模式",
-            "source": "来源",
+            "source": "来源图像",
             "source_alpha": "来源图像alpha"
         }
     },
@@ -8714,13 +9420,20 @@
             "height": "高度",
             "model_3d_info": "3D 模型信息",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "相机信息",
+            "2": "3D 模型信息",
+            "3": "宽度",
+            "4": "高度"
         }
     },
     "PreviewAny": {
         "title": "预览任意",
         "description": "将任意输入值以文本形式预览。",
         "inputs": {
-            "source": "来源"
+            "source": "源"
         }
     },
     "PreviewAudio": {
@@ -8769,7 +9482,7 @@
         "title": "整数",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "value": "值"
+            "value": "数值"
         }
     },
     "PrimitiveString": {
@@ -8790,7 +9503,7 @@
     },
     "PrunaPVideoUpscaleNode": {
         "title": "Pruna P-Video 放大",
-        "description": "使用 Pruna P-Video Upscale 将视频放大至 720p、1080p、2K 或 4K，同时保留其宽高比和音频。",
+        "description": "使用 Pruna P-Video Upscale 将视频放大至 720p、1080p、2K 或 4K，同时保持其宽高比和音频。",
         "inputs": {
             "target": "目标",
             "turbo": "极速",
@@ -8822,7 +9535,7 @@
             "model_height": "高度",
             "model_presence_penalty": "存在惩罚",
             "model_reasoning_effort": "推理力度",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_target_size": "目标尺寸",
             "model_temperature": "温度",
             "model_width": "宽度"
@@ -8844,7 +9557,7 @@
             "model_height": "高度",
             "model_instructions": "指令",
             "model_prompt": "提示词",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_temperature": "温度",
             "model_width": "宽度"
         }
@@ -8869,6 +9582,9 @@
             "max_detections": "最大检测数",
             "model": "模型",
             "threshold": "阈值"
+        },
+        "outputs": {
+            "0": "边界框"
         }
     },
     "RandomCropImages": {
@@ -8878,15 +9594,18 @@
             "control_after_generate": "生成后控制",
             "height": "高度",
             "images": "图像",
-            "seed": "种子",
+            "seed": "随机种",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "RandomNoise": {
         "title": "随机噪波",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "noise_seed": "随机种"
+            "noise_seed": "噪波随机种"
         }
     },
     "RebatchImages": {
@@ -8914,22 +9633,31 @@
         "description": "通过选择特定的 RGB 值来创建 Recraft 颜色。",
         "inputs": {
             "recraft_color": "Recraft色彩"
+        },
+        "outputs": {
+            "0": "Recraft色彩"
         }
     },
     "RecraftControls": {
         "title": "Recraft 控件",
         "description": "创建 Recraft 控件以自定义 Recraft 生成。",
         "inputs": {
-            "background_color": "背景颜色",
-            "colors": "颜色"
+            "background_color": "背景色",
+            "colors": "色彩"
+        },
+        "outputs": {
+            "0": "Recraft控制"
         }
     },
     "RecraftCreateStyleNode": {
         "title": "Recraft创建风格",
         "description": "从参考图像创建自定义风格。上传1-5张图片作为风格参考。所有图片的总大小限制为5MB。",
         "inputs": {
-            "images": "图像",
+            "images": "图片",
             "style": "风格"
+        },
+        "outputs": {
+            "0": "风格ID"
         }
     },
     "RecraftCreativeUpscaleNode": {
@@ -8953,8 +9681,8 @@
             "control_after_generate": "生成后控制",
             "image": "图像",
             "mask": "遮罩",
-            "n": "图像数量",
-            "negative_prompt": "负面提示词",
+            "n": "数量",
+            "negative_prompt": "反向提示词",
             "prompt": "提示词",
             "recraft_style": "Recraft风格",
             "seed": "种子"
@@ -8966,8 +9694,8 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "image": "图像",
-            "n": "图像数量",
-            "negative_prompt": "负面提示词",
+            "n": "数量",
+            "negative_prompt": "反向提示词",
             "prompt": "提示词",
             "recraft_controls": "Recraft控制",
             "recraft_style": "Recraft风格",
@@ -8988,10 +9716,10 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "image": "图像",
-            "n": "图像数量",
-            "negative_prompt": "负面提示词",
+            "n": "数量",
+            "negative_prompt": "反向提示词",
             "prompt": "提示词",
-            "recraft_style": "Recraft风格",
+            "recraft_style": "recraft 风格",
             "seed": "种子"
         }
     },
@@ -9000,6 +9728,9 @@
         "description": "选择 realistic_image 风格和可选的子风格。",
         "inputs": {
             "substyle": "子风格"
+        },
+        "outputs": {
+            "0": "Recraft风格"
         }
     },
     "RecraftStyleV3InfiniteStyleLibrary": {
@@ -9007,6 +9738,9 @@
         "description": "根据 Recraft 的无限风格库中已有的 UUID 选择风格。",
         "inputs": {
             "style_id": "风格ID"
+        },
+        "outputs": {
+            "0": "Recraft风格"
         }
     },
     "RecraftStyleV3LogoRaster": {
@@ -9014,6 +9748,9 @@
         "description": "选择 logo_raster 样式和子样式。",
         "inputs": {
             "substyle": "子风格"
+        },
+        "outputs": {
+            "0": "Recraft风格"
         }
     },
     "RecraftStyleV3RealisticImage": {
@@ -9021,6 +9758,9 @@
         "description": "选择 realistic_image 风格和可选的子风格。",
         "inputs": {
             "substyle": "子风格"
+        },
+        "outputs": {
+            "0": "Recraft风格"
         }
     },
     "RecraftTextToImageNode": {
@@ -9032,7 +9772,7 @@
             "prompt": "提示词",
             "recraft_controls": "Recraft控制",
             "recraft_style": "Recraft风格",
-            "seed": "种子",
+            "seed": "随机种",
             "size": "尺寸"
         }
     },
@@ -9041,10 +9781,10 @@
         "description": "根据提示词和分辨率同步生成 SVG。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "n": "图像数量",
-            "negative_prompt": "负面提示词",
+            "n": "数量",
+            "negative_prompt": "反向提示词",
             "prompt": "提示词",
-            "recraft_controls": "Recraft控制",
+            "recraft_controls": "Recraft 控制",
             "seed": "种子",
             "size": "尺寸",
             "substyle": "子风格"
@@ -9077,7 +9817,8 @@
         "title": "参考Latent",
         "description": "此节点为编辑模型设置引导潜在空间。如果模型支持，您可以链式连接多个以设置多个参考图像。",
         "inputs": {
-            "conditioning": "条件"
+            "conditioning": "条件",
+            "latent": "Latent"
         }
     },
     "ReferenceMultiLatent": {
@@ -9085,9 +9826,14 @@
         "description": "对参考图像进行编码，并将其潜空间表示附加到编辑模型的正向条件和可选的负向条件中。",
         "inputs": {
             "images": "图像",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负面",
+            "positive": "正面",
             "resolution": "分辨率"
+        },
+        "outputs": {
+            "0": "正面",
+            "1": "负面",
+            "2": "空潜空间"
         }
     },
     "RegexExtract": {
@@ -9110,6 +9856,9 @@
             "multiline": "多行模式",
             "regex_pattern": "正则表达式模式",
             "string": "字符串"
+        },
+        "outputs": {
+            "0": "匹配结果"
         }
     },
     "RegexReplace": {
@@ -9117,7 +9866,7 @@
         "description": "使用正则表达式模式查找和替换文本。",
         "inputs": {
             "case_insensitive": "忽略大小写",
-            "count": "数量",
+            "count": "计数",
             "dotall": "点号匹配所有",
             "multiline": "多行模式",
             "regex_pattern": "正则表达式模式",
@@ -9127,20 +9876,27 @@
     },
     "RelayVSRConditioning": {
         "title": "RelayVSR 条件",
-        "description": "用于 RelayVSR 视频放大的条件和空潜空间，使用 cfg 1 进行 1 步采样。仅每第 15 帧通过模型，VSR Decode 会还原全部帧。",
+        "description": "用于 RelayVSR 视频放大的条件和空潜空间，以 cfg 1 进行 1 步采样。仅每第 15 帧会经过模型，VSR Decode 会恢复全部帧。",
         "inputs": {
             "images": "图像",
             "model": "模型"
+        },
+        "outputs": {
+            "0": "正面",
+            "1": "潜空间"
         }
     },
     "RemeshMesh": {
         "title": "重新网格化网格（窄带 DC）",
-        "description": "通过窄带距离场 + Dual Contouring 在活动计算设备上重新提取均匀细分的网格。将杂乱 / 非流形 / 自相交的拓扑规范化；在 Decimate Mesh 前运行，以达到精确的面数。输出会保持顶点焊接。超出 0.51 或尺寸跨度小于 0.5 的网格会先拟合到 [-0.5,0.5] 立方体，然后映射回去。",
+        "description": "通过窄带距离场 + Dual Contouring 在活动计算设备上重新提取均匀三角剖分的网格。可规范化杂乱 / 非流形 / 自相交的拓扑；在 Decimate Mesh 之前运行，以获得精确面数。输出保持焊接状态。超出 0.51 或跨度小于 0.5 的网格会先拟合到 [-0.5,0.5] 立方体，再映射回去。",
         "inputs": {
             "band": "带宽",
             "mesh": "网格",
             "resolution": "分辨率",
             "sign_mode": "符号模式"
+        },
+        "outputs": {
+            "0": "网格"
         }
     },
     "RemoveBackground": {
@@ -9153,7 +9909,7 @@
     },
     "RenderMesh": {
         "title": "渲染网格",
-        "description": "渲染网格，每个相机输出一张图像。相机来自 Load3D / Preview3D 查看器（包括其模型变换）、Create Camera Info 或 Create Camera Orbit；未提供相机时，使用自动取景的前视图。",
+        "description": "渲染网格，每个相机输出一张图像。相机来自 Load3D / Preview3D 查看器（包含其模型变换）、Create Camera Info 或 Create Camera Orbit；若未提供，则使用自动取景的正面视图。",
         "inputs": {
             "background": "背景",
             "height": "高度",
@@ -9161,11 +9917,15 @@
             "mode": "模式",
             "texture": "纹理",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "图像",
+            "1": "遮罩"
         }
     },
     "RenderSplat": {
         "title": "渲染 Splat",
-        "description": "使用各向异性 EWA 光栅化器将高斯泼溅渲染为图像（带方向的椭圆泼溅、抗锯齿、按深度从前到后排序）。相机来自 camera_info 输入（Load / Preview 3D、Create Camera Info，或来自 Create Camera Orbit / Batch Cameras 的相机列表：每个相机一张图像）；留空即可自动取景泼溅。将 frames 设为大于 1，可生成旋转台图像批次以供 Video 节点使用。",
+        "description": "使用各向异性 EWA 光栅化器将高斯溅射渲染为图像（定向椭圆溅射点、抗锯齿、按深度从前到后排序）。相机来自 camera_info 输入（Load / Preview 3D、Create Camera Info，或来自 Create Camera Orbit / Batch Cameras 的相机列表：每个相机一张图像）；留空则自动取景高斯溅射。将 frames 设为大于 1，可生成旋转展示图像批次以供 Video 节点使用。",
         "inputs": {
             "background": "背景",
             "bg_image": "背景图像",
@@ -9177,6 +9937,9 @@
             "sharpen": "锐化",
             "splat_scale": "splat 缩放",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "RenderUVAtlas": {
@@ -9185,6 +9948,9 @@
         "inputs": {
             "mesh": "网格",
             "resolution": "分辨率"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "RepeatImageBatch": {
@@ -9197,7 +9963,8 @@
     "RepeatLatentBatch": {
         "title": "复制Latent批次",
         "inputs": {
-            "amount": "数量"
+            "amount": "数量",
+            "samples": "Latent"
         }
     },
     "ReplaceText": {
@@ -9205,16 +9972,19 @@
         "description": "替换所有文本中的文本。",
         "inputs": {
             "find": "搜索",
-            "replace": "替换内容",
+            "replace": "替换",
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "ReplaceVideoLatentFrames": {
         "title": "替换视频Latent",
         "inputs": {
-            "destination": "目标图像",
-            "index": "索引",
-            "source": "来源"
+            "destination": "目标Latent",
+            "index": "序号",
+            "source": "来源Latent"
         }
     },
     "RescaleCFG": {
@@ -9228,7 +9998,7 @@
         "title": "调整尺寸并填充图像",
         "inputs": {
             "image": "图像",
-            "interpolation": "插值",
+            "interpolation": "插值方法",
             "padding_color": "填充颜色",
             "target_height": "目标高度",
             "target_width": "目标宽度"
@@ -9244,6 +10014,9 @@
             "resize_type_height": "高度",
             "resize_type_width": "宽度",
             "scale_method": "缩放方法"
+        },
+        "outputs": {
+            "0": "已调整大小"
         }
     },
     "ResizeImagesByLongerEdge": {
@@ -9252,13 +10025,21 @@
         "inputs": {
             "images": "图像",
             "longer_edge": "长边"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "ResolutionBucket": {
         "title": "分辨率 Bucket",
         "description": "将latent和conditioning分组到不同的桶中",
         "inputs": {
-            "conditioning": "条件"
+            "conditioning": "条件",
+            "latents": "Latent"
+        },
+        "outputs": {
+            "0": "Latent",
+            "1": "条件"
         }
     },
     "ResolutionSelector": {
@@ -9269,6 +10050,10 @@
             "megapixels": "百万像素",
             "multiple": "倍数",
             "preview": "预览"
+        },
+        "outputs": {
+            "0": "宽度",
+            "1": "高度"
         }
     },
     "ReveImageCreateNode": {
@@ -9291,6 +10076,9 @@
             "Material_Type": "材质类型",
             "Polygon_count": "多边形数量",
             "Seed": "种子"
+        },
+        "outputs": {
+            "0": "3D模型路径"
         }
     },
     "Rodin3D_Gen2": {
@@ -9301,6 +10089,9 @@
             "Material_Type": "材质类型",
             "Polygon_count": "多边形数量",
             "Seed": "种子"
+        },
+        "outputs": {
+            "0": "3D模型路径"
         }
     },
     "Rodin3D_Gen25_Image": {
@@ -9326,6 +10117,9 @@
             "texture_delight": "贴图去光照",
             "texture_mode": "贴图模式",
             "use_original_alpha": "保留原始透明度"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "Rodin3D_Gen25_Text": {
@@ -9347,9 +10141,12 @@
             "mode_polygon_count": "面数",
             "mode_tier": "档位",
             "prompt": "提示词",
-            "seed": "种子",
+            "seed": "随机种子",
             "texture_delight": "贴图去光照",
             "texture_mode": "贴图模式"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "Rodin3D_Regular": {
@@ -9360,6 +10157,9 @@
             "Material_Type": "材质类型",
             "Polygon_count": "多边形数量",
             "Seed": "种子"
+        },
+        "outputs": {
+            "0": "3D模型路径"
         }
     },
     "Rodin3D_Sketch": {
@@ -9368,6 +10168,9 @@
         "inputs": {
             "Images": "图像",
             "Seed": "种子"
+        },
+        "outputs": {
+            "0": "3D模型路径"
         }
     },
     "Rodin3D_Smooth": {
@@ -9378,6 +10181,9 @@
             "Material_Type": "材质类型",
             "Polygon_count": "多边形数量",
             "Seed": "种子"
+        },
+        "outputs": {
+            "0": "3D模型路径"
         }
     },
     "RotateMesh": {
@@ -9411,7 +10217,7 @@
             "prompt": "提示词",
             "prompt_images": "提示图像",
             "public_figure_threshold": "公众人物阈值",
-            "seed": "种子",
+            "seed": "随机种子",
             "video": "视频"
         }
     },
@@ -9421,7 +10227,7 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "duration": "时长",
-            "end_frame": "末帧",
+            "end_frame": "结束帧",
             "prompt": "提示词",
             "ratio": "比例",
             "seed": "种子",
@@ -9483,6 +10289,9 @@
             "render_style_region": "区域",
             "render_style_shader": "着色器",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "SAM3DBody_Smooth": {
@@ -9506,6 +10315,10 @@
             "positive_coords": "正向坐标",
             "refine_iterations": "细化迭代次数",
             "threshold": "阈值"
+        },
+        "outputs": {
+            "0": "mask",
+            "1": "边界框"
         }
     },
     "SAM3_TrackPreview": {
@@ -9522,6 +10335,9 @@
         "inputs": {
             "object_indices": "对象索引",
             "track_data": "跟踪数据"
+        },
+        "outputs": {
+            "0": "mask"
         }
     },
     "SAM3_VideoTrack": {
@@ -9533,6 +10349,9 @@
             "images": "图像",
             "initial_mask": "初始 mask",
             "max_objects": "最大对象数"
+        },
+        "outputs": {
+            "0": "跟踪数据"
         }
     },
     "SCAIL2ColoredMask": {
@@ -9543,6 +10362,10 @@
             "ref_track_data": "参考轨迹数据",
             "replacement_mode": "替换模式",
             "sort_by": "排序方式"
+        },
+        "outputs": {
+            "0": "姿态视频掩码",
+            "1": "参考图像掩码"
         }
     },
     "SDTurboScheduler": {
@@ -9556,22 +10379,32 @@
     "SD_4XUpscale_Conditioning": {
         "title": "SD_4X放大条件",
         "inputs": {
-            "images": "图像",
+            "images": "图片",
             "negative": "负面条件",
-            "noise_augmentation": "噪声增强",
+            "noise_augmentation": "噪波增强",
             "positive": "正面条件",
             "scale_ratio": "缩放比例"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "SV3D_Conditioning": {
         "title": "SV3D条件",
         "inputs": {
             "clip_vision": "clip视觉",
-            "elevation": "仰角",
+            "elevation": "俯仰角",
             "height": "高度",
             "init_image": "初始图像",
             "video_frames": "帧数",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "SVD_img2vid_Conditioning": {
@@ -9585,6 +10418,11 @@
             "motion_bucket_id": "动态bucketID",
             "video_frames": "帧数",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "SamplerARVideo": {
@@ -9597,9 +10435,15 @@
             "control_after_generate": "生成后的控制",
             "model": "模型",
             "negative": "负面条件",
-            "noise_seed": "随机种",
+            "noise_seed": "噪波种子",
             "positive": "正面条件",
-            "sampler": "采样器"
+            "sampler": "采样器",
+            "sigmas": "Sigmas",
+            "latent_image": "Latent"
+        },
+        "outputs": {
+            "0": "Latent",
+            "1": "降噪Latent"
         }
     },
     "SamplerCustomAdvanced": {
@@ -9610,6 +10454,10 @@
             "noise": "噪波",
             "sampler": "采样器",
             "sigmas": "西格玛"
+        },
+        "outputs": {
+            "0": "Latent",
+            "1": "降噪Latent"
         }
     },
     "SamplerDPMAdaptative": {
@@ -9641,7 +10489,7 @@
         "title": "ER_SDE采样器",
         "inputs": {
             "max_stage": "最大阶段",
-            "solver_type": "求解器类型"
+            "solver_type": "求解器"
         }
     },
     "SamplerEulerAncestral": {
@@ -9667,7 +10515,7 @@
         "inputs": {
             "scale_ratio": "缩放比例",
             "scale_steps": "缩放步数",
-            "upscale_method": "放大方法"
+            "upscale_method": "缩放方法"
         }
     },
     "SamplerLMS": {
@@ -9692,7 +10540,7 @@
         "title": "SEEDS2采样器",
         "description": "该采样器节点可以表示多个采样器：\n\nseeds 2\n-默认设置\n\nexp_heun_2_x0\n- 求解器=phi 2, r=1.0, eta=0.0\n\nexp_heun_2_x0_sde\n- 求解器=phi 2, r=1.0, eta=1.0, s noise=1.0",
         "inputs": {
-            "solver_type": "求解器类型"
+            "solver_type": "求解器"
         }
     },
     "SamplingPercentToSigma": {
@@ -9701,6 +10549,9 @@
             "model": "模型",
             "return_actual_sigma": "返回实际 sigma 值",
             "sampling_percent": "采样百分比"
+        },
+        "outputs": {
+            "0": "sigma 值"
         }
     },
     "Save3DAdvanced": {
@@ -9712,7 +10563,7 @@
             "compress_level": "压缩级别",
             "filename_prefix": "文件名前缀",
             "fps": "帧率",
-            "images": "图像"
+            "images": "图片"
         }
     },
     "SaveAnimatedWEBP": {
@@ -9720,7 +10571,7 @@
         "inputs": {
             "filename_prefix": "文件名前缀",
             "fps": "帧率",
-            "images": "图像",
+            "images": "图片",
             "lossless": "无损",
             "method": "方法",
             "quality": "质量"
@@ -9774,7 +10625,7 @@
         "description": "将输入图像保存到您的ComfyUI输出目录。",
         "inputs": {
             "filename_prefix": "文件名前缀",
-            "images": "图像"
+            "images": "图片"
         }
     },
     "SaveImageAdvanced": {
@@ -9813,20 +10664,22 @@
     "SaveImageWebsocket": {
         "title": "保存图像（网络接口）",
         "inputs": {
-            "images": "图像"
+            "images": "图片"
         }
     },
     "SaveLatent": {
         "title": "保存Latent",
         "inputs": {
-            "filename_prefix": "文件名前缀"
+            "filename_prefix": "文件名前缀",
+            "samples": "Latent"
         }
     },
     "SaveLoRA": {
         "title": "保存 LoRA",
         "inputs": {
             "prefix": "前缀",
-            "steps": "步数"
+            "steps": "步数",
+            "lora": "LoRA"
         }
     },
     "SavePointCloud": {
@@ -9848,7 +10701,8 @@
         "description": "将编码后的训练数据集（latent + conditioning）保存到磁盘，以便训练时高效加载。",
         "inputs": {
             "conditioning": "条件",
-            "folder_name": "文件夹名"
+            "folder_name": "文件夹名",
+            "latents": "Latent"
         }
     },
     "SaveVideo": {
@@ -9865,7 +10719,7 @@
     "SaveWEBM": {
         "title": "保存WEBM",
         "inputs": {
-            "codec": "编码器",
+            "codec": "编解码器",
             "filename_prefix": "文件名前缀",
             "fps": "帧率",
             "images": "图像"
@@ -9883,6 +10737,9 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "seed": "种子"
+        },
+        "outputs": {
+            "0": "种子"
         }
     },
     "SeedVR2Conditioning": {
@@ -9925,25 +10782,34 @@
         "inputs": {
             "blur_sigma": "模糊Sigma",
             "model": "模型",
-            "scale": "规模"
+            "scale": "缩放"
         }
     },
     "SenseNovaConditioning": {
         "title": "SenseNova 条件",
-        "description": "使用 CLIP 编码参考图像、图像思考、交错文本或自我校正。在此节点前连接 HiDream-O1 Reference Images，并对图像使用标准采样器。无需思考的文生图仅需 CLIP Text Encode；纯文本输出可使用 Generate Text。",
+        "description": "使用 CLIP 编码参考图像、图像思考、交错文本或自我修正。在此节点之前连接 HiDream-O1 参考图像，并使用标准采样器生成图像。无需思考的文生图只需使用 CLIP 文本编码；纯文本输出可使用生成文本。",
         "inputs": {
             "conditioning": "条件",
             "max_tokens": "最大tokens数",
-            "negative": "负面条件",
+            "negative": "负面",
             "task": "任务"
+        },
+        "outputs": {
+            "0": "条件",
+            "2": "负面"
         }
     },
     "SenseNovaInterleaveDecode": {
         "title": "SenseNova 交错解码",
-        "description": "从 SenseNova 条件化生成的交错历史中提取生成的文本、图像和思考内容，包括 U1.6 自我校正。使用循环时，请使用禁用累积的 End Loop。排除输入参考图像。未生成图像时，将跳过图像使用者节点。",
+        "description": "从 SenseNova 条件生成的交错历史中提取生成的文本、图像和思考内容，包括 U1.6 自我修正。使用循环时，请使用禁用累积的结束循环。输入的参考图像不包含在内。未生成图像时，会跳过图像使用节点。",
         "inputs": {
             "conditioning": "条件",
-            "samples": "样本"
+            "samples": "采样"
+        },
+        "outputs": {
+            "0": "文本",
+            "1": "图像",
+            "2": "思考"
         }
     },
     "SenseNovaSamplingOptions": {
@@ -9971,13 +10837,15 @@
     "SetLatentNoiseMask": {
         "title": "设置Latent噪波遮罩",
         "inputs": {
-            "mask": "遮罩"
+            "mask": "遮罩",
+            "samples": "Latent"
         }
     },
     "SetUnionControlNetType": {
         "title": "设置UnionControlNet类型",
         "inputs": {
-            "type": "类型"
+            "type": "类型",
+            "control_net": "ControlNet"
         }
     },
     "SheetSage2AudioToABC": {
@@ -9990,7 +10858,10 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "images": "图像",
-            "seed": "种子"
+            "seed": "随机种"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "ShuffleImageTextDataset": {
@@ -9999,8 +10870,12 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "images": "图像",
-            "seed": "种子",
+            "seed": "随机种",
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "图像",
+            "1": "文本"
         }
     },
     "ShuffleVideoDataset": {
@@ -10008,8 +10883,11 @@
         "description": "随机打乱视频列表的顺序。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "seed": "种子",
+            "seed": "随机种子",
             "videos": "视频"
+        },
+        "outputs": {
+            "0": "视频"
         }
     },
     "ShuffleVideoTextDataset": {
@@ -10017,9 +10895,13 @@
         "description": "随机打乱视频-文本对的顺序。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "seed": "种子",
+            "seed": "随机种子",
             "texts": "文本",
             "videos": "视频"
+        },
+        "outputs": {
+            "0": "视频",
+            "1": "文本"
         }
     },
     "SkipLayerGuidanceDiT": {
@@ -10030,9 +10912,9 @@
             "end_percent": "结束百分比",
             "model": "模型",
             "rescaling_scale": "重新缩放比例",
-            "scale": "规模",
+            "scale": "缩放",
             "single_layers": "单层",
-            "start_percent": "起始百分比"
+            "start_percent": "开始百分比"
         }
     },
     "SkipLayerGuidanceDiTSimple": {
@@ -10043,7 +10925,7 @@
             "end_percent": "结束百分比",
             "model": "模型",
             "single_layers": "单层",
-            "start_percent": "起始百分比"
+            "start_percent": "开始百分比"
         }
     },
     "SkipLayerGuidanceSD3": {
@@ -10051,17 +10933,17 @@
         "description": "通用版本的跳过层引导节点，可用于每个DiT模型。",
         "inputs": {
             "end_percent": "结束百分比",
-            "layers": "图层组",
+            "layers": "层",
             "model": "模型",
-            "scale": "规模",
-            "start_percent": "起始百分比"
+            "scale": "缩放",
+            "start_percent": "开始百分比"
         }
     },
     "SolidMask": {
         "title": "纯块遮罩",
         "inputs": {
             "height": "高度",
-            "value": "值",
+            "value": "明度",
             "width": "宽度"
         }
     },
@@ -10078,6 +10960,9 @@
         "description": "将高斯 splat 序列化为 File3D 对象，供保存 / 预览 3D 节点使用。仅支持每批次一个项目。",
         "inputs": {
             "format": "格式"
+        },
+        "outputs": {
+            "0": "3D 模型"
         }
     },
     "SplatToMesh": {
@@ -10093,6 +10978,9 @@
             "resolution": "分辨率",
             "smooth": "平滑",
             "solid": "实体"
+        },
+        "outputs": {
+            "0": "网格"
         }
     },
     "SplitAudioChannels": {
@@ -10100,13 +10988,23 @@
         "description": "将音频分离为左右声道。",
         "inputs": {
             "audio": "音频"
+        },
+        "outputs": {
+            "0": "左声道",
+            "1": "右声道"
         }
     },
     "SplitImageChannels": {
         "title": "拆分图像通道",
-        "description": "将图像拆分为红色、绿色和蓝色图像，以及 alpha 蒙版。",
+        "description": "将图像拆分为红色、绿色和蓝色图像，以及一个 Alpha 蒙版。",
         "inputs": {
             "image": "图像"
+        },
+        "outputs": {
+            "0": "红色",
+            "1": "绿色",
+            "2": "蓝色",
+            "3": "透明度"
         }
     },
     "SplitImageToTileList": {
@@ -10116,19 +11014,29 @@
     "SplitImageWithAlpha": {
         "title": "分离图像Alpha",
         "inputs": {
-            "image": "图像"
+            "image": "图片"
         }
     },
     "SplitSigmas": {
         "title": "分离Sigma",
         "inputs": {
-            "step": "步数"
+            "step": "步数",
+            "sigmas": "Sigmas"
+        },
+        "outputs": {
+            "0": "高Sigmas",
+            "1": "低Sigmas"
         }
     },
     "SplitSigmasDenoise": {
         "title": "分离Sigma降噪",
         "inputs": {
-            "denoise": "降噪"
+            "denoise": "降噪",
+            "sigmas": "Sigmas"
+        },
+        "outputs": {
+            "0": "高Sigmas",
+            "1": "低Sigmas"
         }
     },
     "StableCascade_EmptyLatentImage": {
@@ -10138,13 +11046,17 @@
             "compression": "压缩",
             "height": "高度",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "阶段C",
+            "1": "阶段B"
         }
     },
     "StableCascade_StageB_Conditioning": {
         "title": "Stable Cascade_B阶段_条件",
         "inputs": {
             "conditioning": "条件",
-            "stage_c": "阶段C"
+            "stage_c": "阶段c"
         }
     },
     "StableCascade_StageC_VAEEncode": {
@@ -10152,12 +11064,21 @@
         "inputs": {
             "compression": "压缩",
             "image": "图像"
+        },
+        "outputs": {
+            "0": "阶段C",
+            "1": "阶段B"
         }
     },
     "StableCascade_SuperResolutionControlnet": {
         "title": "Stable Cascade_超分辨率ControlNet",
         "inputs": {
             "image": "图像"
+        },
+        "outputs": {
+            "0": "ControlNet",
+            "1": "阶段C",
+            "2": "阶段B"
         }
     },
     "StableZero123_Conditioning": {
@@ -10166,10 +11087,15 @@
             "azimuth": "方位角",
             "batch_size": "批量大小",
             "clip_vision": "clip视觉",
-            "elevation": "仰角",
+            "elevation": "俯仰角",
             "height": "高度",
             "init_image": "初始图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "StableZero123_Conditioning_Batched": {
@@ -10179,11 +11105,16 @@
             "azimuth_batch_increment": "方位角增量",
             "batch_size": "批量大小",
             "clip_vision": "clip视觉",
-            "elevation": "仰角",
+            "elevation": "俯仰角",
             "elevation_batch_increment": "俯仰角增量",
             "height": "高度",
             "init_image": "初始图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "StartLoop": {
@@ -10212,6 +11143,9 @@
             "case_sensitive": "区分大小写",
             "string": "字符串",
             "substring": "子字符串"
+        },
+        "outputs": {
+            "0": "包含"
         }
     },
     "StringFormat": {
@@ -10222,13 +11156,16 @@
         "title": "长度",
         "inputs": {
             "string": "字符串"
+        },
+        "outputs": {
+            "0": "长度"
         }
     },
     "StringReplace": {
         "title": "替换",
         "inputs": {
-            "find": "搜索",
-            "replace": "替换内容",
+            "find": "查找",
+            "replace": "替换",
             "string": "字符串"
         }
     },
@@ -10236,7 +11173,7 @@
         "title": "子字符串",
         "inputs": {
             "end": "结束",
-            "start": "开始",
+            "start": "起始",
             "string": "字符串"
         }
     },
@@ -10252,6 +11189,9 @@
         "description": "移除所有文本首尾的空白字符。",
         "inputs": {
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "StyleModelApply": {
@@ -10314,13 +11254,20 @@
         "description": "TCFG – 切向阻尼CFG (2503.18137)\n\n优化无条件（负向）以与有条件（正向）对齐，从而提高质量。",
         "inputs": {
             "model": "模型"
+        },
+        "outputs": {
+            "0": "模型"
         }
     },
     "TemporalScoreRescaling": {
         "title": "TSR - 时序分数重缩放",
         "description": "[后CFG函数]\nTSR - 时序分数重缩放 (2510.01184)\n\n重缩放模型的分数或噪声以引导采样多样性。",
         "inputs": {
-            "model": "模型"
+            "model": "模型",
+            "tsr_k": "TSR_K"
+        },
+        "outputs": {
+            "0": "模型"
         }
     },
     "Tencent3DPartNode": {
@@ -10345,7 +11292,7 @@
             "model": "模型",
             "model_prompt": "提示词",
             "model_reasoning": "推理",
-            "model_seed": "模型种子",
+            "model_seed": "种子",
             "model_temperature": "温度"
         }
     },
@@ -10360,7 +11307,11 @@
             "image_left": "左侧图像",
             "image_right": "右侧图像",
             "model": "模型",
-            "seed": "种子"
+            "seed": "种子",
+            "generate_type_pbr": "PBR"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "TencentModelTo3DUVNode": {
@@ -10391,7 +11342,11 @@
             "generate_type": "生成类型",
             "model": "模型",
             "prompt": "提示词",
-            "seed": "种子"
+            "seed": "种子",
+            "generate_type_pbr": "PBR"
+        },
+        "outputs": {
+            "0": "模型文件"
         }
     },
     "TextEncodeAceStepAudio": {
@@ -10422,16 +11377,17 @@
         "inputs": {
             "clip_vision_output": "clip视觉输出",
             "image_interleave": "图像交错",
-            "prompt": "提示词"
+            "prompt": "提示"
         }
     },
     "TextEncodeMOSSImageEdit": {
         "title": "文本编码 MOSS-Image 编辑",
-        "description": "使用参考图像为 MOSS-Image 编辑 LoRA 编码编辑指令；负面提示词也请使用此项。参考图像会按其输入时的尺寸使用，请先进行缩放。没有 VAE 时，图像仅会传递给文本编码器。",
+        "description": "使用参考图像为 MOSS-Image 编辑 LoRA 编码编辑指令，负面提示词也请使用它。参考图像将按其输入时的尺寸使用，请先对其进行缩放。没有 VAE 时，图像只会传递给文本编码器。",
         "inputs": {
             "edit_format": "编辑格式",
             "images": "图像",
-            "prompt": "提示词"
+            "prompt": "提示词",
+            "image_strength": "图像强度"
         }
     },
     "TextEncodeMingImageEdit": {
@@ -10473,12 +11429,33 @@
             "sampling_mode_seed": "种子",
             "sampling_mode_temperature": "温度",
             "system_prompt": "系统提示词",
-            "thinking": "思考",
-            "video": "视频"
+            "thinking": "思考模式",
+            "video": "视频",
+            "sampling_mode_top_k": "Top K",
+            "sampling_mode_top_p": "Top P"
+        },
+        "outputs": {
+            "0": "生成文本",
+            "1": "思考"
         }
     },
     "TextGenerateV2": {
-        "title": "生成文本"
+        "title": "生成文本",
+        "inputs": {
+            "prompt": "提示词",
+            "images": "图像",
+            "videos": "视频",
+            "audios": "音频",
+            "thinking": "思考",
+            "sampling_mode_presence_penalty": "出现惩罚",
+            "sampling_mode_repetition_penalty": "重复惩罚",
+            "sampling_mode_seed": "随机种子",
+            "sampling_mode_temperature": "温度"
+        },
+        "outputs": {
+            "0": "生成的文本",
+            "1": "思考过程"
+        }
     },
     "TextOverlay": {
         "title": "绘制文字覆盖",
@@ -10490,7 +11467,10 @@
             "images": "图像",
             "outline": "描边",
             "position": "位置",
-            "text": "文本"
+            "text": "文字"
+        },
+        "outputs": {
+            "0": "图像"
         }
     },
     "TextToLowercase": {
@@ -10498,6 +11478,9 @@
         "description": "将文本转换为小写。",
         "inputs": {
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "TextToUppercase": {
@@ -10505,6 +11488,9 @@
         "description": "将文本转换为大写。",
         "inputs": {
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "ThresholdMask": {
@@ -10518,7 +11504,7 @@
         "title": "Tome合并模型Token",
         "inputs": {
             "model": "模型",
-            "ratio": "比例"
+            "ratio": "比率"
         }
     },
     "TopazImageEnhance": {
@@ -10526,7 +11512,7 @@
         "description": "专业级放大和图像增强。",
         "inputs": {
             "color_preservation": "固定色彩",
-            "creativity": "创造性",
+            "creativity": "多样性",
             "crop_to_fill": "裁剪",
             "face_enhancement": "面部增强",
             "face_enhancement_creativity": "面部增强多样性",
@@ -10566,8 +11552,8 @@
         "title": "Topaz 视频增强",
         "description": "通过强大的放大和修复技术为视频注入新活力。",
         "inputs": {
-            "dynamic_compression_level": "动态压缩",
-            "interpolation_model": "补帧模型",
+            "dynamic_compression_level": "动态压缩等级",
+            "interpolation_model": "插值模型",
             "upscaler_model": "放大模型",
             "upscaler_model_creativity": "创造力",
             "upscaler_model_prompt": "提示词",
@@ -10588,23 +11574,28 @@
         "title": "训练 LoRA",
         "inputs": {
             "algorithm": "算法",
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "bucket_mode": "bucket模式",
             "control_after_generate": "生成后控制",
             "existing_lora": "现有LoRA",
             "grad_accumulation_steps": "梯度累积步数",
             "gradient_checkpointing": "梯度检查点",
-            "latents": "Latent因素",
+            "latents": "潜变量",
             "learning_rate": "学习率",
             "lora_dtype": "LoRA 数据类型",
             "loss_function": "损失函数",
             "model": "模型",
             "optimizer": "优化器",
-            "positive": "正面条件",
-            "rank": "排名",
+            "positive": "正向条件",
+            "rank": "秩",
             "seed": "种子",
             "steps": "步数",
             "training_dtype": "训练数据类型"
+        },
+        "outputs": {
+            "0": "带LoRA的模型",
+            "1": "LoRA",
+            "2": "损失"
         }
     },
     "TransformSplat": {
@@ -10626,28 +11617,44 @@
         "title": "Trellis2 条件",
         "inputs": {
             "image": "图像"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向"
         }
     },
     "Trellis2ShapeStage": {
         "title": "Trellis2 形状阶段",
         "inputs": {
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负面",
+            "positive": "正面",
             "voxel": "体素"
+        },
+        "outputs": {
+            "0": "正面",
+            "1": "负面"
         }
     },
     "Trellis2TextureStage": {
         "title": "Trellis2 纹理阶段",
         "inputs": {
-            "negative": "负面条件",
-            "positive": "正面条件"
+            "negative": "负面",
+            "positive": "正面"
+        },
+        "outputs": {
+            "0": "正面",
+            "1": "负面"
         }
     },
     "Trellis2UpsampleStage": {
         "title": "Trellis2 上采样阶段",
         "inputs": {
-            "negative": "负面条件",
-            "positive": "正面条件"
+            "negative": "负面",
+            "positive": "正面"
+        },
+        "outputs": {
+            "0": "正面",
+            "1": "负面"
         }
     },
     "TrimAudioDuration": {
@@ -10662,7 +11669,8 @@
     "TrimVideoLatent": {
         "title": "修剪视频Latent",
         "inputs": {
-            "trim_amount": "修剪数量"
+            "trim_amount": "修剪数量",
+            "samples": "Latent"
         }
     },
     "TripleCLIPLoader": {
@@ -10700,7 +11708,13 @@
     },
     "TripoEditMultiviewNode": {
         "title": "Tripo：编辑多视图",
-        "description": "通过针对各视图的文本指令编辑 Tripo：图像转多视图结果的视图。未提供指令的视图将保持不变。将图像输入 Tripo：多视图转模型；编辑后的集合无法再次编辑。"
+        "description": "通过针对各视图的文本指令编辑 Tripo：图像转多视图结果的视图。未提供指令的视图将保持不变。将图像输入 Tripo：多视图转模型；编辑后的集合无法再次编辑。",
+        "outputs": {
+            "0": "前视图",
+            "1": "左侧",
+            "2": "后方",
+            "3": "右侧"
+        }
     },
     "TripoImageToModelNode": {
         "title": "Tripo：图像转模型（旧版）",
@@ -10716,30 +11730,45 @@
             "texture": "纹理",
             "texture_alignment": "纹理对齐",
             "texture_quality": "纹理质量",
-            "texture_seed": "纹理种子"
+            "texture_seed": "纹理种子",
+            "pbr": "PBR"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "模型任务ID"
         }
     },
     "TripoImageToModelNodeV2": {
         "title": "Tripo：图像转模型",
         "inputs": {
             "auto_size": "自动尺寸",
-            "face_limit": "面数限制",
+            "face_limit": "面数上限",
             "geometry_quality": "几何质量",
             "image": "图像",
             "model_seed": "模型种子",
             "model_version": "模型版本",
-            "orientation": "朝向",
+            "orientation": "方向",
             "quad": "四边形",
             "smart_low_poly": "智能低模",
             "texture": "纹理",
             "texture_alignment": "纹理对齐",
             "texture_quality": "纹理质量",
             "texture_seed": "纹理种子"
+        },
+        "outputs": {
+            "0": "模型 task_id"
         }
     },
     "TripoImageToMultiviewNode": {
         "title": "Tripo：图像转多视图",
-        "description": "生成主体的前、左、后、右视图。将它们输入 Tripo：多视图转模型，或先使用 Tripo：编辑多视图进行优化。"
+        "description": "生成主体的前、左、后、右视图。将它们输入 Tripo：多视图转模型，或先使用 Tripo：编辑多视图进行优化。",
+        "outputs": {
+            "0": "多视图 task_id",
+            "1": "前方",
+            "2": "左侧",
+            "3": "后方",
+            "4": "右侧"
+        }
     },
     "TripoImportModelNode": {
         "title": "Tripo：导入模型",
@@ -10747,7 +11776,10 @@
     },
     "TripoMeshCompleteNode": {
         "title": "Tripo：补全网格部件",
-        "description": "补全分割模型的部件并修复缺失区域。"
+        "description": "补全分割模型的部件并修复缺失区域。",
+        "outputs": {
+            "1": "模型 task_id"
+        }
     },
     "TripoMultiviewToModelNode": {
         "title": "Tripo：多视图转模型",
@@ -10765,14 +11797,19 @@
             "texture": "纹理",
             "texture_alignment": "纹理对齐",
             "texture_quality": "纹理质量",
-            "texture_seed": "纹理种子"
+            "texture_seed": "纹理种子",
+            "pbr": "PBR"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "模型任务ID"
         }
     },
     "TripoP1ImageToModelNode": {
         "title": "Tripo P1：图像转模型",
         "description": "Tripo P1 图像转 3D。针对低面数、游戏级网格进行了优化。",
         "inputs": {
-            "auto_size": "自动尺寸",
+            "auto_size": "自动缩放",
             "compress_geometry": "压缩几何体",
             "enable_image_autofix": "启用图像自动修复",
             "export_uv": "导出 UV",
@@ -10780,13 +11817,17 @@
             "image": "图像",
             "model_seed": "模型种子",
             "output_mode": "输出模式"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "模型任务 ID"
         }
     },
     "TripoP1MultiviewToModelNode": {
         "title": "Tripo P1：多视图转模型",
         "description": "Tripo P1 多视图转 3D，支持 2-4 张参考图像，顺序为 [正面、左侧、背面、右侧]。正面为必填，其余三项可选。",
         "inputs": {
-            "auto_size": "自动尺寸",
+            "auto_size": "自动缩放",
             "compress_geometry": "压缩几何体",
             "export_uv": "导出 UV",
             "face_limit": "面数限制",
@@ -10796,21 +11837,29 @@
             "image_right": "右侧图像",
             "model_seed": "模型种子",
             "output_mode": "输出模式"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "模型任务 ID"
         }
     },
     "TripoP1TextToModelNode": {
         "title": "Tripo P1：文本转模型",
         "description": "Tripo P1 文本转 3D。针对低多边形、游戏级网格和稳定拓扑结构进行了优化。",
         "inputs": {
-            "auto_size": "自动尺寸",
+            "auto_size": "自动缩放",
             "compress_geometry": "压缩几何体",
             "export_uv": "导出 UV",
             "face_limit": "面数限制",
             "image_seed": "图像种子",
             "model_seed": "模型种子",
-            "negative_prompt": "负面提示词",
+            "negative_prompt": "反向提示词",
             "output_mode": "输出模式",
             "prompt": "提示词"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "模型任务 ID"
         }
     },
     "TripoPSeriesImageToModelNode": {
@@ -10818,6 +11867,9 @@
         "description": "从图像生成具有干净拓扑的低多边形 3D 模型，可输出为三角形网格 (GLB) 或以四边形为主的网格 (FBX)。",
         "inputs": {
             "control_after_generate": "生成后控制"
+        },
+        "outputs": {
+            "0": "模型 task_id"
         }
     },
     "TripoPSeriesMultiviewToModelNode": {
@@ -10826,6 +11878,9 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "model_texture": "纹理"
+        },
+        "outputs": {
+            "0": "模型 task_id"
         }
     },
     "TripoPSeriesTextToModelNode": {
@@ -10836,6 +11891,9 @@
             "model": "模型",
             "model_prompt": "提示词",
             "model_texture": "纹理"
+        },
+        "outputs": {
+            "0": "模型 task_id"
         }
     },
     "TripoRetargetNode": {
@@ -10843,11 +11901,18 @@
         "inputs": {
             "animation": "动画",
             "original_model_task_id": "原始模型任务ID"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "重定向任务ID"
         }
     },
     "TripoRetopologyNode": {
         "title": "Tripo：重新拓扑",
-        "description": "从高面数模型重建具有干净拓扑的低面数网格。"
+        "description": "从高面数模型重建具有干净拓扑的低面数网格。",
+        "outputs": {
+            "1": "模型 task_id"
+        }
     },
     "TripoRigCheckNode": {
         "title": "Tripo：绑定检查",
@@ -10857,6 +11922,10 @@
         "title": "Tripo: 绑定模型",
         "inputs": {
             "original_model_task_id": "原始模型任务ID"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "绑定任务ID"
         }
     },
     "TripoSegmentNode": {
@@ -10870,13 +11939,21 @@
             "source": "来源",
             "source_granularity": "粒度",
             "source_hint": "提示"
+        },
+        "outputs": {
+            "0": "分割 task_id",
+            "1": "模型 task_id"
         }
     },
     "TripoSmartUVNode": {
         "title": "Tripo：智能 UV",
-        "description": "重新展开模型的 UV，并将其纹理、骨骼绑定和动画重新映射到新布局。输入不得超过 80,000 个三角形（一个四边形按两个三角形计算）；请先使用 Tripo：重新拓扑或 face_limit 减少更大的模型。",
+        "description": "重新展开模型的 UV，并将其纹理、绑定和动画重新映射到新布局上。输入不得超过 80,000 个三角形（一个四边形计为两个）；请先使用 Tripo：重新拓扑或 face_limit 减少较大模型的面数。",
         "inputs": {
             "bake": "烘焙"
+        },
+        "outputs": {
+            "0": "模型 task_id",
+            "3": "UV 图集"
         }
     },
     "TripoSplatConditioning": {
@@ -10884,6 +11961,10 @@
         "description": "使用 DINOv3 和 Flux2 VAE 对图像进行编码，生成 TripoSplat 正/负条件，并为 KSampler 创建固定尺寸的噪声目标（latent + 相机）。",
         "inputs": {
             "image": "图像"
+        },
+        "outputs": {
+            "0": "正向条件",
+            "1": "负向条件"
         }
     },
     "TripoSplatPreprocessImage": {
@@ -10908,11 +11989,19 @@
             "style": "风格",
             "texture": "纹理",
             "texture_quality": "纹理质量",
-            "texture_seed": "纹理种子"
+            "texture_seed": "纹理种子",
+            "pbr": "PBR"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "模型任务ID"
         }
     },
     "TripoTextToModelNodeV2": {
-        "title": "Tripo：文本转模型"
+        "title": "Tripo：文本转模型",
+        "outputs": {
+            "0": "模型 task_id"
+        }
     },
     "TripoTextureNode": {
         "title": "Tripo：模型纹理化（旧版）",
@@ -10921,18 +12010,29 @@
             "texture": "纹理",
             "texture_alignment": "纹理对齐",
             "texture_quality": "纹理质量",
-            "texture_seed": "纹理种子"
+            "texture_seed": "纹理种子",
+            "pbr": "PBR"
+        },
+        "outputs": {
+            "0": "模型文件",
+            "1": "模型任务ID"
         }
     },
     "TripoTextureNodeV2": {
-        "title": "Tripo：模型纹理化"
+        "title": "Tripo：模型纹理化",
+        "outputs": {
+            "0": "模型 task_id"
+        }
     },
     "TruncateText": {
         "title": "截断文本",
         "description": "将文本截断至最大长度。",
         "inputs": {
-            "max_length": "最大长度",
+            "max_length": "长度上限",
             "texts": "文本"
+        },
+        "outputs": {
+            "0": "文本"
         }
     },
     "UNETLoader": {
@@ -10969,18 +12069,21 @@
     "USOStyleReference": {
         "title": "USO风格参考",
         "inputs": {
-            "clip_vision_output": "clip视觉输出",
+            "clip_vision_output": "CLIP视觉输出",
             "model": "模型",
             "model_patch": "模型补丁"
         }
     },
     "UltraTexConditioning": {
-        "title": "UltraTex 条件化",
-        "description": "适用于搭配 UltraTex LoRA 的 FLUX.2 Klein 9B 的条件化：将参考图像的外观绘制到网格上，每个视图对应一张图像。视图来自 Render Mesh（世界法线），并使用 Create Camera Orbit 创建 4 个视图，加上顶部和底部视图；使用 Bake Texture From Views 烘焙结果。",
+        "title": "UltraTex 条件",
+        "description": "使用 UltraTex LoRA 为 FLUX.2 Klein 9B 提供条件：将参考图像的外观绘制到网格上，每个视图生成一张图像。视图来自 Render Mesh（世界法线），使用 Create Camera Orbit 创建 4 个视图，另加顶部和底部视图；使用 Bake Texture From Views 烘焙结果。",
         "inputs": {
             "masks": "蒙版",
             "normals": "法线",
-            "reference": "参考"
+            "reference": "参考图像",
+            "conditioning": "条件",
+            "extra_views": "额外视图",
+            "reference_mask": "参考蒙版"
         }
     },
     "UnwrapMesh": {
@@ -10988,9 +12091,12 @@
         "description": "生成 UV 图集：将表面分割为多个 UV 岛，对每个 UV 岛进行参数化，并打包到 [0,1] 图集内。UV 岛接缝处的顶点会被复制（每个 UV 岛一份副本，位置相同，各自拥有 UV），因此输出网格的顶点数会多于输入。请在 Remesh/Decimate 之后、纹理烘焙之前运行。",
         "inputs": {
             "mesh": "网格",
-            "padding": "间距",
+            "padding": "边距",
             "resolution": "分辨率",
             "segmenter": "分割器"
+        },
+        "outputs": {
+            "0": "网格"
         }
     },
     "UpscaleModelLoader": {
@@ -11008,17 +12114,23 @@
     },
     "VAEDecode": {
         "title": "VAE解码",
-        "description": "将 Latent 图像解码为像素空间的图像。"
+        "description": "将 Latent 图像解码为像素空间的图像。",
+        "inputs": {
+            "samples": "Latent"
+        }
     },
     "VAEDecodeAudio": {
-        "title": "VAE解码（音频）"
+        "title": "VAE解码（音频）",
+        "inputs": {
+            "samples": "Latent"
+        }
     },
     "VAEDecodeAudioTiled": {
         "title": "VAE解码音频（分块）",
         "inputs": {
             "overlap": "重叠",
             "samples": "样本",
-            "tile_size": "分块尺寸"
+            "tile_size": "分块大小"
         }
     },
     "VAEDecodeHunyuan3D": {
@@ -11035,7 +12147,8 @@
             "overlap": "重叠",
             "temporal_overlap": "时间重叠",
             "temporal_size": "时间尺寸",
-            "tile_size": "分块尺寸"
+            "tile_size": "分块尺寸",
+            "samples": "Latent"
         }
     },
     "VAEDecodeTripoSplat": {
@@ -11092,7 +12205,7 @@
     },
     "VSRDecode": {
         "title": "VSR 解码",
-        "description": "使用 RelayVSR Flash 解码器解码 RelayVSR latent，该解码器还会读取低质量帧。",
+        "description": "使用 RelayVSR Flash 解码器解码 RelayVSR 潜空间，该解码器还会读取低质量帧。",
         "inputs": {
             "detail": "细节",
             "images": "图像",
@@ -11103,6 +12216,10 @@
         "title": "Trellis2 VAE 解码形状",
         "inputs": {
             "samples": "样本"
+        },
+        "outputs": {
+            "0": "网格",
+            "1": "形状细分"
         }
     },
     "VaeDecodeStructureTrellis2": {
@@ -11110,6 +12227,9 @@
         "inputs": {
             "resolution": "分辨率",
             "samples": "样本"
+        },
+        "outputs": {
+            "0": "体素"
         }
     },
     "VaeDecodeTextureTrellis": {
@@ -11117,6 +12237,9 @@
         "inputs": {
             "samples": "样本",
             "shape_subdivides": "形状细分"
+        },
+        "outputs": {
+            "0": "体素颜色"
         }
     },
     "VeedCleanAudioNode": {
@@ -11139,11 +12262,13 @@
     },
     "VeedDubbingNode": {
         "title": "VEED 配音",
-        "description": "使用 VEED 将视频中的语音翻译成另一种语言。每位说话者的声音都会被克隆，嘴型会与译文同步。",
+        "description": "使用 VEED 将视频中的语音翻译成另一种语言。每位说话者的声音都会被克隆，其嘴型会与翻译后的语音同步。",
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
-            "model_seed": "模型种子"
+            "model_seed": "种子",
+            "model_source_language": "源语言",
+            "model_target_language": "目标语言"
         }
     },
     "VeedLipsyncNode": {
@@ -11152,7 +12277,7 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "model": "模型",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "VeedRemoveVideoBackgroundNode": {
@@ -11160,6 +12285,10 @@
         "description": "使用 VEED 从视频中抠出主体，并返回帧图像和 Alpha 蒙版。可用于合成，或将其与 Join Image with Alpha 和 Save WEBM 结合以写出透明视频。",
         "inputs": {
             "model": "模型"
+        },
+        "outputs": {
+            "0": "图像",
+            "1": "蒙版"
         }
     },
     "Veo3FirstLastFrameNode": {
@@ -11169,14 +12298,14 @@
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
             "duration": "时长",
-            "first_frame": "首帧图像",
+            "first_frame": "初始帧",
             "generate_audio": "生成音频",
-            "last_frame": "末帧图像",
+            "last_frame": "结束帧",
             "model": "模型",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
             "resolution": "分辨率",
-            "seed": "种子"
+            "seed": "随机种"
         }
     },
     "Veo3VideoGenerationNode": {
@@ -11185,7 +12314,7 @@
         "inputs": {
             "aspect_ratio": "宽高比",
             "control_after_generate": "生成后控制",
-            "duration_seconds": "时长（秒）",
+            "duration_seconds": "时长",
             "enhance_prompt": "优化提示词",
             "generate_audio": "生成音频",
             "image": "图像",
@@ -11194,14 +12323,14 @@
             "person_generation": "生成人类",
             "prompt": "提示词",
             "resolution": "分辨率",
-            "seed": "种子"
+            "seed": "随机种"
         }
     },
     "Video Slice": {
         "title": "视频切片",
         "inputs": {
             "duration": "时长",
-            "start_time": "开始时间",
+            "start_time": "起始时间",
             "strict_duration": "严格时长",
             "video": "视频"
         }
@@ -11211,13 +12340,14 @@
     },
     "VideoDeflicker": {
         "title": "视频去闪烁",
-        "description": "基于 Bonneel 等人 2015 年方法的时间一致性处理，并加入抑制漂移的保真项：每一帧在沿引导视频光流跟随相邻帧的同时，保留自身细节。",
+        "description": "采用 Bonneel 等人于 2015 年提出的时间一致性方法，并加入防止漂移的保真项：每帧在沿引导视频光流跟随相邻帧的同时，保留自身细节。",
         "inputs": {
             "direction": "方向",
             "guide": "引导",
             "images": "图像",
             "strength": "强度",
-            "threshold": "阈值"
+            "threshold": "阈值",
+            "optical_flow": "光流"
         }
     },
     "VideoFrameSample": {
@@ -11226,9 +12356,12 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "num_frames": "帧数",
-            "seed": "种子",
+            "seed": "随机种子",
             "strategy": "采样策略",
             "video": "视频"
+        },
+        "outputs": {
+            "0": "视频"
         }
     },
     "VideoLinearCFGGuidance": {
@@ -11243,18 +12376,24 @@
         "description": "从视频中随机裁剪连续的一段帧。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "length": "长度",
-            "seed": "种子",
+            "length": "保留帧数",
+            "seed": "随机种子",
             "video": "视频"
+        },
+        "outputs": {
+            "0": "视频"
         }
     },
     "VideoTemporalCrop": {
         "title": "裁剪视频（时间）",
         "description": "从视频中裁剪连续的一段帧。",
         "inputs": {
-            "length": "长度",
-            "start_frame": "起始帧",
+            "length": "保留帧数",
+            "start_frame": "起始帧索引",
             "video": "视频"
+        },
+        "outputs": {
+            "0": "视频"
         }
     },
     "VideoTriangleCFGGuidance": {
@@ -11281,8 +12420,8 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "duration": "时长",
-            "end_frame": "末帧",
-            "first_frame": "首帧图像",
+            "end_frame": "结束帧",
+            "first_frame": "起始帧",
             "model": "模型",
             "movement_amplitude": "运动幅度",
             "prompt": "提示词",
@@ -11313,8 +12452,8 @@
         "description": "根据起始帧、结束帧和提示词生成视频。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "end_frame": "末帧",
-            "first_frame": "首帧图像",
+            "end_frame": "结束帧",
+            "first_frame": "起始帧",
             "model": "模型",
             "model_audio": "音频",
             "model_duration": "时长",
@@ -11338,7 +12477,7 @@
             "model_duration": "时长",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "Vidu4ReferenceVideoNode": {
@@ -11351,7 +12490,7 @@
             "model_duration": "时长",
             "model_prompt": "提示词",
             "model_resolution": "分辨率",
-            "model_seed": "模型种子"
+            "model_seed": "种子"
         }
     },
     "ViduExtendVideoNode": {
@@ -11369,7 +12508,7 @@
             "movement_amplitude": "运动幅度",
             "prompt": "提示词",
             "resolution": "分辨率",
-            "seed": "种子"
+            "seed": "随机种"
         }
     },
     "ViduMultiFrameVideoNode": {
@@ -11397,8 +12536,8 @@
         "inputs": {
             "control_after_generate": "生成后控制",
             "duration": "时长",
-            "end_frame": "末帧",
-            "first_frame": "首帧图像",
+            "end_frame": "结束帧",
+            "first_frame": "起始帧",
             "model": "模型",
             "movement_amplitude": "运动幅度",
             "prompt": "提示词",
@@ -11440,24 +12579,31 @@
     "Wan22FunControlToVideo": {
         "title": "Wan22FunControl视频",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "control_video": "控制视频",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负面提示词",
+            "positive": "正面提示词",
             "ref_image": "参考图像",
-            "width": "宽度"
+            "width": "宽度",
+            "vae": "VAE"
+        },
+        "outputs": {
+            "0": "正向提示",
+            "1": "负向提示",
+            "2": "潜变量"
         }
     },
     "Wan22ImageToVideoLatent": {
         "title": "Wan22图像转视频潜变量",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "height": "高度",
             "length": "长度",
             "start_image": "起始图像",
-            "width": "宽度"
+            "width": "宽度",
+            "vae": "VAE"
         }
     },
     "Wan2ImageToVideoApi": {
@@ -11485,8 +12631,8 @@
         "description": "使用 Wan 3.0 模型根据首帧图像生成视频，并可选择使用末帧控制。",
         "inputs": {
             "control_after_generate": "生成后控制",
-            "first_frame": "首帧图像",
-            "last_frame": "末帧图像",
+            "first_frame": "首帧",
+            "last_frame": "末帧",
             "model": "模型",
             "model_audio": "音频",
             "model_duration": "时长",
@@ -11518,20 +12664,29 @@
         "title": "Wan动画转视频",
         "inputs": {
             "background_video": "背景视频",
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "character_mask": "角色遮罩",
-            "clip_vision_output": "clip视觉输出",
+            "clip_vision_output": "CLIP视觉输出",
             "continue_motion": "继续运动",
             "continue_motion_max_frames": "继续运动最大帧数",
             "face_video": "面部视频",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
+            "negative": "负向提示",
             "pose_video": "姿态视频",
-            "positive": "正面条件",
+            "positive": "正向提示",
             "reference_image": "参考图像",
             "video_frame_offset": "视频帧偏移",
-            "width": "宽度"
+            "width": "宽度",
+            "vae": "VAE"
+        },
+        "outputs": {
+            "0": "正向提示",
+            "1": "负向提示",
+            "2": "潜变量",
+            "3": "修剪潜变量",
+            "4": "修剪图像",
+            "5": "视频帧偏移"
         }
     },
     "WanCameraEmbedding": {
@@ -11542,20 +12697,32 @@
             "length": "长度",
             "speed": "速度",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "相机嵌入",
+            "1": "宽度",
+            "2": "高度",
+            "3": "长度"
         }
     },
     "WanCameraImageToVideo": {
         "title": "万相机图像转视频",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "camera_conditions": "相机条件",
-            "clip_vision_output": "clip视觉输出",
+            "clip_vision_output": "CLIP视觉输出",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负面提示词",
+            "positive": "正面提示词",
             "start_image": "起始图像",
-            "width": "宽度"
+            "width": "宽度",
+            "vae": "VAE"
+        },
+        "outputs": {
+            "0": "正面提示词",
+            "1": "负面提示词",
+            "2": "潜空间"
         }
     },
     "WanContextWindowsManual": {
@@ -11566,9 +12733,10 @@
             "context_length": "上下文长度",
             "context_overlap": "上下文重叠",
             "context_schedule": "上下文调度",
-            "context_stride": "上下文步幅",
+            "context_stride": "上下文步长",
             "fuse_method": "融合方法",
-            "model": "模型"
+            "model": "模型",
+            "freenoise": "Freenoise"
         }
     },
     "WanFirstLastFrameToVideo": {
@@ -11580,51 +12748,69 @@
             "end_image": "结束图像",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负向",
+            "positive": "正向",
             "start_image": "起始图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向"
         }
     },
     "WanFunControlToVideo": {
         "title": "WanFunControl视频",
         "inputs": {
             "batch_size": "批量大小",
-            "clip_vision_output": "clip视觉输出",
+            "clip_vision_output": "CLIP视觉输出",
             "control_video": "控制视频",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负向",
+            "positive": "正向",
             "start_image": "起始图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向"
         }
     },
     "WanFunInpaintToVideo": {
         "title": "WanFunInpaint视频",
         "inputs": {
             "batch_size": "批量大小",
-            "clip_vision_output": "clip视觉输出",
+            "clip_vision_output": "CLIP视觉输出",
             "end_image": "结束图像",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负向",
+            "positive": "正向",
             "start_image": "起始图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向"
         }
     },
     "WanHuMoImageToVideo": {
         "title": "万虎魔图像转视频",
         "inputs": {
             "audio_encoder_output": "音频编码器输出",
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负面提示词",
+            "positive": "正面提示词",
             "ref_image": "参考图像",
-            "width": "宽度"
+            "width": "宽度",
+            "vae": "VAE"
+        },
+        "outputs": {
+            "0": "正面提示词",
+            "1": "负面提示词",
+            "2": "潜空间"
         }
     },
     "WanImageToImageApi": {
@@ -11647,10 +12833,15 @@
             "clip_vision_output": "clip视觉输出",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
-            "start_image": "起始图像",
+            "negative": "负面",
+            "positive": "正面",
+            "start_image": "开始图像",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面",
+            "1": "负面",
+            "2": "潜在"
         }
     },
     "WanImageToVideoApi": {
@@ -11665,7 +12856,7 @@
             "model": "模型",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
-            "prompt_extend": "提示词扩展",
+            "prompt_extend": "优化提示词",
             "resolution": "分辨率",
             "seed": "种子",
             "shot_type": "镜头类型",
@@ -11682,16 +12873,22 @@
     "WanMoveTrackToVideo": {
         "title": "WanMove轨道到视频",
         "inputs": {
-            "batch_size": "批量大小",
-            "clip_vision_output": "clip视觉输出",
+            "batch_size": "批次大小",
+            "clip_vision_output": "CLIP视觉输出",
             "height": "高度",
-            "length": "长度",
+            "length": "时长",
             "negative": "负面条件",
             "positive": "正面条件",
-            "start_image": "起始图像",
+            "start_image": "起始帧",
             "strength": "强度",
             "tracks": "轨道",
-            "width": "宽度"
+            "width": "宽度",
+            "vae": "VAE"
+        },
+        "outputs": {
+            "0": "正面条件",
+            "1": "负面条件",
+            "2": "Latent"
         }
     },
     "WanMoveTracksFromCoords": {
@@ -11699,6 +12896,9 @@
         "inputs": {
             "track_coords": "轨道坐标",
             "track_mask": "轨道遮罩"
+        },
+        "outputs": {
+            "1": "轨道长度"
         }
     },
     "WanMoveVisualizeTracks": {
@@ -11715,13 +12915,20 @@
     "WanPhantomSubjectToVideo": {
         "title": "WanPhantom主体转视频",
         "inputs": {
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "height": "高度",
             "images": "图像",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
-            "width": "宽度"
+            "negative": "负面提示词",
+            "positive": "正面提示词",
+            "width": "宽度",
+            "vae": "VAE"
+        },
+        "outputs": {
+            "0": "正面提示词",
+            "1": "负面文本",
+            "2": "负面图像文本",
+            "3": "潜变量"
         }
     },
     "WanReferenceVideoApi": {
@@ -11731,7 +12938,7 @@
             "control_after_generate": "生成后控制",
             "duration": "时长",
             "model": "模型",
-            "negative_prompt": "负面提示词",
+            "negative_prompt": "反向提示词",
             "prompt": "提示词",
             "reference_videos": "参考视频",
             "seed": "种子",
@@ -11744,15 +12951,21 @@
         "title": "图像到视频（WanSound）",
         "inputs": {
             "audio_encoder_output": "音频编码器输出",
-            "batch_size": "批量大小",
+            "batch_size": "批次大小",
             "control_video": "控制视频",
             "height": "高度",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负面提示词",
+            "positive": "正面提示词",
             "ref_image": "参考图像",
             "ref_motion": "参考动作",
-            "width": "宽度"
+            "width": "宽度",
+            "vae": "VAE"
+        },
+        "outputs": {
+            "0": "正面提示词",
+            "1": "负面提示词",
+            "2": "潜变量"
         }
     },
     "WanSoundImageToVideoExtend": {
@@ -11761,10 +12974,16 @@
             "audio_encoder_output": "音频编码器输出",
             "control_video": "控制视频",
             "length": "长度",
-            "negative": "负面条件",
-            "positive": "正面条件",
+            "negative": "负面提示词",
+            "positive": "正面提示词",
             "ref_image": "参考图像",
-            "video_latent": "视频潜变量"
+            "video_latent": "视频潜变量",
+            "vae": "VAE"
+        },
+        "outputs": {
+            "0": "正面提示词",
+            "1": "负面提示词",
+            "2": "潜变量"
         }
     },
     "WanTextToImageApi": {
@@ -11776,7 +12995,7 @@
             "model": "模型",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
-            "prompt_extend": "提示词扩展",
+            "prompt_extend": "提示词增强",
             "seed": "种子",
             "watermark": "水印",
             "width": "宽度"
@@ -11793,8 +13012,8 @@
             "model": "模型",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
-            "prompt_extend": "提示词扩展",
-            "seed": "种子",
+            "prompt_extend": "优化提示词",
+            "seed": "随机种",
             "shot_type": "镜头类型",
             "size": "尺寸",
             "watermark": "水印"
@@ -11803,15 +13022,19 @@
     "WanTrackToVideo": {
         "title": "WanTrack视频",
         "inputs": {
-            "batch_size": "批量大小",
-            "clip_vision_output": "clip视觉输出",
+            "batch_size": "批次大小",
+            "clip_vision_output": "CLIP视觉输出",
             "height": "高度",
             "length": "长度",
             "negative": "负面条件",
             "positive": "正面条件",
-            "start_image": "起始图像",
+            "start_image": "图像",
             "temperature": "温度",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正面提示词",
+            "1": "负面提示词"
         }
     },
     "WanUni3CControlnetApply": {
@@ -11838,6 +13061,11 @@
             "reference_image": "参考图像",
             "strength": "强度",
             "width": "宽度"
+        },
+        "outputs": {
+            "0": "正向",
+            "1": "负向",
+            "3": "裁剪latent"
         }
     },
     "WavespeedFlashVSRNode": {
@@ -11853,10 +13081,15 @@
         "inputs": {
             "bboxes": "边界框",
             "image": "图像",
-            "individual_masks": "单独 mask",
+            "individual_masks": "单独蒙版",
             "max_length": "最大长度",
             "query": "查询",
             "task": "任务"
+        },
+        "outputs": {
+            "0": "蒙版",
+            "2": "点",
+            "3": "文本"
         }
     },
     "WebcamCapture": {
@@ -11873,6 +13106,9 @@
         "description": "通过 L_inf 网格量化合并重合顶点。当网格未焊接（每个面独立顶点、没有共享边）时使用——在 FillHoles、DecimateMesh 或任何拓扑感知操作之前进行预处理。每个聚类中的颜色将取平均值。",
         "inputs": {
             "mesh": "网格"
+        },
+        "outputs": {
+            "0": "网格"
         }
     },
     "YuE2GenerateABC": {
@@ -11894,6 +13130,9 @@
             "seed": "种子",
             "style": "风格",
             "temperature": "温度"
+        },
+        "outputs": {
+            "1": "秒数"
         }
     },
     "ZImageFunControlnet": {
@@ -11905,7 +13144,8 @@
             "mask": "遮罩",
             "model": "模型",
             "model_patch": "模型补丁",
-            "strength": "强度"
+            "strength": "强度",
+            "vae": "VAE"
         }
     },
     "unCLIPCheckpointLoader": {
@@ -11917,9 +13157,9 @@
     "unCLIPConditioning": {
         "title": "unCLIP条件",
         "inputs": {
-            "clip_vision_output": "clip视觉输出",
+            "clip_vision_output": "CLIP视觉输出",
             "conditioning": "条件",
-            "noise_augmentation": "噪声增强",
+            "noise_augmentation": "噪波增强",
             "strength": "强度"
         }
     },
@@ -11927,6 +13167,158 @@
         "title": "Wan块置换",
         "inputs": {
             "model": "模型"
+        },
+        "description": "NOP"
+    },
+    "HeyGenVoiceCloneTextToSpeechNode": {
+        "title": "HeyGen Voice 1.0 即时克隆文本转语音",
+        "description": "从包含一名说话者的录音中克隆声音，并使用 HeyGen Voice 1.0 以该声音朗读文本。",
+        "inputs": {
+            "model": "模型",
+            "control_after_generate": "生成后控制",
+            "model_expressiveness_boost": "表现力增强",
+            "model_language": "语言",
+            "model_recording_language": "录音语言",
+            "model_remove_background_noise": "移除背景噪声",
+            "model_seed": "随机种",
+            "model_similarity": "相似度",
+            "model_text": "文本"
+        }
+    },
+    "Magi2ImageToVideoApi": {
+        "title": "MAGI-2 图像转视频",
+        "description": "将首帧制作成动画，或从首帧过渡到末帧，生成 4 至 30 秒、带原生音频的 1080p 视频。",
+        "inputs": {
+            "control_after_generate": "生成后控制"
+        }
+    },
+    "Magi2ReferenceToVideoApi": {
+        "title": "MAGI-2 参考转视频",
+        "description": "根据参考图像、视频和音频生成 4 至 30 秒、带原生音频的 1080p 视频，以保持角色、地点、镜头运动或声音的一致性。",
+        "inputs": {
+            "control_after_generate": "生成后控制"
+        }
+    },
+    "Magi2TextToVideoApi": {
+        "title": "MAGI-2 文本转视频",
+        "description": "根据文本提示词生成 4 至 30 秒、带原生音频的 1080p 视频。",
+        "inputs": {
+            "control_after_generate": "生成后控制"
+        }
+    },
+    "MeshyImageToReliefNode": {
+        "title": "Meshy：图像转浮雕",
+        "description": "将照片转换为用于 3D 打印、激光雕刻和 CNC 雕刻的浅浮雕模型及 16 位深度图。仅会生成并下载已连接的输出；如果未连接模型输出，任务将仅返回深度图。",
+        "inputs": {
+            "control_after_generate": "生成后控制"
+        },
+        "outputs": {
+            "7": "预览"
+        }
+    },
+    "MeshyTextureN1Node": {
+        "title": "Meshy：模型纹理（N1）",
+        "description": "使用 Meshy N1，根据同一对象的 1 至 4 个参考视图为先前创建的模型生成纹理。",
+        "inputs": {
+            "extra_views": "额外视图"
+        },
+        "outputs": {
+            "0": "Meshy 任务 ID"
+        }
+    },
+    "OpenAIChatNodeV2": {
+        "description": "使用 OpenAI 的 GPT 模型生成文本回复。提供文本提示词，并可选择提供图像或文件作为上下文。",
+        "inputs": {
+            "control_after_generate": "生成后控制"
+        }
+    },
+    "PrunaAvatarNode": {
+        "title": "Pruna P-Video-2 Pro 虚拟形象",
+        "description": "使用 Pruna P-Video-2 Pro 虚拟形象，根据肖像和语音生成说话视频：可使用您自己的音频，或使用文本转语音朗读脚本。",
+        "inputs": {
+            "image": "图像",
+            "speech": "语音",
+            "prompt": "提示词",
+            "resolution": "分辨率",
+            "seed": "种子",
+            "control_after_generate": "生成后控制",
+            "speech_language": "语言",
+            "speech_script": "脚本",
+            "speech_voice": "声音"
+        }
+    },
+    "PrunaReferenceToVideoNode": {
+        "title": "Pruna P-Video-2 Pro 参考图转视频",
+        "description": "使用 Pruna 视频模型，根据由参考图像、视频和音频引导的提示词生成视频。",
+        "inputs": {
+            "model": "模型",
+            "control_after_generate": "生成后控制",
+            "model_duration": "时长",
+            "model_mode": "模式",
+            "model_prompt": "提示词",
+            "model_resolution": "分辨率",
+            "model_seed": "种子"
+        }
+    },
+    "TypeSafeJevChoice": {
+        "title": "TypeSafe Jev（选择）",
+        "description": "从文本或图像选项中选择一个。将 `choice` 连接到输入包含选项名称的分支节点，或使用 `option_index`。",
+        "inputs": {
+            "model": "模型",
+            "question": "问题",
+            "options": "选项",
+            "images": "图像",
+            "text": "文本"
+        },
+        "outputs": {
+            "0": "选择",
+            "1": "选项索引",
+            "2": "置信度"
+        }
+    },
+    "TypeSafeJevPickImage": {
+        "title": "TypeSafe Jev（选择图像）",
+        "description": "从批次中选择一张图像。将 `index` 连接到“从批次获取图像”以保留所选图像。",
+        "inputs": {
+            "model": "模型",
+            "question": "问题",
+            "images": "图像",
+            "text": "文本"
+        },
+        "outputs": {
+            "0": "索引",
+            "1": "置信度"
+        }
+    },
+    "TypeSafeJevScore": {
+        "title": "TypeSafe Jev（评分）",
+        "description": "为文本或图像按 1 至 10 分评分。将 `result` 连接到“如果/否则切换”节点，以根据评分执行操作。",
+        "inputs": {
+            "model": "模型",
+            "question": "问题",
+            "threshold": "阈值",
+            "images": "图像",
+            "text": "文本"
+        },
+        "outputs": {
+            "0": "结果",
+            "1": "得分"
+        }
+    },
+    "TypeSafeJevYesNo": {
+        "title": "TypeSafe Jev（是/否）",
+        "description": "针对文本或图像提出是/否问题。将 `result` 连接到 If/Else Switch 节点，以在两条路径之间进行选择。",
+        "inputs": {
+            "model": "模型",
+            "question": "问题",
+            "threshold": "阈值",
+            "images": "图像",
+            "text": "文本"
+        },
+        "outputs": {
+            "0": "结果",
+            "1": "答案",
+            "2": "概率"
         }
     }
 }

@@ -61,10 +61,10 @@ class TExe {
     const templated = this.matchTemplate(txt);
     if (templated) return templated;
 
-    // 菜单项常把快捷键拼进文案，如 "Cleanup Of VRAM Usage (Shift+r)"；
-    // 字典只收录不带快捷键的文案，去掉后缀再查一次，译文后原样补回快捷键。
     const rawText = String(txt);
-    const hotkey = rawText.match(/\s*\((Shift|Ctrl|Alt|Cmd|Meta|Option|Control)(\s*\+\s*[A-Za-z0-9]+)+\)\s*$/i);
+    // 菜单项常把快捷键拼进文案，如 "Cleanup Of VRAM Usage (Shift+r)"
+    // 或侧栏的 "Node Library (n)"；字典只收录不带快捷键的文案。
+    const hotkey = rawText.match(/\s*\(((?:(?:Shift|Ctrl|Alt|Cmd|Meta|Option|Control)(?:\s*\+\s*[A-Za-z0-9]+)+)|[A-Za-z0-9])\)\s*$/i);
     if (hotkey && hotkey.index > 0) {
       const baseText = rawText.slice(0, hotkey.index).trim();
       const suffix = rawText.slice(hotkey.index);

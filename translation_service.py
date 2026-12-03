@@ -68,7 +68,8 @@ def try_get_json(path: Path):
         return cached[1]
 
     data = {}
-    for coding in ["utf-8", "gbk"]:
+    # utf-8-sig 兼容带 BOM 的文件（部分提取工具会写入 BOM）
+    for coding in ["utf-8-sig", "gbk"]:
         try:
             data = json.loads(path.read_text(encoding=coding))
             break
@@ -205,8 +206,10 @@ async def get_translation(request: web.Request):
 
 @PromptServer.instance.routes.get("/translation_node/get_config")
 async def get_config(request: web.Request):
+    # 配置会随时变化，明确禁用缓存，避免刷新/重启后读到旧开关状态
     return web.Response(status=200, body=json.dumps(config.get_translation_app_config()),
-                        headers={"Content-Type": "application/json"})
+                        headers={"Content-Type": "application/json",
+                                 "Cache-Control": "no-store"})
 
 
 @PromptServer.instance.routes.get("/translation_node/get_plugin_list")
@@ -302,6 +305,322 @@ async def set_config(request: web.Request):
                             headers={"Content-Type": "application/json"})
     except Exception as e:
         return web.Response(status=500, body=json.dumps({"success": False, "error": str(e)}),
+                            headers={"Content-Type": "application/json"})
+
+
+# ============================================================
+# 同步 ComfyUI 官方最新翻译（设置面板按钮）
+# ============================================================
+
+# 官方前端语言包仓库（与 ComfyUI 前端 i18n 同源）
+OFFICIAL_I18N_BASE = "https://raw.githubusercontent.com/Comfy-Org/ComfyUI_frontend/main/src/locales"
+
+# 参与合并的官方语言包文件（en/zh 各一份）
+OFFICIAL_I18N_FILES = ("main.json", "commands.json", "settings.json", "nodeDefs.json")
+
+# 同步目标语言目录（官方语言包只有中文可用）
+OFFICIAL_SYNC_LOCALE = "zh-CN"
+
+
+def _download_json(url, timeout=25, retries=2):
+    """下载并解析 JSON；失败时重试，仍失败则抛异常"""
+    import time
+    import urllib.request
+
+    last_error = None
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "UIIIAIII-Toolkit"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as e:
+            last_error = e
+            if attempt < retries:
+                time.sleep(1.0)
+    raise RuntimeError(f"下载失败 {url}: {last_error}")
+
+
+def _flatten_json(obj, prefix="", out=None):
+    """把嵌套语言包展平为 {key路径: 文本}"""
+    if out is None:
+        out = {}
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            sub = f"{prefix}.{key}" if prefix else str(key)
+            if isinstance(value, str):
+                out[sub] = value
+            elif isinstance(value, dict):
+                _flatten_json(value, sub, out)
+    return out
+
+
+def _collect_pair_counts(en_data, zh_data, counters=None):
+    """按 key 路径对齐 en/zh，累计 {英文原文: {中文译文: 出现次数}}"""
+    if counters is None:
+        counters = {}
+    en_flat = _flatten_json(en_data)
+    zh_flat = _flatten_json(zh_data)
+    for key, en_text in en_flat.items():
+        zh_text = zh_flat.get(key)
+        if not isinstance(zh_text, str) or not zh_text.strip():
+            continue
+        if not isinstance(en_text, str) or not en_text.strip():
+            continue
+        if zh_text == en_text:
+            continue  # 官方未翻译，不作为对齐依据
+        bucket = counters.setdefault(en_text, {})
+        bucket[zh_text] = bucket.get(zh_text, 0) + 1
+    return counters
+
+
+def _best_pairs(counters):
+    """从计数表取众数译文（平票时取先出现者），得到 {英文: 中文}"""
+    pairs = {}
+    for en_text, bucket in counters.items():
+        pairs[en_text] = max(bucket.items(), key=lambda kv: kv[1])[0]
+    return pairs
+
+
+def _load_template_pair_counts(counters=None):
+    """读取本地官方模板索引，累计模板分类/标题/描述/标签的中英词对计数"""
+    import importlib.util
+
+    if counters is None:
+        counters = {}
+    spec = importlib.util.find_spec("comfyui_workflow_templates_json")
+    if not spec or not spec.submodule_search_locations:
+        return counters
+    base = Path(list(spec.submodule_search_locations)[0]).joinpath("templates")
+    en_path = base.joinpath("index.json")
+    zh_path = base.joinpath("index.zh.json")
+    if not en_path.is_file() or not zh_path.is_file():
+        return counters
+
+    en_list = try_get_json(en_path)
+    zh_list = try_get_json(zh_path)
+    if not isinstance(en_list, list) or not isinstance(zh_list, list):
+        return counters
+
+    def add(en_text, zh_text):
+        if not isinstance(en_text, str) or not isinstance(zh_text, str):
+            return
+        if not en_text.strip() or not zh_text.strip() or en_text == zh_text:
+            return
+        bucket = counters.setdefault(en_text, {})
+        bucket[zh_text] = bucket.get(zh_text, 0) + 1
+
+    for i in range(min(len(en_list), len(zh_list))):
+        en_mod = en_list[i] if isinstance(en_list[i], dict) else {}
+        zh_mod = zh_list[i] if isinstance(zh_list[i], dict) else {}
+        add(en_mod.get("title"), zh_mod.get("title"))
+        add(en_mod.get("category"), zh_mod.get("category"))
+        en_tpls = en_mod.get("templates") or []
+        zh_tpls = zh_mod.get("templates") or []
+        for j in range(min(len(en_tpls), len(zh_tpls))):
+            en_tpl = en_tpls[j] if isinstance(en_tpls[j], dict) else {}
+            zh_tpl = zh_tpls[j] if isinstance(zh_tpls[j], dict) else {}
+            if en_tpl.get("name") != zh_tpl.get("name"):
+                continue
+            add(en_tpl.get("title"), zh_tpl.get("title"))
+            add(en_tpl.get("description"), zh_tpl.get("description"))
+            en_tags = en_tpl.get("tags") or []
+            zh_tags = zh_tpl.get("tags") or []
+            for k in range(min(len(en_tags), len(zh_tags))):
+                add(en_tags[k], zh_tags[k])
+    return counters
+
+
+def _write_json_atomic(path: Path, data: dict):
+    """原子写入 JSON（先写临时文件再替换，避免中断导致字典损坏）"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    # 与仓库现有字典保持一致的 LF 换行，避免整文件换行差异
+    text = json.dumps(data, ensure_ascii=False, indent=4) + "\n"
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _merge_official_nodes(nodes, en_defs, zh_defs, mode):
+    """把官方 nodeDefs 合并进本插件节点字典，返回统计"""
+    stats = {"classes_added": 0, "fields_added": 0,
+             "title_overwritten": 0, "fields_overwritten": 0}
+
+    def official_cn(section, key, en_entry, zh_entry):
+        """取官方中文值；官方未翻译（与英文相同）返回 None"""
+        en_name = (en_entry or {}).get("name")
+        zh_name = (zh_entry or {}).get("name")
+        if not isinstance(zh_name, str) or not zh_name.strip():
+            return None
+        if zh_name == en_name:
+            return None
+        return zh_name
+
+    for cls, en_def in en_defs.items():
+        if not isinstance(en_def, dict):
+            continue
+        zh_def = zh_defs.get(cls) if isinstance(zh_defs.get(cls), dict) else {}
+        ours = nodes.get(cls)
+
+        if not isinstance(ours, dict):
+            entry = {}
+            display = zh_def.get("display_name")
+            if isinstance(display, str) and display.strip() and display != en_def.get("display_name"):
+                entry["title"] = display
+            desc = zh_def.get("description")
+            if isinstance(desc, str) and desc.strip():
+                entry["description"] = desc
+            inputs = {}
+            for field, en_entry in (en_def.get("inputs") or {}).items():
+                value = official_cn("inputs", field, en_entry, (zh_def.get("inputs") or {}).get(field))
+                if value:
+                    inputs[field] = value
+            if inputs:
+                entry["inputs"] = inputs
+            outputs = {}
+            for field, en_entry in (en_def.get("outputs") or {}).items():
+                value = official_cn("outputs", field, en_entry, (zh_def.get("outputs") or {}).get(field))
+                if value:
+                    outputs[field] = value
+            if outputs:
+                entry["outputs"] = outputs
+            if entry:
+                nodes[cls] = entry
+                stats["classes_added"] += 1
+            continue
+
+        # 已有节点类
+        display = zh_def.get("display_name")
+        if isinstance(display, str) and display.strip() and display != en_def.get("display_name"):
+            if not ours.get("title"):
+                ours["title"] = display
+            elif mode == "align" and ours.get("title") != display:
+                ours["title"] = display
+                stats["title_overwritten"] += 1
+
+        desc = zh_def.get("description")
+        if isinstance(desc, str) and desc.strip() and not ours.get("description"):
+            ours["description"] = desc
+
+        for section in ("inputs", "outputs"):
+            for field, en_entry in (en_def.get(section) or {}).items():
+                value = official_cn(section, field, en_entry, (zh_def.get(section) or {}).get(field))
+                if not value:
+                    continue
+                target = ours.get(section)
+                if not isinstance(target, dict):
+                    target = {}
+                    ours[section] = target
+                if field not in target:
+                    target[field] = value
+                    stats["fields_added"] += 1
+                elif mode == "align" and target[field] != value:
+                    target[field] = value
+                    stats["fields_overwritten"] += 1
+    return stats
+
+
+def sync_official_translations(mode="fill"):
+    """
+    拉取 ComfyUI 官方最新中文翻译并合并进本插件字典
+
+    Args:
+        mode: "fill" 仅补缺失（默认）；"align" 强制对齐官方措辞
+
+    Returns:
+        统计字典；任何下载/解析失败都会在写文件之前抛出异常
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    # 1) 先完整下载全部文件：任何失败都不触碰现有字典
+    urls = {}
+    for name in OFFICIAL_I18N_FILES:
+        urls[("en", name)] = f"{OFFICIAL_I18N_BASE}/en/{name}"
+        urls[("zh", name)] = f"{OFFICIAL_I18N_BASE}/zh/{name}"
+
+    downloaded = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {key: pool.submit(_download_json, url) for key, url in urls.items()}
+        for key, future in futures.items():
+            downloaded[key] = future.result()
+
+    # 2) 汇总官方词对（UI 文案与模板词条统一参与众数选择）
+    counters = {}
+    for name in ("main.json", "commands.json", "settings.json"):
+        _collect_pair_counts(downloaded[("en", name)], downloaded[("zh", name)], counters)
+    _load_template_pair_counts(counters)
+    pairs = _best_pairs(counters)
+
+    # 3) 合并 UI / 模板词条
+    menu_path = Path(LOCALES_DIR).joinpath(OFFICIAL_SYNC_LOCALE, "Menus", "ComfyUI-Core.json")
+    menus = try_get_json(menu_path)
+    if not isinstance(menus, dict):
+        menus = {}
+
+    menu_added = menu_overwritten = 0
+
+    for en_text, zh_text in pairs.items():
+        if not isinstance(en_text, str) or not isinstance(zh_text, str):
+            continue
+        if not en_text.strip() or not zh_text.strip() or en_text == zh_text:
+            continue
+        current = menus.get(en_text)
+        if current is None:
+            menus[en_text] = zh_text
+            menu_added += 1
+        elif mode == "align" and current != zh_text:
+            menus[en_text] = zh_text
+            menu_overwritten += 1
+
+    _write_json_atomic(menu_path, menus)
+    # 4) 合并节点定义
+    node_path = Path(LOCALES_DIR).joinpath(OFFICIAL_SYNC_LOCALE, "Nodes", "ComfyUI-Core.json")
+    nodes = try_get_json(node_path)
+    if not isinstance(nodes, dict):
+        nodes = {}
+
+    stats = _merge_official_nodes(
+        nodes,
+        downloaded[("en", "nodeDefs.json")],
+        downloaded[("zh", "nodeDefs.json")],
+        mode,
+    )
+    _write_json_atomic(node_path, nodes)
+
+    # 5) 同步官方 i18n 语言包（Nodes 2.0 使用），让新词条立即生效
+    sync_official_node_defs(force=True)
+
+    return {
+        "success": True,
+        "mode": mode,
+        "ui_terms_added": menu_added,
+        "ui_terms_updated": menu_overwritten,
+        "node_classes_added": stats["classes_added"],
+        "node_fields_added": stats["fields_added"],
+        "node_title_overwritten": stats["title_overwritten"],
+        "node_fields_overwritten": stats["fields_overwritten"],
+    }
+
+
+@PromptServer.instance.routes.post("/translation_node/sync_official")
+async def sync_official_translation(request: web.Request):
+    """从官方仓库拉取最新中文翻译并合并进本插件字典"""
+    try:
+        post = await request.post()
+        mode = (post.get("mode") or "fill").strip().lower()
+        if mode not in ("fill", "align"):
+            mode = "fill"
+
+        import asyncio
+        loop = asyncio.get_running_loop()
+        result = await loop.run_in_executor(None, lambda: sync_official_translations(mode))
+
+        return web.Response(status=200,
+                            body=json.dumps(result, ensure_ascii=False),
+                            headers={"Content-Type": "application/json"})
+    except Exception as e:
+        logger.warning("同步官方翻译失败：%s", e)
+        return web.Response(status=500,
+                            body=json.dumps({"success": False, "error": str(e)}, ensure_ascii=False),
                             headers={"Content-Type": "application/json"})
 
 

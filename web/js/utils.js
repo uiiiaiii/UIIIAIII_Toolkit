@@ -56,7 +56,9 @@ export const nativeTranslatedSettings = [
 
 async function loadConfig() {
     try {
-        const response = await fetch("./translation_node/get_config");
+        // 配置随时可能被修改（开关/语言），禁用 HTTP 缓存，
+        // 否则刷新或重启后可能读到旧配置，导致界面语言状态错乱
+        const response = await fetch("./translation_node/get_config", { cache: "no-store" });
         if (response.ok) {
             const config = await response.json();
             

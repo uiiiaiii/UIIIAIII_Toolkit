@@ -85,6 +85,9 @@ export class TUtils {
       // 暴露当前翻译字典给其他模块（顶部按钮等按字典显示译文）
       window.__UiTranslated = TUtils.T;
 
+      // 字典就绪后补扫一次：节点 DOM 可能晚于字典加载完成
+      TUtils.scheduleNodeDomSync();
+
       OnFinished();
     } catch (err) {
       error("同步翻译过程出错:", err);
@@ -1196,6 +1199,7 @@ export class TUtils {
       this.refreshComboWidgets(nodes);
       this.syncComboDomLabels(nodes);
       this.syncNodeDomLabels(nodes);
+      this.syncNodeActionButtons();
       graph?.setDirtyCanvas?.(true, true);
       // 节点画布/下拉控件：强制重绘，避免关闭翻译后控件显示值要点击一次才更新
       if (graph?._nodes) {
@@ -1209,7 +1213,6 @@ export class TUtils {
       requestAnimationFrame(() => {
         this.syncComboDomLabels(nodes);
         this.syncNodeDomLabels(nodes);
-      this.syncNodeDomLabels(nodes);
         graph?.setDirtyCanvas?.(true, true);
         comfyApp?.canvas?.setDirty?.(true, true);
         comfyApp?.canvas?.draw?.(true, true);
@@ -1342,6 +1345,7 @@ export class TUtils {
       this.refreshComboWidgets(nodes);
       this.syncComboDomLabels(nodes);
       this.syncNodeDomLabels(nodes);
+      this.syncNodeActionButtons();
       graph?.setDirtyCanvas?.(true, true);
       // 节点画布/下拉控件：强制重绘，避免关闭翻译后控件显示值要点击一次才更新
       if (graph?._nodes) {
@@ -1355,7 +1359,6 @@ export class TUtils {
       requestAnimationFrame(() => {
         this.syncComboDomLabels(nodes);
         this.syncNodeDomLabels(nodes);
-      this.syncNodeDomLabels(nodes);
         graph?.setDirtyCanvas?.(true, true);
         comfyApp?.canvas?.setDirty?.(true, true);
         comfyApp?.canvas?.draw?.(true, true);
@@ -1636,6 +1639,39 @@ export class TUtils {
    * MutationObserver 在浏览器绘制前执行，插入时立即翻译，
    * 这样退出子图后按钮第一帧就是中文，不需要等 120ms 的补扫。
    */
+  /**
+   * 节点 DOM 晚于补扫出现时的增量翻译。
+   * Nodes 2.0 的节点/控件是异步渲染的（含展开高级输入），首次补扫可能
+   * 早于 DOM 挂载，导致控件名残留英文；这里按新增 DOM 的节点 id 合并调度。
+   */
+  static scheduleNodeDomSync(root) {
+    try {
+      const el = root?.nodeType === 1
+        ? (root.matches?.("[data-node-id]") ? root : root.closest?.("[data-node-id]"))
+        : null;
+      if (!this._domSyncIds) this._domSyncIds = new Set();
+      if (el?.dataset?.nodeId !== undefined) this._domSyncIds.add(String(el.dataset.nodeId));
+      if (this._domSyncRaf) return;
+      this._domSyncRaf = requestAnimationFrame(() => {
+        this._domSyncRaf = null;
+        if (!isTranslationEnabled()) {
+          this._domSyncIds?.clear();
+          return;
+        }
+        const app = window.comfyAPI?.app?.app || window.app;
+        const all = this.collectAllNodes(app?.canvas?.graph || app?.graph);
+        const ids = this._domSyncIds || new Set();
+        this._domSyncIds = new Set();
+        const targets = ids.size
+          ? all.filter((node) => ids.has(String(node?.id)))
+          : all;
+        if (!targets.length) return;
+        this.syncNodeDomLabels(targets);
+        this.syncNodeActionButtons();
+      });
+    } catch (e) { /* 忽略 */ }
+  }
+
   static watchEnabledSubgraphButtons() {
     try {
       if (this._enabledBtnObserver) return;
@@ -1651,6 +1687,11 @@ export class TUtils {
               if (!btn.closest(".lg-node")) continue;
               TUtils.translateSubgraphButtonText(btn);
               TUtils.watchSubgraphButton(btn);
+            }
+            if (n.closest?.(".lg-node") || n.querySelector?.(".lg-node")) {
+              TUtils.scheduleNodeActionButtonSync();
+              // 新增节点根 / 节点内部控件（如展开高级输入后才渲染的控件）
+              TUtils.scheduleNodeDomSync(n);
             }
           }
         }
@@ -1670,6 +1711,67 @@ export class TUtils {
    * 子图内部节点是 canvas 绘制，进入更深层时不会触发 DOM 同步，
    * 需要在视图切换后按节点去重状态补跑。
    */
+  /**
+   * 切换工作流/进出子图时统一补一次翻译。
+   * 子图内部节点由 LiteGraph 在 configure 时直接实例化，不触发
+   * nodeCreated/loadedGraphNode，只能靠图切换时机主动补扫。
+   */
+  static scheduleGraphSwitchSync(graph) {
+    const run = () => {
+      try {
+        const nodes = this.collectAllNodes(graph);
+        if (isTranslationEnabled()) {
+          for (const node of nodes) {
+            if (!node || this.isSubgraphNode(node)) continue;
+            this.applyNodeTranslation(node);
+          }
+          this.syncNodeDomLabels(nodes);
+          this.syncNodeActionButtons();
+          this.syncSubgraphButtons();
+        } else {
+          // 关闭翻译：内部节点对象可能带旧译文，逐节点还原
+          for (const node of nodes) this.translateNodeWidgetLabels(node);
+          this.restoreNodeDomToEnglish(nodes);
+        }
+        const comfyApp = window.comfyAPI?.app?.app || window.app;
+        comfyApp?.canvas?.setDirty?.(true, true);
+        comfyApp?.canvas?.draw?.(true, true);
+      } catch (e) { /* 忽略 */ }
+    };
+    // 节点对象在 setGraph 内同步建立，DOM 由 Vue 异步渲染：
+    // 立即 + 下一帧 + 延迟各补一次，首帧尽量中文并覆盖迟到渲染的节点
+    queueMicrotask(run);
+    requestAnimationFrame(run);
+    clearTimeout(this._graphSwitchTimer);
+    this._graphSwitchTimer = setTimeout(run, 180);
+  }
+
+  static watchSubgraphGraphChange() {
+    try {
+      const canvas = app?.canvas;
+      if (!canvas || this._graphChangeCanvas === canvas) return;
+      this._graphChangeCanvas = canvas;
+      const setGraph = canvas.setGraph;
+      if (typeof setGraph !== "function") return;
+      canvas.setGraph = function (graph, ...args) {
+        const result = setGraph.call(this, graph, ...args);
+        // 工作流加载、进出任意层级子图都会经过 setGraph；
+        // 不依赖 pointerup，避免快捷键/双击进入子图时漏译。
+        TUtils.scheduleGraphSwitchSync(graph || this.graph);
+        return result;
+      };
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /** 节点 DOM 新增时合并触发操作按钮翻译，避免逐节点全量扫描 */
+  static scheduleNodeActionButtonSync() {
+    if (this._actionBtnRaf) return;
+    this._actionBtnRaf = requestAnimationFrame(() => {
+      this._actionBtnRaf = null;
+      this.syncNodeActionButtons();
+    });
+  }
+
   static syncCurrentGraphTranslations() {
     if (!isTranslationEnabled()) return;
     try {
@@ -2744,6 +2846,7 @@ const ext = {
       await registerSettings(app);
 
       TUtils.enhandeDrawNodeWidgets();
+      TUtils.watchSubgraphGraphChange();
       await TUtils.syncTranslation();
     } catch (e) {
       error("扩展初始化失败:", e);
@@ -2752,6 +2855,8 @@ const ext = {
   
   async setup(app) {
     try {      
+      // init 阶段 canvas 可能尚未就绪，这里再挂一次（内部幂等）
+      TUtils.watchSubgraphGraphChange();
       TUtils.addNodeTitleMonitoring(app);
 
       // 绘制瞬间把译文映射到 label / title（绘制后还原），译文本身永不写入这些会被序列化的字段
