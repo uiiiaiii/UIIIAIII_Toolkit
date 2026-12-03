@@ -654,6 +654,13 @@ export function applyMenuTranslation(T) {
     
     const bodyObserver = observeFactory(document.querySelector("body.litegraph"), (mutationsList) => {      // 【立即检测】在防抖之前，同步检测新增的 .p-tree 元素
       for (const mutation of mutationsList) {
+        // Vue 组件重渲染时可能直接改写文本节点（如切换标签页、面板重建），
+        // 这类 characterData 变化不会产生 addedNodes，需要单独重译
+        if (mutation.type === "characterData") {
+          const el = mutation.target.parentElement;
+          if (el) texe.translateAllText(el);
+          continue;
+        }
         for (const node of mutation.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE) {
             if (node.classList?.contains('p-tree')) {
@@ -661,8 +668,12 @@ export function applyMenuTranslation(T) {
             } else if (node.querySelectorAll) {
               node.querySelectorAll('.p-tree').forEach(setupTreeObserver);
             }
-            // 弹窗/设置面板/右键菜单：不等防抖，立即入队翻译
-            // （translateAllText 内部用微任务合批，能在首帧绘制前完成替换）
+            // 所有新增节点立即入队翻译：translateAllText 内部用微任务合批，
+            // 在本次绘制前的 microtask checkpoint 完成替换，
+            // Vue 面板重渲染时不会先显示英文再跳中文。
+            // 下方 rAF 防抖块保留为兜底（已翻译文本会被跳过）。
+            texe.translateAllText(node);
+            // 弹窗/设置面板/右键菜单：额外注册内部观察者
             // 兼容旧模态框 .comfy-modal、PrimeVue .p-dialog-mask，
             // Reka 对话框（[data-dialog-key] / [role="dialog"]），
             // 以及新版/旧版右键菜单（[role="menu"] / .litecontextmenu）
@@ -743,7 +754,8 @@ export function applyMenuTranslation(T) {
       // 最后一个参数关闭 attributes：body 子树里的 style/class 高频变化
       // （Nodes 2.0 拖拽、动画）不再产生无用 mutation 记录；
       // 回调本身只消费 addedNodes，因此翻译行为不变
-    }, true, false);
+      // 第 5 个参数开启 characterData：Vue 重渲染改写文本后能自动重译
+    }, true, false, true);
     
     texe.observers.push(bodyObserver);
     
@@ -773,7 +785,7 @@ export function applyMenuTranslation(T) {
   }
 }
 
-export function observeFactory(observeTarget, fn, subtree = false, observeAttributes = true) {
+export function observeFactory(observeTarget, fn, subtree = false, observeAttributes = true, observeCharacterData = false) {
   if (!observeTarget) return null;
   try {
     const observer = new MutationObserver(function (mutationsList, observer) {
@@ -782,6 +794,7 @@ export function observeFactory(observeTarget, fn, subtree = false, observeAttrib
     observer.observe(observeTarget, {
       childList: true,
       attributes: observeAttributes,
+      characterData: observeCharacterData,
       subtree: subtree
     });
     return observer;

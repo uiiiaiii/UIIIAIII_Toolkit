@@ -87,6 +87,10 @@ export class TUtils {
 
       // 字典就绪后补扫一次：节点 DOM 可能晚于字典加载完成
       TUtils.scheduleNodeDomSync();
+      // 已渲染的界面面板（如右侧属性面板）也补一次全量翻译
+      if (enabled) translateAllDom(TUtils.T);
+      // 注入 vue-i18n 消息：官方组件（右侧面板标题/标签等）首帧即中文
+      TUtils.injectI18nTranslations(enabled);
 
       OnFinished();
     } catch (err) {
@@ -168,7 +172,7 @@ export class TUtils {
     };
   }
 
-  static translateNodeWidgetLabels(node) {
+  static translateNodeWidgetLabels(node, force = false) {
     try {
       const widgets = node?.widgets;
       if (!widgets || !widgets.length) return;
@@ -184,6 +188,9 @@ export class TUtils {
           else w.label = w._uiiaiii_tl_orig;
           delete w._uiiaiii_tl_orig;
           delete w._uiiaiii_tl;
+          delete w._uiiaiii_orig_label;
+          delete w._uiiaiii_label;
+          delete w._uiiaiii_applied;
         }
         return;
       }
@@ -192,7 +199,8 @@ export class TUtils {
       // 字典版本变化（切换语言/重新同步）时立即重新扫描。
       const dictVersion = TUtils._dictVersion || 0;
       const now = performance.now();
-      if (node._uiiaiii_tl_ver === dictVersion
+      if (!force
+          && node._uiiaiii_tl_ver === dictVersion
           && node._uiiaiii_tl_ts
           && now - node._uiiaiii_tl_ts < 500) {
         return;
@@ -228,6 +236,12 @@ export class TUtils {
           }
           w._uiiaiii_label = translated;
           w._uiiaiii_applied = translated;
+          // 直接写入 label，让 Vue/画布首帧就用译文，避免「先英文后中文」的可见延迟；
+          // 保存时由序列化补丁按 _uiiaiii_orig_label 临时还原英文
+          if (w._uiiaiii_orig_label === undefined) {
+            w._uiiaiii_orig_label = w._uiiaiii_tl_orig;
+          }
+          w.label = translated;
         }
       }
     } catch (e) { /* 忽略，不影响绘制 */ }
@@ -1452,6 +1466,10 @@ export class TUtils {
         }
 
         for (const root of roots) {
+          // 节点内的按钮控件（如 rgthree 随机种的 Randomize Each Time）
+          // 没有 widget-name/label，文本直接渲染在 button 里，单独处理
+          this.translateNodeButtons(root);
+
           // 控件名标签
           for (const wEl of root.querySelectorAll('[data-testid="node-widget"][data-widget-name]')) {
             const name = wEl.getAttribute("data-widget-name");
@@ -1504,6 +1522,31 @@ export class TUtils {
               labelEl.textContent = translated;
             }
           }
+        }
+      }
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /**
+   * 翻译节点内的按钮控件文本。
+   * 这类按钮没有 label 元素、也可能没有 data-widget-name，
+   * 文本直接来自插件常量（如 rgthree 的 "🎲 Randomize Each Time"）。
+   */
+  static translateNodeButtons(root) {
+    try {
+      const menu = this.T?.Menu || {};
+      for (const btn of root.querySelectorAll("button, [role='button']")) {
+        const walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
+        let tn;
+        while ((tn = walker.nextNode())) {
+          const parent = tn.parentElement;
+          if (!parent || parent.closest("i, svg, [class*='icon-'], [class*='lucide']")) continue;
+          const raw = tn.nodeValue || "";
+          const key = raw.trim();
+          if (!key) continue;
+          const translated = menu[key];
+          if (!translated || translated === key) continue;
+          tn.nodeValue = raw.replace(key, translated);
         }
       }
     } catch (e) { /* 忽略 */ }
@@ -1605,6 +1648,74 @@ export class TUtils {
     return null;
   }
 
+  /**
+   * 把字典译文注入 vue-i18n 消息，让官方组件首帧就渲染中文。
+   * 仅靠 DOM 后置替换至少晚一帧，右侧面板标题等会先闪英文再变中文。
+   */
+  static injectI18nTranslations(enabled) {
+    try {
+      const composer = this.getAppI18nComposer();
+      if (!composer) return;
+      const locale = composer.locale?.value || "en";
+      if (!this._i18nInjected) this._i18nInjected = new Map();
+      if (!this._i18nPathIndex) this._i18nPathIndex = new Map();
+
+      let index = this._i18nPathIndex.get(locale);
+      if (!index) {
+        // 英文原文 → i18n key 路径（注入前构建，保留原始英文映射）
+        index = new Map();
+        const walk = (obj, prefix) => {
+          for (const [k, v] of Object.entries(obj || {})) {
+            const path = prefix ? prefix + "." + k : k;
+            if (typeof v === "string") {
+              if (!index.has(v)) index.set(v, []);
+              index.get(v).push(path);
+            } else if (v && typeof v === "object") {
+              walk(v, path);
+            }
+          }
+        };
+        walk(composer.getLocaleMessage?.(locale) || {}, "");
+        this._i18nPathIndex.set(locale, index);
+      }
+
+      const setPath = (root, path, value) => {
+        const parts = path.split(".");
+        let cur = root;
+        for (let i = 0; i < parts.length - 1; i++) {
+          const key = parts[i];
+          if (!cur[key] || typeof cur[key] !== "object") cur[key] = {};
+          cur = cur[key];
+        }
+        cur[parts[parts.length - 1]] = value;
+      };
+
+      if (enabled) {
+        const menu = this.T?.Menu || {};
+        const patch = {};
+        let count = 0;
+        for (const [en, zh] of Object.entries(menu)) {
+          if (typeof zh !== "string" || !zh || en === zh) continue;
+          const paths = index.get(en);
+          if (!paths) continue;
+          for (const path of paths) {
+            if (!this._i18nInjected.has(path)) this._i18nInjected.set(path, en);
+            setPath(patch, path, zh);
+            count++;
+          }
+        }
+        if (count) composer.mergeLocaleMessage(locale, patch);
+      } else {
+        // 关闭翻译：把注入过的 key 恢复为英文原文
+        if (!this._i18nInjected.size) return;
+        const patch = {};
+        for (const [path, original] of this._i18nInjected) setPath(patch, path, original);
+        composer.mergeLocaleMessage(locale, patch);
+        this._i18nInjected.clear();
+      }
+    } catch (e) { /* 忽略 */ }
+  }
+
   static applySubgraphButtonI18n(enabled) {
     try {
       const composer = this.getAppI18nComposer();
@@ -1678,6 +1789,13 @@ export class TUtils {
       const observer = new MutationObserver((mutations) => {
         if (!isTranslationEnabled()) return;
         for (const m of mutations) {
+          // Vue 重渲染控件名时直接改写文本节点，不会新增 DOM；
+          // 节点内的文本变化需要重新同步一次该节点的控件/端口译文
+          if (m.type === "characterData") {
+            const el = m.target.parentElement;
+            if (el?.closest?.("[data-node-id]")) TUtils.scheduleNodeDomSync(el);
+            continue;
+          }
           for (const n of m.addedNodes || []) {
             if (n.nodeType !== 1) continue;
             const buttons = [];
@@ -1696,7 +1814,7 @@ export class TUtils {
           }
         }
       });
-      observer.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
       this._enabledBtnObserver = observer;
     } catch (e) { /* 忽略 */ }
   }
@@ -2145,8 +2263,12 @@ export class TUtils {
           const nodes = Array.from(this._nodeBatch || []);
           if (!nodes.length) return;
           try {
-            if (isTranslationEnabled()) this.syncNodeDomLabels(nodes);
-            else this.restoreNodeDomToEnglish(nodes);
+            if (isTranslationEnabled()) {
+              // 插件可能在自身 onNodeCreated 里追加控件（如 rgthree 随机种按钮），
+              // 下一帧先写 label 再同步 DOM，避免等到 250ms 批量才显示中文
+              for (const node of nodes) this.translateNodeWidgetLabels(node, true);
+              this.syncNodeDomLabels(nodes);
+            } else this.restoreNodeDomToEnglish(nodes);
           } catch (e) { /* 忽略 */ }
         });
       }
@@ -2892,18 +3014,33 @@ const ext = {
         TUtils._subgraphBtnClickBound = true;
         window.addEventListener("pointerup", () => {
           if (!isTranslationEnabled()) return;
+          // 选中/取消选择会立即重渲染右侧面板：先同步补译一次（微任务合批，绘制前完成）
+          translateAllDom(TUtils.T);
           clearTimeout(TUtils._subgraphBtnClickTimer);
           TUtils._subgraphBtnClickTimer = setTimeout(() => {
             TUtils.syncSubgraphButtons();
             TUtils.syncNodeActionButtons();
             TUtils.syncCurrentGraphTranslations();
+            // 选中/取消选择会触发右侧面板重渲染，补译面板文本
+            if (isTranslationEnabled()) translateAllDom(TUtils.T);
           }, 150);
           setTimeout(() => {
             TUtils.syncSubgraphButtons();
             TUtils.syncNodeActionButtons();
             TUtils.syncCurrentGraphTranslations();
+            if (isTranslationEnabled()) translateAllDom(TUtils.T);
           }, 600);
         }, true);
+      }
+
+      // 右侧面板等界面骨架可能早于扩展 setup 渲染完成，
+      // 延迟再全量补译两次，覆盖这类初始渲染
+      if (isTranslationEnabled()) {
+        setTimeout(() => { try { translateAllDom(TUtils.T); } catch (e) { /* 忽略 */ } }, 600);
+        setTimeout(() => { try { translateAllDom(TUtils.T); } catch (e) { /* 忽略 */ } }, 1800);
+        // vue-i18n composer 可能晚于 init 就绪，延迟再注入一次
+        setTimeout(() => TUtils.injectI18nTranslations(true), 500);
+        setTimeout(() => TUtils.injectI18nTranslations(true), 2000);
       }
     } catch (e) {
       error("扩展设置失败:", e);
