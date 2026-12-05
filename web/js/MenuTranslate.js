@@ -226,6 +226,18 @@ class TExe {
       const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
       if (!el || typeof el.closest !== 'function') return false;
 
+      // 正在编辑的内容一律不翻译。属性面板、节点内文本框等都是 contenteditable，
+      // 用户输入的文字会被词典命中并替换掉（输入 "1" 变成 "音频"），
+      // 这种改写会直接破坏用户输入，必须在翻译前排除。
+      if (el.isContentEditable) return true;
+      if (el.closest?.('[contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]')) {
+        return true;
+      }
+      // 表单控件里的用户输入同样不能改写。
+      if (el.closest?.("input, textarea, select")) {
+        return true;
+      }
+
       // 画布节点根必须允许继续递归：否则在 .lg-node 处直接 return，
       // 子树里的子图入口按钮永远得不到翻译。
       if (el.classList?.contains("lg-node")) return false;

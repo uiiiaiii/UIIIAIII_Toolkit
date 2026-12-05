@@ -1,7 +1,7 @@
 {
     "EndRecordCUDAMemoryHistory": {
         "title": "停止记录 CUDA 显存历史",
-        "description": "Records CUDA memory allocation history between start and end, saves to a file that can be analyzed here: https://docs.pytorch.org/memory_viz or with VisualizeCUDAMemoryHistory node",
+        "description": "记录开始到结束之间的 CUDA 内存分配历史，并保存到文件，可在 https://docs.pytorch.org/memory_viz 或使用 VisualizeCUDAMemoryHistory 节点进行分析",
         "inputs": {
             "input": "输入"
         },
@@ -14,12 +14,12 @@
         }
     },
     "SUPIRApply": {
-        "title": "SUPIRApply",
+        "title": "SUPIR 应用",
         "inputs": {
             "restore_cfg_s_tmin": "恢复CFG起始时间步",
             "model": "模型",
             "model_patch": "模型补丁",
-            "vae": "Vae",
+            "vae": "VAE",
             "image": "图像",
             "strength_start": "开始强度",
             "strength_end": "结束强度",
@@ -27,7 +27,7 @@
         }
     },
     "Painter": {
-        "title": "Painter",
+        "title": "绘制",
         "inputs": {
             "mask": "遮罩",
             "bg_color": "背景颜色",
@@ -37,7 +37,7 @@
         }
     },
     "TextEncodeAceStepAudio1.5": {
-        "title": "TextEncodeAceStepAudio1.5",
+        "title": "AceStep 音频 1.5 文本编码",
         "inputs": {
             "lyrics": "歌词",
             "generate_audio_codes": "生成音频编码",
@@ -49,10 +49,10 @@
             "timesignature": "拍号",
             "language": "语言",
             "keyscale": "音阶种类",
-            "cfg_scale": "CFG缩放",
+            "cfg_scale": "CFG 缩放",
             "temperature": "温度",
-            "top_p": "Top-P采样",
-            "top_k": "Top-K 采样",
+            "top_p": "Top P",
+            "top_k": "Top K",
             "min_p": "最小概率阈值"
         },
         "widgets": {
@@ -61,11 +61,11 @@
     },
     "VAEDecodeLoopKJ": {
         "title": "VAE 解码循环 KJ",
-        "description": "Video latent VAE decoding to fix artifacts on loop seams.",
+        "description": "视频 Latent VAE 解码，用于修复循环接缝处的伪影。",
         "inputs": {
             "samples": "Latent",
             "The latent to be decoded.": "要解码的潜空间。",
-            "vae": "Vae",
+            "vae": "VAE",
             "The VAE model used for decoding the latent.": "用于解码潜空间的 VAE 模型。"
         },
         "outputs": {
@@ -135,10 +135,10 @@
         }
     },
     "TextEncodeJoyImageEdit": {
-        "title": "TextEncodeJoyImageEdit",
+        "title": "Joy 图像编辑文本编码",
         "inputs": {
-            "clip": "剪辑",
-            "vae": "Vae",
+            "clip": "CLIP",
+            "vae": "VAE",
             "images": "图像",
             "prompt": "提示词"
         }
@@ -174,7 +174,7 @@
     },
     "ColorMatchV2": {
         "title": "颜色匹配 V2",
-        "description": "color-matcher enables color transfer across images which comes in handy for automatic  \ncolor-grading of photographs, paintings and film sequences as well as light-field  \nand stopmotion corrections.  \n\nThe methods behind the mappings are based on the approach from Reinhard et al.,  \nthe Monge-Kantorovich Linearization (MKL) as proposed by Pitie et al. and our analytical solution  \nto a Multi-Variate Gaussian Distribution (MVGD) transfer in conjunction with classical histogram   \nmatching. As shown below our HM-MVGD-HM compound outperforms existing methods.   \nhttps://github.com/hahnec/color-matcher/   \n\n'reinhard_lab_gpu' method uses Kornia for GPU-accelerated color transfer in Lab color space.",
+        "description": "color-matcher 支持图像之间的颜色迁移，适用于照片、绘画和胶片序列的自动调色，以及光场和定格动画校正。\n\n映射方法基于 Reinhard 等人的方法、Pitie 等人提出的 Monge-Kantorovich 线性化（MKL），以及我们对多变量高斯分布（MVGD）迁移与经典直方图匹配结合的解析解。如下所示，我们的 HM-MVGD-HM 复合方法优于现有方法。\nhttps://github.com/hahnec/color-matcher/\n\n'reinhard_lab_gpu' 方法使用 Kornia 在 Lab 色彩空间中实现 GPU 加速的颜色迁移。",
         "inputs": {
             "image_target": "目标图像",
             "image_ref": "参考图像"
@@ -189,7 +189,7 @@
         }
     },
     "WanDancerEncodeAudio": {
-        "title": "WanDancerEncodeAudio",
+        "title": "WanDancer 音频编码",
         "inputs": {
             "audio": "音频",
             "audio_inject_scale": "音频注入比例",
@@ -313,7 +313,7 @@
         "description": "从单张照片和音频文件生成广播风格的数字人视频。"
     },
     "ByteDanceSeedreamNode": {
-        "title": "ByteDance Seedream 4.5 & 5.0",
+        "title": "字节跳动 Seedream 4.5 & 5.0",
         "description": "统一文本到图像生成，支持高达4K分辨率的精确单句编辑。",
         "inputs": {
             "control_after_generate": "生成后控制",
@@ -331,13 +331,13 @@
         }
     },
     "TextEncodeZImageOmni": {
-        "title": "TextEncodeZImageOmni",
+        "title": "ZImage Omni 文本编码",
         "inputs": {
             "auto_resize_images": "自动调整图像大小",
             "image_encoder": "图像编码器",
-            "clip": "剪辑",
+            "clip": "CLIP",
             "prompt": "提示词",
-            "vae": "Vae",
+            "vae": "VAE",
             "image1": "图像1",
             "image2": "图像2",
             "image3": "图像3"
@@ -360,7 +360,7 @@
         "description": "https://github.com/NUS-HPC-AI-Lab/Enhance-A-Video",
         "inputs": {
             "model": "模型",
-            "latent": "潜空间",
+            "latent": "Latent",
             "Only used to get the latent count": "仅用于获取潜空间数量"
         },
         "outputs": {
@@ -373,7 +373,7 @@
         }
     },
     "SDPoseFaceBBoxes": {
-        "title": "SDPoseFaceBBoxes",
+        "title": "SDPose 人脸边界框",
         "inputs": {
             "keypoints": "关键点",
             "scale": "规模",
@@ -421,7 +421,7 @@
         },
         "outputs": {
             "positive": "正面条件",
-            "latent": "潜空间",
+            "latent": "Latent",
             "video_vae": "视频VAE",
             "audio_vae": "音频VAE",
             "fps": "帧率"
@@ -455,7 +455,7 @@
     },
     "TorchCompileModelWanVideo": {
         "title": "Torch编译Wan视频模型",
-        "description": "This node has been replaced with TorchCompileModelAdvanced node, please use that instead.",
+        "description": "此节点已被 TorchCompileModelAdvanced 节点取代，请改用该节点。",
         "inputs": {
             "model": "模型"
         },
@@ -476,7 +476,7 @@
         }
     },
     "TorchCompileModelAdvanced": {
-        "title": "TorchCompileModelAdvanced",
+        "title": "Torch 编译模型（高级）",
         "description": "用于扩散模型的高级 torch.compile 修补。",
         "inputs": {
             "model": "模型"
@@ -502,7 +502,7 @@
     },
     "CondPassThrough": {
         "title": "条件传递",
-        "description": "Simply passes through the positive and negative conditioning,\n    workaround for Set node not allowing bypassed inputs.",
+        "description": "直接透传正向和负向条件，用于规避 Set 节点不允许被旁路输入的问题。",
         "inputs": {
             "positive": "正面条件",
             "negative": "负面条件"
@@ -514,7 +514,7 @@
     },
     "MiniMaxH3MemoryEfficientSageAttentionPatch": {
         "title": "MiniMax H3 内存高效 Sage 注意力补丁",
-        "description": "EXPERIMENTAL! Activates custom sageattention on the MiniMax H3 self-attention to reduce peak VRAM usage, overrides the attention mode. Requires latest sageattention version.",
+        "description": "实验性功能！在 MiniMax H3 自注意力上启用自定义 sageattention，以降低峰值显存占用，会覆盖注意力模式。需要最新的 sageattention 版本。",
         "inputs": {
             "model": "模型"
         },
@@ -524,7 +524,7 @@
     },
     "TorchCompileModelFluxAdvanced": {
         "title": "Flux模型Torch编译(高级)",
-        "description": "This node has been replaced with TorchCompileModelAdvanced node, please use that instead.",
+        "description": "此节点已被 TorchCompileModelAdvanced 节点取代，请改用该节点。",
         "inputs": {
             "model": "模型"
         },
@@ -533,7 +533,7 @@
         }
     },
     "ColorTransfer": {
-        "title": "ColorTransfer",
+        "title": "颜色迁移",
         "inputs": {
             "source_stats": "源统计",
             "source_stats_target_index": "源统计目标索引",
@@ -557,7 +557,7 @@
         "description": "具有可调每步噪声的LCM采样器。s_noise是模型训练噪声尺度的倍数"
     },
     "CFGZeroStar": {
-        "title": "CFGZeroStar",
+        "title": "CFG Zero Star",
         "outputs": {
             "0": "模型",
             "patched_model": "模型"
@@ -844,7 +844,7 @@
     },
     "WanVideoMemoryEfficientSageAttentionPatch": {
         "title": "WanVideo 内存高效 Sage 注意力补丁",
-        "description": "EXPERIMENTAL! Activates custom sageattention on the WanVideo self-attention to reduce peak VRAM usage, overrides the attention mode. Requires latest sageattention version.",
+        "description": "实验性功能！在 WanVideo 自注意力上启用自定义 sageattention，以降低峰值显存占用，会覆盖注意力模式。需要最新的 sageattention 版本。",
         "inputs": {
             "model": "模型"
         },
@@ -863,7 +863,7 @@
         }
     },
     "VOIDWarpedNoiseSource": {
-        "title": "VOIDWarpedNoiseSource",
+        "title": "VOID 扭曲噪声源",
         "inputs": {
             "warped_noise": "扭曲噪声"
         }
@@ -873,7 +873,7 @@
         "description": "https://github.com/NUS-HPC-AI-Lab/Enhance-A-Video",
         "inputs": {
             "model": "模型",
-            "latent": "潜空间",
+            "latent": "Latent",
             "Only used to get the latent count": "仅用于获取潜空间数量"
         },
         "outputs": {
@@ -892,7 +892,7 @@
             "model": "模型",
             "positive": "正面条件",
             "negative": "负面条件",
-            "vae": "Vae",
+            "vae": "VAE",
             "cfg": "CFG",
             "batch_size": "批次大小"
         },
@@ -957,12 +957,12 @@
         "description": "对输入图像的分块执行图生图。"
     },
     "VOIDInpaintConditioning": {
-        "title": "VOIDInpaintConditioning",
+        "title": "VOID 重绘条件",
         "inputs": {
             "quadmask": "四边形遮罩",
             "positive": "正面条件",
             "negative": "负面条件",
-            "vae": "Vae",
+            "vae": "VAE",
             "video": "视频",
             "width": "宽度",
             "height": "高度",
@@ -972,12 +972,12 @@
         "outputs": {
             "positive": "正面条件",
             "negative": "负面条件",
-            "latent": "潜空间"
+            "latent": "Latent"
         }
     },
     "TorchCompileModelHyVideo": {
         "title": "Torch编译混合视频模型",
-        "description": "This node has been replaced with TorchCompileModelAdvanced node, please use that instead.",
+        "description": "此节点已被 TorchCompileModelAdvanced 节点取代，请改用该节点。",
         "inputs": {
             "model": "模型"
         },
@@ -986,7 +986,7 @@
         }
     },
     "EasyCache": {
-        "title": "EasyCache",
+        "title": "简易缓存",
         "description": "原生 EasyCache 实现。",
         "inputs": {
             "end_percent": "结束位置",
@@ -997,15 +997,15 @@
         }
     },
     "ReferenceTimbreAudio": {
-        "title": "ReferenceTimbreAudio",
+        "title": "参考音色音频",
         "description": "此节点设置音色参考音频（用于 ace step 1.5）",
         "inputs": {
             "conditioning": "条件",
-            "latent": "潜空间"
+            "latent": "Latent"
         }
     },
     "FreeU_V2": {
-        "title": "FreeU_V2",
+        "title": "FreeU V2",
         "inputs": {
             "b1": "B1",
             "b2": "B2",
@@ -1069,7 +1069,7 @@
         }
     },
     "TorchCompileModelFluxAdvancedV2": {
-        "title": "TorchCompileModelFluxAdvancedV2",
+        "title": "Torch 编译模型 Flux（高级）V2",
         "description": "已弃用，请改用 TorchCompileModelAdvanced。",
         "inputs": {
             "model": "模型"
@@ -1123,7 +1123,7 @@
             "h3_context": "h3 上下文",
             "model": "模型",
             "sampler": "采样器",
-            "sigmas": "噪声调度",
+            "sigmas": "Sigmas",
             "seed": "随机种子"
         },
         "outputs": {
@@ -1131,10 +1131,10 @@
         }
     },
     "SDPoseKeypointExtractor": {
-        "title": "SDPoseKeypointExtractor",
+        "title": "SDPose 关键点提取",
         "inputs": {
             "model": "模型",
-            "vae": "Vae",
+            "vae": "VAE",
             "image": "图像",
             "batch_size": "批量大小",
             "bboxes": "边界框"
@@ -1160,7 +1160,7 @@
             "model": "模型",
             "positive": "正面条件",
             "negative": "负面条件",
-            "vae": "Vae",
+            "vae": "VAE",
             "upscale_model": "放大模型",
             "cfg": "CFG",
             "batch_size": "批次大小"
@@ -1229,7 +1229,7 @@
         "description": "放大图像，并对输入图像的分块执行图生图。"
     },
     "ModelMergeKrea2": {
-        "title": "ModelMergeKrea2",
+        "title": "模型合并 Krea2",
         "inputs": {
             "model1": "模型1",
             "model2": "模型2"
@@ -1336,7 +1336,7 @@
             "rendering_speed": "生成速度",
             "resolution": "分辨率",
             "seed": "随机种",
-            "magic_prompt_option": "Magic Prompt"
+            "magic_prompt_option": "魔法提示词选项"
         }
     },
     "MiniMaxH3EasyMediaSplitter": {
@@ -1423,7 +1423,7 @@
     },
     "ModelPatchTorchSettings": {
         "title": "模型补丁 Torch 设置",
-        "description": "Adds callbacks to model to set torch settings before and after running the model.",
+        "description": "为模型添加回调，在运行模型前后设置 Torch 参数。",
         "inputs": {
             "model": "模型"
         },
@@ -1437,9 +1437,9 @@
     },
     "GetLatentRangeFromBatch": {
         "title": "获取Latent范围",
-        "description": "Returns a range of latents from a batch.",
+        "description": "从批次中返回指定范围的 Latent。",
         "inputs": {
-            "latents": "Latents"
+            "latents": "Latent"
         },
         "outputs": {
             "LATENT": "Latent"
@@ -1475,7 +1475,7 @@
         "description": "通过 OpenRouter 生成文本回复。路由至来自 Anthropic（Claude）、OpenAI（GPT）、Google（Gemini）、xAI（Grok）、Meta（Muse）、DeepSeek、Qwen、Mistral、Z.AI（GLM）、Moonshot（Kimi）和 Perplexity Sonar 的精选热门模型。"
     },
     "ResizeImagesByShorterEdge": {
-        "title": "Resize Images by Shorter Edge",
+        "title": "按短边缩放图像",
         "description": "调整图像尺寸，使较短边与指定尺寸相同，同时保持宽高比。",
         "inputs": {
             "images": "图像",
@@ -1500,7 +1500,7 @@
             "segments": "分段数",
             "model": "模型",
             "sampler": "采样器",
-            "sigmas": "噪声调度",
+            "sigmas": "Sigmas",
             "seed": "随机种子",
             "target_width": "目标宽度",
             "target_height": "目标高度",
@@ -1556,7 +1556,7 @@
     },
     "ConsolidateMasksKJ": {
         "title": "合并蒙版",
-        "description": "Consolidates a batch of separate masks by finding the largest group of masks that fit inside a tile of the given width and height (including the padding), and repeating until no more masks can be combined.",
+        "description": "合并一批独立遮罩：找出能放入指定宽高（含内边距）图块的最大遮罩组，并重复该过程，直到无法再合并更多遮罩。",
         "inputs": {
             "masks": "遮罩"
         },
@@ -1570,7 +1570,7 @@
         }
     },
     "SDPoseDrawKeypoints": {
-        "title": "SDPoseDrawKeypoints",
+        "title": "SDPose 绘制关键点",
         "inputs": {
             "draw_face": "绘制面部",
             "face_point_size": "面部点大小",
@@ -1585,7 +1585,7 @@
     },
     "WanVideoTeaCacheKJ": {
         "title": "WanVideo Tea Cache（原生）",
-        "description": "DEPRECATED, use the native EasyCache or alternative custom node that's up to date instead of this.",
+        "description": "已弃用，请改用原生 EasyCache 或其他仍在维护的替代自定义节点。",
         "inputs": {
             "model": "模型"
         },
@@ -1619,12 +1619,12 @@
         }
     },
     "WanInfiniteTalkToVideo": {
-        "title": "WanInfiniteTalkToVideo",
+        "title": "Wan 无限对话转视频",
         "inputs": {
             "mode_audio_encoder_output_2": "模式音频编码器输出2",
             "mode_mask_1": "模式遮罩1",
             "mode_mask_2": "模式遮罩2",
-            "vae": "Vae",
+            "vae": "VAE",
             "audio_encoder_output_1": "音频编码器输出1",
             "audio_scale": "音频缩放",
             "clip_vision_output": "clip视觉输出",
@@ -1645,11 +1645,11 @@
             "1": "正向提示",
             "2": "负向提示",
             "4": "裁剪图像",
-            "latent": "潜空间"
+            "latent": "Latent"
         }
     },
     "easy stableDiffusion3API": {
-        "title": "StableDiffusion 3 API",
+        "title": "Stable Diffusion 3 API",
         "inputs": {
             "optional_image": "图像（可选）"
         },
@@ -1696,7 +1696,7 @@
     },
     "AddLabel": {
         "title": "添加标签",
-        "description": "Creates a new with the given text, and concatenates it to  \neither above or below the input image.  \nNote that this changes the input image's height!  \nFonts are loaded from this folder:  \nComfyUI/custom_nodes/ComfyUI-KJNodes/fonts",
+        "description": "使用给定文本创建新图像，并将其拼接到输入图像的上方或下方。\n注意：这会改变输入图像的高度！\n字体从此文件夹加载：\nComfyUI/custom_nodes/ComfyUI-KJNodes/fonts",
         "inputs": {
             "image": "图像",
             "caption": "说明/描述"
@@ -1718,10 +1718,10 @@
     },
     "ApplyRifleXRoPE_HunuyanVideo": {
         "title": "应用 RifleXRoPE HunuyanVideo",
-        "description": "Extends the potential frame count of HunyuanVideo using this method: https://github.com/thu-ml/RIFLEx",
+        "description": "使用此方法扩展 HunyuanVideo 的潜在帧数：https://github.com/thu-ml/RIFLEx",
         "inputs": {
             "model": "模型",
-            "latent": "潜空间",
+            "latent": "Latent",
             "Only used to get the latent count": "仅用于获取潜空间数量"
         },
         "outputs": {
@@ -1734,7 +1734,7 @@
         }
     },
     "RenormCFG": {
-        "title": "RenormCFG",
+        "title": "重归一化 CFG",
         "widgets": {
             "cfg_trunc": "配置截断",
             "renorm_cfg": "重归一化配置系数"
@@ -1744,7 +1744,7 @@
         }
     },
     "WanAnimate2ToVideo": {
-        "title": "WanAnimate2ToVideo",
+        "title": "Wan Animate 2 转视频",
         "inputs": {
             "video_frame_offset": "视频帧偏移",
             "reference_image_strength": "参考图像强度",
@@ -1754,7 +1754,7 @@
             "continue_motion": "继续运动",
             "positive": "正面条件",
             "negative": "负面条件",
-            "vae": "Vae",
+            "vae": "VAE",
             "width": "宽度",
             "height": "高度",
             "length": "长度",
@@ -1771,7 +1771,7 @@
             "video_frame_offset": "视频帧偏移",
             "positive": "正面条件",
             "negative": "负面条件",
-            "latent": "潜空间"
+            "latent": "Latent"
         },
         "description": "使用视频为参考图像中的角色添加动画，有效地复现视频中的面部动画、身体动作和手势。"
     },
@@ -1829,7 +1829,7 @@
         }
     },
     "MiniMaxH3TurboLoRA": {
-        "title": "MiniMax-H3 Turbo LoRA",
+        "title": "MiniMax H3 Turbo LoRA",
         "description": "将 MiniMax-H3 Turbo LoRA 应用到 H3 扩散模型。",
         "inputs": {
             "model": "模型"
@@ -1845,7 +1845,7 @@
         }
     },
     "CheckpointLoaderKJ": {
-        "title": "CheckpointLoaderKJ",
+        "title": "KJ 检查点加载器",
         "description": "用于使用 CublasLinear 修补 torch.nn.Linear 的实验性节点。",
         "outputs": {
             "MODEL": "模型",
@@ -1866,9 +1866,9 @@
         }
     },
     "QwenImageDiffsynthControlnet": {
-        "title": "QwenImageDiffsynthControlnet",
+        "title": "Qwen 图像 DiffSynth ControlNet",
         "inputs": {
-            "vae": "Vae",
+            "vae": "VAE",
             "start_percent": "起始百分比",
             "end_percent": "结束百分比",
             "image": "图像",
@@ -1885,10 +1885,10 @@
             "model": "模型",
             "positive": "正面条件",
             "negative": "负面条件",
-            "vae": "Vae",
+            "vae": "VAE",
             "upscale_model": "放大模型",
             "custom_sampler": "采样器",
-            "custom_sigmas": "Sigmas",
+            "custom_sigmas": "自定义 Sigmas",
             "cfg": "CFG",
             "batch_size": "批次大小"
         },
@@ -1985,9 +1985,9 @@
         }
     },
     "TorchCompileVAE": {
-        "title": "TorchCompileVAE",
+        "title": "Torch 编译 VAE",
         "inputs": {
-            "vae": "Vae"
+            "vae": "VAE"
         },
         "widgets": {
             "backend": "后端",
@@ -2002,7 +2002,7 @@
     },
     "SeparateMasks": {
         "title": "分离遮罩",
-        "description": "Separates a mask into multiple masks based on the size of the connected components.",
+        "description": "根据连通区域的大小，将一个遮罩拆分为多个遮罩。",
         "inputs": {
             "mask": "蒙版"
         },
@@ -2018,9 +2018,9 @@
     },
     "PreviewLatentNoiseMask": {
         "title": "预览潜空间噪声蒙版",
-        "description": "Previews the latent noise mask",
+        "description": "预览 Latent 噪声遮罩",
         "inputs": {
-            "latent": "潜空间"
+            "latent": "Latent"
         },
         "outputs": {
             "mask": "蒙版"
@@ -2038,7 +2038,7 @@
     },
     "TorchCompileLTXModel": {
         "title": "Torch编译LTX模型",
-        "description": "This node has been replaced with TorchCompileModelAdvanced node, please use that instead.",
+        "description": "此节点已被 TorchCompileModelAdvanced 节点取代，请改用该节点。",
         "inputs": {
             "model": "模型"
         },
@@ -2068,7 +2068,7 @@
     },
     "CreateFadeMaskAdvanced": {
         "title": "渐隐遮罩(高级)",
-        "description": "Create a batch of masks interpolated between given frames and values. \nUses same syntax as Fizz' BatchValueSchedule.\nFirst value is the frame index (not that this starts from 0, not 1) \nand the second value inside the brackets is the float value of the mask in range 0.0 - 1.0  \n\nFor example the default values:  \n0:(0.0)  \n7:(1.0)  \n15:(0.0)  \n  \nWould create a mask batch fo 16 frames, starting from black, \ninterpolating with the chosen curve to fully white at the 8th frame, \nand interpolating from that to fully black at the 16th frame.",
+        "description": "创建一批在给定帧和数值之间插值的遮罩。\n使用与 Fizz 的 BatchValueSchedule 相同的语法。\n第一个值是帧索引（从 0 开始，不是 1），\n括号内的第二个值是遮罩的浮点值，范围为 0.0 - 1.0。\n\n例如默认值：\n0:(0.0)\n7:(1.0)\n15:(0.0)\n\n将创建一个 16 帧的遮罩批次，从黑色开始，按所选曲线插值到第 8 帧的纯白，然后再插值到第 16 帧的纯黑。",
         "outputs": {
             "MASK": "遮罩"
         },
@@ -2082,7 +2082,7 @@
         }
     },
     "VOIDQuadmaskPreprocess": {
-        "title": "VOIDQuadmaskPreprocess",
+        "title": "VOID 四重遮罩预处理",
         "inputs": {
             "dilate_width": "膨胀宽度",
             "mask": "遮罩"
@@ -2092,7 +2092,7 @@
         }
     },
     "CropByBBoxes": {
-        "title": "CropByBBoxes",
+        "title": "按边界框裁剪",
         "inputs": {
             "image": "图像",
             "bboxes": "边界框",
@@ -2111,7 +2111,7 @@
             "h3_context": "h3 上下文",
             "model": "模型",
             "sampler": "采样器",
-            "sigmas": "噪声调度",
+            "sigmas": "Sigmas",
             "seed": "随机种子"
         },
         "outputs": {
@@ -2120,7 +2120,7 @@
     },
     "RoundMask": {
         "title": "舍入遮罩",
-        "description": "Rounds the mask or batch of masks to a binary mask.  \n<img src=\"https://github.com/kijai/ComfyUI-KJNodes/assets/40791699/52c85202-f74e-4b96-9dac-c8bda5ddcc40\" width=\"300\" height=\"250\" alt=\"RoundMask example\">",
+        "description": "将遮罩或遮罩批次舍入为二值遮罩。\n<img src=\"https://github.com/kijai/ComfyUI-KJNodes/assets/40791699/52c85202-f74e-4b96-9dac-c8bda5ddcc40\" width=\"300\" height=\"250\" alt=\"RoundMask example\">",
         "inputs": {
             "mask": "蒙版"
         },
@@ -2129,7 +2129,7 @@
         }
     },
     "VOIDWarpedNoise": {
-        "title": "VOIDWarpedNoise",
+        "title": "VOID 扭曲噪声",
         "inputs": {
             "optical_flow": "光流数据",
             "video": "视频",
@@ -2163,7 +2163,7 @@
     },
     "H3Int8Backend": {
         "title": "Licon H3 INT8 后端",
-        "description": "Use the privately bundled Kitchen 0.2.35 INT8 implementation for this H3 DiT model branch, including ordinary weight patching and forward execution. Native removes this node's selection. Neither mode changes LoRA strength.",
+        "description": "为此 H3 DiT 模型分支使用私有捆绑的 Kitchen 0.2.35 INT8 实现，包括常规权重修补和前向执行。原生模式会移除此节点的选择。两种模式都不会改变 LoRA 强度。",
         "inputs": {
             "model": "模型"
         },
@@ -2176,7 +2176,7 @@
     },
     "CreateTextMask": {
         "title": "文本遮罩",
-        "description": "Creates a text image and mask.  \nLooks for fonts from this folder:  \nComfyUI/custom_nodes/ComfyUI-KJNodes/fonts\n  \nIf start_rotation and/or end_rotation are different values,  \ncreates animation between them.",
+        "description": "创建文本图像和遮罩。\n从此文件夹查找字体：\nComfyUI/custom_nodes/ComfyUI-KJNodes/fonts\n\n如果 start_rotation 和/或 end_rotation 的值不同，\n则会在它们之间创建动画。",
         "outputs": {
             "IMAGE": "图像",
             "MASK": "遮罩"
@@ -2197,7 +2197,7 @@
         }
     },
     "WanAnimate2Cache": {
-        "title": "WanAnimate2Cache",
+        "title": "Wan Animate 2 缓存",
         "inputs": {
             "model": "模型",
             "device": "设备",
@@ -2206,7 +2206,7 @@
         "description": "缓存姿势视频每个区块的激活值，使其只运行一次，而不是在每个采样步骤都运行。大约可将生成时间减半。权衡是，在 bf16 精度下，480x832 分辨率/81 帧时约需 12.5 GB 系统内存（随分辨率和长度变化）。使用上下文窗口时，每个窗口单独缓存，因此内存占用随窗口数量增加；建议使用 static_standard 调度，因为 uniform 调度会在每一步移动窗口，导致缓存无法复用。"
     },
     "WanSCAILToVideo": {
-        "title": "WanSCAILToVideo",
+        "title": "Wan SCAIL 转视频",
         "inputs": {
             "video_frame_offset": "视频帧偏移",
             "previous_frame_count": "前一帧数量",
@@ -2214,7 +2214,7 @@
             "replacement_mode": "替换模式",
             "reference_image_mask": "参考图像掩码",
             "previous_frames": "前置帧",
-            "vae": "Vae",
+            "vae": "VAE",
             "batch_size": "批量大小",
             "clip_vision_output": "clip视觉输出",
             "height": "高度",
@@ -2232,7 +2232,7 @@
             "0": "正向",
             "1": "负向",
             "video_frame_offset": "视频帧偏移",
-            "latent": "潜空间"
+            "latent": "Latent"
         }
     },
     "FreSca": {
@@ -2259,7 +2259,7 @@
     },
     "ModelMemoryUseReportPatch": {
         "title": "模型显存占用报告补丁",
-        "description": "Adds callbacks to model to report memory usage during after sampling",
+        "description": "为模型添加回调，在采样后报告内存使用情况。",
         "inputs": {
             "model": "模型"
         },
@@ -2286,17 +2286,17 @@
         "outputs": {
             "positive": "正面条件",
             "negative": "负面条件",
-            "latent": "潜空间",
-            "vae": "Vae"
+            "latent": "Latent",
+            "vae": "VAE"
         }
     },
     "TextEncodeBooguEdit": {
-        "title": "TextEncodeBooguEdit",
+        "title": "Boogu 编辑文本编码",
         "inputs": {
-            "clip": "剪辑",
+            "clip": "CLIP",
             "prompt": "提示词",
             "negative_prompt": "负面提示词",
-            "vae": "Vae",
+            "vae": "VAE",
             "images": "图像"
         },
         "outputs": {
@@ -2306,7 +2306,7 @@
     },
     "TorchCompileCosmosModel": {
         "title": "Torch编译Cosmos模型",
-        "description": "This node has been replaced with TorchCompileModelAdvanced node, please use that instead.",
+        "description": "此节点已被 TorchCompileModelAdvanced 节点取代，请改用该节点。",
         "inputs": {
             "model": "模型"
         },
@@ -2316,13 +2316,13 @@
     },
     "VAEMergeKJ": {
         "title": "VAE 合并 KJ",
-        "description": "Merge two VAEs by weighted-averaging their weights. ratio is the weight toward vae_2 (0.0 = pure vae_1, 1.0 = pure vae_2). Both VAEs must share the same architecture (matching state dict keys and shapes).",
+        "description": "通过加权平均权重来合并两个 VAE。ratio 是朝向 vae_2 的权重（0.0 = 纯 vae_1，1.0 = 纯 vae_2）。两个 VAE 必须具有相同的架构（状态字典键和形状匹配）。",
         "inputs": {
-            "vae_1": "VAE1",
-            "vae_2": "VAE2"
+            "vae_1": "VAE 1",
+            "vae_2": "VAE 2"
         },
         "outputs": {
-            "vae": "Vae"
+            "vae": "VAE"
         },
         "widgets": {
             "ratio": "宽高比"
@@ -2336,7 +2336,7 @@
             "h3_context": "h3 上下文",
             "model": "模型",
             "sampler": "采样器",
-            "sigmas": "噪声调度"
+            "sigmas": "Sigmas"
         },
         "outputs": {
             "setup": "设置"
@@ -2344,7 +2344,7 @@
     },
     "QwenImage21": {
         "title": "Qwen 图像 2.1 (qwen-image-2.1)",
-        "description": "Unified text-to-image generation and image editing with the Qwen-Image-2.1 model (ModelScope API-Inference), supporting up to 4 reference images",
+        "description": "使用 Qwen-Image-2.1 模型（ModelScope API 推理）统一进行文生图和图像编辑，最多支持 4 张参考图像",
         "inputs": {
             "image1": "图像 1",
             "Reference image 1 (optional). Connect images for editing; leave all empty for text-to-image": "参考图 1（可选）。连接图片则进行图像编辑；全部留空则为文生图",
@@ -2395,12 +2395,12 @@
     },
     "GetLatentSizeAndCount": {
         "title": "获取Latent大小及数量",
-        "description": "Returns latent tensor dimensions,  \nand passes the latent through unchanged.",
+        "description": "返回 Latent 张量的尺寸，并原样传递 Latent。",
         "inputs": {
-            "latent": "潜空间"
+            "latent": "Latent"
         },
         "outputs": {
-            "latent": "潜空间",
+            "latent": "Latent",
             "batch_size": "批次大小",
             "channels": "通道",
             "frames": "分帧",
@@ -2409,21 +2409,21 @@
         }
     },
     "TextEncodeMageFlowEdit": {
-        "title": "TextEncodeMageFlowEdit",
+        "title": "MageFlow 编辑文本编码",
         "inputs": {
-            "clip": "剪辑",
+            "clip": "CLIP",
             "prompt": "提示词",
             "negative_prompt": "负面提示词",
             "images": "图像",
             "width": "宽度",
             "height": "高度",
             "batch_size": "批量大小",
-            "vae": "Vae"
+            "vae": "VAE"
         },
         "outputs": {
             "positive": "正面条件",
             "negative": "负面条件",
-            "latent": "潜空间"
+            "latent": "Latent"
         },
         "description": "为 Mage-Flow-Edit 编码编辑指令，可包含一张或多张参考图像。参考 latent 会被调整为输出分辨率（宽/高，或为0时使用第一张图像的尺寸）。采样时请使用 latent 输出，以确保尺寸始终一致。"
     },
@@ -2432,7 +2432,7 @@
         "inputs": {
             "positive": "正面条件",
             "negative": "负面条件",
-            "vae": "Vae",
+            "vae": "VAE",
             "batch_size": "批量大小",
             "height": "高度",
             "length": "长度",
@@ -2445,7 +2445,7 @@
         "outputs": {
             "positive": "正面条件",
             "negative": "负面条件",
-            "latent": "潜空间"
+            "latent": "Latent"
         },
         "description": "用于Bernini上下文视频/图像条件的条件节点。可用于以下任务：t2v（文本转视频）、v2v（视频转视频）、rv2v（参考引导视频编辑）、r2v（参考转视频）、ads2v（将图像/视频插入视频）。作为上下文token注入的参考图像（r2v、rv2v）会以其原生宽高比独立编码（长边最大为ref_max_size）。"
     },
@@ -2468,7 +2468,7 @@
         "description": "使用 Google 的 Gemini 模型生成文本回复。可提供文本提示，并可选提供一张或多张图片、音频片段、视频或文件作为多模态上下文。"
     },
     "ModelMergeMOSSImage": {
-        "title": "ModelMergeMOSSImage",
+        "title": "MOSS 图像模型合并",
         "inputs": {
             "final_linear_video_": "最终视频线性层.",
             "final_norm_video_": "最终视频归一化.",
@@ -2526,9 +2526,9 @@
         }
     },
     "ARVideoI2V": {
-        "title": "ARVideoI2V",
+        "title": "AR 视频图生视频",
         "inputs": {
-            "vae": "Vae",
+            "vae": "VAE",
             "batch_size": "批量大小",
             "height": "高度",
             "length": "长度",
@@ -2538,7 +2538,7 @@
         }
     },
     "WanDancerPadKeyframesList": {
-        "title": "WanDancerPadKeyframesList",
+        "title": "WanDancer 填充关键帧列表",
         "inputs": {
             "audio": "音频",
             "images": "图像",
@@ -2552,7 +2552,7 @@
         }
     },
     "MiniMaxH3SigmaShift": {
-        "title": "MiniMax H3 Sigma Shift",
+        "title": "MiniMax H3 Sigma 偏移",
         "inputs": {
             "model": "模型",
             "shift_audio": "音频偏移",
@@ -2561,9 +2561,9 @@
         "description": "设置视频/音频流的偏移。"
     },
     "WanDancerVideo": {
-        "title": "WanDancerVideo",
+        "title": "WanDancer 视频",
         "inputs": {
-            "vae": "Vae",
+            "vae": "VAE",
             "audio_encoder_output": "音频编码器输出",
             "clip_vision_output": "clip视觉输出",
             "clip_vision_output_ref": "clip视觉参考输出",
@@ -2578,16 +2578,16 @@
         "outputs": {
             "0": "正向",
             "1": "负向",
-            "latent": "潜空间"
+            "latent": "Latent"
         }
     },
     "TextGenerateLTX2Prompt": {
-        "title": "TextGenerateLTX2Prompt",
+        "title": "LTX2 提示词生成",
         "inputs": {
-            "sampling_mode_top_k": "Top K",
-            "sampling_mode_top_p": "Top P",
+            "sampling_mode_top_k": "采样模式 Top K",
+            "sampling_mode_top_p": "采样模式 Top P",
             "sampling_mode_presence_penalty": "采样模式存在惩罚",
-            "clip": "剪辑",
+            "clip": "CLIP",
             "use_default_template": "使用默认模板",
             "mtp": "多词元预测",
             "audio": "音频",
@@ -2609,7 +2609,7 @@
         }
     },
     "ByteDanceSeedAudio": {
-        "title": "ByteDance Seed Audio 1.0",
+        "title": "字节跳动 Seed 音频 1.0",
         "inputs": {
             "reference_mode": "参考模式",
             "reference_mode_reference_audio_1": "参考模式参考音频1",
@@ -2668,7 +2668,7 @@
         }
     },
     "TorchCompileModelWanVideoV2": {
-        "title": "TorchCompileModelWanVideoV2",
+        "title": "Torch 编译模型 WanVideo V2",
         "description": "已弃用，请改用 TorchCompileModelAdvanced。",
         "inputs": {
             "model": "模型"
@@ -2691,7 +2691,7 @@
     },
     "TorchCompileModelQwenImage": {
         "title": "千问图像 Torch 编译模型",
-        "description": "This node has been replaced with TorchCompileModelAdvanced node, please use that instead.",
+        "description": "此节点已被 TorchCompileModelAdvanced 节点取代，请改用该节点。",
         "inputs": {
             "model": "模型"
         },
@@ -2701,7 +2701,7 @@
     },
     "LTX2LoraLoaderAdvanced": {
         "title": "LTX2 LoRA 加载器（高级）",
-        "description": "Advanced LoRA loader with per-block strength control for LTX2 models",
+        "description": "适用于 LTX2 模型的高级 LoRA 加载器，支持逐块强度控制",
         "inputs": {
             "model": "模型",
             "The diffusion model the LoRA will be applied to.": "将应用 LoRA 的扩散模型。",
@@ -2752,10 +2752,10 @@
     },
     "ApplyRifleXRoPE_WanVideo": {
         "title": "应用 RifleXRoPE WanVideo",
-        "description": "Extends the potential frame count of HunyuanVideo using this method: https://github.com/thu-ml/RIFLEx",
+        "description": "使用此方法扩展 HunyuanVideo 的潜在帧数：https://github.com/thu-ml/RIFLEx",
         "inputs": {
             "model": "模型",
-            "latent": "潜空间",
+            "latent": "Latent",
             "Only used to get the latent count": "仅用于获取潜空间数量"
         },
         "outputs": {
@@ -2768,7 +2768,7 @@
         }
     },
     "HunyuanRefinerLatent": {
-        "title": "HunyuanRefinerLatent",
+        "title": "混元潜空间精炼",
         "inputs": {
             "latent": "Latent",
             "negative": "负面",
@@ -2782,11 +2782,11 @@
         }
     },
     "VOIDSampler": {
-        "title": "VOIDSampler"
+        "title": "VOID 采样器"
     },
     "SkipLayerGuidanceWanVideo": {
         "title": "Wan视频层跳过引导",
-        "description": "Simplified skip layer guidance that only skips the uncond on selected blocks",
+        "description": "简化的跳过层引导，仅跳过所选块的无条件分支。",
         "inputs": {
             "model": "模型"
         },
@@ -2800,10 +2800,10 @@
         }
     },
     "TextEncodeFibo2": {
-        "title": "TextEncodeFibo2",
+        "title": "Fibo2 文本编码",
         "inputs": {
-            "clip": "剪辑",
-            "vae": "Vae",
+            "clip": "CLIP",
+            "vae": "VAE",
             "batch_size": "批次大小",
             "height": "高度",
             "images": "图像",
@@ -2832,7 +2832,7 @@
             "seed": "种子",
             "system_prompt": "系统提示词",
             "temperature": "温度",
-            "top_p": "Top-P采样"
+            "top_p": "Top P"
         },
         "outputs": {
             "thought_image": "思考图像"
@@ -2840,7 +2840,7 @@
         "description": "通过 Google Vertex API 同步生成或编辑图像。"
     },
     "LTXAVTextEncoderLoader": {
-        "description": "[Recipes]\n\nltxav: gemma 3 12B",
+        "description": "【配方】\n\nltxav：gemma 3 12B",
         "title": "LTXV音频文本编码器加载器",
         "inputs": {
             "ckpt_name": "ckpt名称",
@@ -2874,7 +2874,7 @@
         "description": "使用 Sonilo Music 1.5 根据文本提示词生成带演唱人声的歌曲。"
     },
     "WanDancerPadKeyframes": {
-        "title": "WanDancerPadKeyframes",
+        "title": "WanDancer 填充关键帧",
         "inputs": {
             "audio": "音频",
             "images": "图像",
@@ -2920,7 +2920,7 @@
             "model": "模型",
             "noise": "噪波",
             "sigmas": "Sigmas",
-            "latent_image": "Latent"
+            "latent_image": "Latent 图像"
         }
     },
     "AddTextPrefix": {
@@ -3106,13 +3106,13 @@
     "BatchLatentsNode": {
         "title": "批量latent",
         "inputs": {
-            "latents": "latent"
+            "latents": "Latent"
         }
     },
     "BatchMasksNode": {
         "title": "批量mask",
         "inputs": {
-            "masks": "mask"
+            "masks": "遮罩"
         }
     },
     "BeebleSwitchXImageEdit": {
@@ -3793,7 +3793,7 @@
         "title": "CLIP文本编码（PixArtAlpha）",
         "description": "编码文本并设置PixArt Alpha的分辨率条件。不适用于PixArt Sigma。",
         "inputs": {
-            "clip": "剪辑",
+            "clip": "CLIP",
             "height": "高度",
             "text": "文本",
             "width": "宽度"
@@ -5355,7 +5355,7 @@
         "title": "获取音频潜空间大小",
         "description": "返回音频潜空间的长度、音频通道数和批次大小。",
         "inputs": {
-            "latent": "潜空间"
+            "latent": "Latent"
         },
         "outputs": {
             "0": "长度",
@@ -5976,7 +5976,7 @@
         "inputs": {
             "blur_radius": "模糊半径",
             "image": "图像",
-            "sigma": "西格玛"
+            "sigma": "Sigma"
         }
     },
     "ImageColorSpace": {
@@ -6278,7 +6278,7 @@
         "inputs": {
             "control_after_generate": "生成后的控制",
             "denoise": "降噪",
-            "latent_image": "Latent图像",
+            "latent_image": "Latent 图像",
             "model": "模型",
             "negative": "负面条件",
             "positive": "正面条件",
@@ -6294,7 +6294,7 @@
             "add_noise": "添加噪波",
             "control_after_generate": "生成后的控制",
             "end_at_step": "结束步数",
-            "latent_image": "Latent图像",
+            "latent_image": "Latent 图像",
             "model": "模型",
             "negative": "负面条件",
             "noise_seed": "随机种",
@@ -6438,7 +6438,7 @@
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
             "start_frame": "起始帧",
-            "cfg_scale": "CFG"
+            "cfg_scale": "CFG 缩放"
         },
         "outputs": {
             "1": "视频ID",
@@ -6612,7 +6612,7 @@
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
             "start_frame": "起始帧",
-            "cfg_scale": "CFG"
+            "cfg_scale": "CFG 缩放"
         },
         "outputs": {
             "1": "视频ID",
@@ -6627,7 +6627,7 @@
             "mode": "模式",
             "negative_prompt": "负面提示词",
             "prompt": "提示词",
-            "cfg_scale": "CFG"
+            "cfg_scale": "CFG 缩放"
         },
         "outputs": {
             "1": "视频ID",
@@ -6722,7 +6722,7 @@
         "inputs": {
             "frame_idx": "帧索引",
             "image": "图像",
-            "latent": "潜在空间",
+            "latent": "Latent",
             "negative": "负向",
             "positive": "正向",
             "strength": "强度"
@@ -6741,7 +6741,7 @@
         "title": "LTXV音频VAE解码",
         "inputs": {
             "audio_vae": "音频VAE",
-            "samples": "样本"
+            "samples": "Latent"
         },
         "outputs": {
             "0": "音频"
@@ -6789,7 +6789,7 @@
     "LTXVCropGuides": {
         "title": "LTXV裁剪指导",
         "inputs": {
-            "latent": "潜在空间",
+            "latent": "Latent",
             "negative": "负向",
             "positive": "正向"
         },
@@ -6823,7 +6823,7 @@
         "title": "LTXV 冻结潜空间",
         "description": "将 noise_mask 设为 0，使该潜空间在采样期间保持干净。适用于视频或音频。典型用途：在 Concat AV 之前冻结音频，使其仅提供交叉注意力；或冻结任何不应被去噪的潜空间。",
         "inputs": {
-            "latent": "潜空间"
+            "latent": "Latent"
         },
         "outputs": {
             "0": "潜空间"
@@ -6834,7 +6834,7 @@
         "description": "将较早阶段生成的关键帧固定为后续画布上的冻结图像引导。它们会被解码为独立帧，按需调整大小，并以 noise_mask=0 写入，因此不会再次被去噪。时间上采样后，记录的索引会从生成它们的画布按比例映射到当前画布（相同的时刻）。使用 override_frame_indices 可显式设置位置。如需继续在新位置生成（并去噪）关键帧，请改用 Add Generated Keyframes。",
         "inputs": {
             "keyframes": "关键帧",
-            "latent": "潜空间",
+            "latent": "Latent",
             "negative": "负面条件",
             "positive": "正面条件",
             "strength": "强度"
@@ -6868,7 +6868,7 @@
         "inputs": {
             "bypass": "跳过",
             "image": "图像",
-            "latent": "潜空间",
+            "latent": "Latent",
             "strength": "强度"
         },
         "outputs": {
@@ -6878,7 +6878,7 @@
     "LTXVLatentUpsampler": {
         "title": "LTXV潜空间上采样器",
         "inputs": {
-            "samples": "样本",
+            "samples": "Latent",
             "upscale_model": "放大模型"
         }
     },
@@ -6922,7 +6922,7 @@
         "title": "LTXV 分离生成的关键帧",
         "description": "从已采样的潜空间中分离出由 LTXV Add Generated Keyframes 添加的生成关键帧，并将其从条件中移除。请在对视频潜空间进行空间上采样前分离它们。不要先运行 LTXV Crop Guides——它会将生成的关键帧视为可丢弃的引导并将其移除。",
         "inputs": {
-            "latent": "潜空间",
+            "latent": "Latent",
             "negative": "负面条件",
             "positive": "正面条件"
         },
@@ -6946,8 +6946,8 @@
     "LatentAdd": {
         "title": "Latent相加",
         "inputs": {
-            "samples1": "Latent1",
-            "samples2": "Latent2"
+            "samples1": "Latent 1",
+            "samples2": "Latent 2"
         }
     },
     "LatentApplyOperation": {
@@ -6967,8 +6967,8 @@
     "LatentBatch": {
         "title": "组合Latent批次",
         "inputs": {
-            "samples1": "Latent1",
-            "samples2": "Latent2"
+            "samples1": "Latent 1",
+            "samples2": "Latent 2"
         }
     },
     "LatentBatchSeedBehavior": {
@@ -6982,8 +6982,8 @@
         "title": "混合Latent",
         "inputs": {
             "blend_factor": "系数",
-            "samples1": "Latent1",
-            "samples2": "Latent2"
+            "samples1": "Latent 1",
+            "samples2": "Latent 2"
         }
     },
     "LatentComposite": {
@@ -7007,8 +7007,8 @@
         "title": "潜在空间拼接",
         "inputs": {
             "dim": "维度",
-            "samples1": "样本1",
-            "samples2": "样本2"
+            "samples1": "Latent 1",
+            "samples2": "Latent 2"
         }
     },
     "LatentCrop": {
@@ -7025,7 +7025,7 @@
             "amount": "数量",
             "dim": "维度",
             "index": "索引",
-            "samples": "样本"
+            "samples": "Latent"
         }
     },
     "LatentCutToBatch": {
@@ -7055,8 +7055,8 @@
         "title": "Latent插值",
         "inputs": {
             "ratio": "比率",
-            "samples1": "Latent1",
-            "samples2": "Latent2"
+            "samples1": "Latent 1",
+            "samples2": "Latent 2"
         }
     },
     "LatentMultiply": {
@@ -7079,7 +7079,7 @@
         "inputs": {
             "alpha": "阿尔法",
             "sharpen_radius": "锐化半径",
-            "sigma": "西格玛"
+            "sigma": "Sigma"
         }
     },
     "LatentOperationTonemapReinhard": {
@@ -7098,8 +7098,8 @@
     "LatentSubtract": {
         "title": "Latent相减",
         "inputs": {
-            "samples1": "Latent1",
-            "samples2": "Latent2"
+            "samples1": "Latent 1",
+            "samples2": "Latent 2"
         }
     },
     "LatentUpscale": {
@@ -7235,10 +7235,10 @@
             "loras_0_enabled": "启用 lora #1",
             "loras_0_strength": "lora #1 强度",
             "model": "模型",
-            "loras": "lora",
-            "loras_$notice": "lora",
-            "loras_0": "lora #1",
-            "loras_0_lora_name": "lora #1 lora_name"
+            "loras": "LoRA",
+            "loras_$notice": "LoRA",
+            "loras_0": "LoRA #1",
+            "loras_0_lora_name": "LoRA #1 名称"
         }
     },
     "LoadLoraTextEncoder": {
@@ -7248,10 +7248,10 @@
             "loras_$add": "添加 lora",
             "loras_0_enabled": "启用 lora #1",
             "loras_0_strength": "lora #1 强度",
-            "loras": "lora",
-            "loras_$notice": "lora",
-            "loras_0": "lora #1",
-            "loras_0_lora_name": "lora #1 lora_name"
+            "loras": "LoRA",
+            "loras_$notice": "LoRA",
+            "loras_0": "LoRA #1",
+            "loras_0_lora_name": "LoRA #1 名称"
         }
     },
     "LoadMediaPipeFaceLandmarker": {
@@ -7344,7 +7344,7 @@
             "filename_prefix": "文件名前缀",
             "lora_type": "lora类型",
             "model_diff": "模型差异",
-            "rank": "排名",
+            "rank": "Rank",
             "text_encoder_diff": "文本编码器差异"
         }
     },
@@ -7818,7 +7818,7 @@
         "title": "为 MiniMax H3 添加引导",
         "description": "将图像、短 clip、音频或带有其音轨的 clip 锚定到 MiniMax H3 视频的任意帧。串联多个节点可锚定多个帧。",
         "inputs": {
-            "latent": "潜空间",
+            "latent": "Latent",
             "positive": "正向"
         }
     },
@@ -7870,7 +7870,7 @@
         "inputs": {
             "height": "高度",
             "model": "模型",
-            "samples": "样本",
+            "samples": "Latent",
             "width": "宽度"
         }
     },
@@ -7896,7 +7896,7 @@
         "title": "MiniMax Music3 文本编码",
         "description": "使用 MiniMax Music3 CLIP 模型生成声学条件序列。",
         "inputs": {
-            "cfg_scale": "cfg 缩放",
+            "cfg_scale": "CFG 缩放",
             "control_after_generate": "生成后控制",
             "lyrics": "歌词",
             "max_duration": "最大时长",
@@ -9619,7 +9619,7 @@
         "title": "重设Latent批次",
         "inputs": {
             "batch_size": "批量大小",
-            "latents": "Latent因素"
+            "latents": "Latent"
         }
     },
     "RecordAudio": {
@@ -10317,7 +10317,7 @@
             "threshold": "阈值"
         },
         "outputs": {
-            "0": "mask",
+            "0": "遮罩",
             "1": "边界框"
         }
     },
@@ -10337,7 +10337,7 @@
             "track_data": "跟踪数据"
         },
         "outputs": {
-            "0": "mask"
+            "0": "遮罩"
         }
     },
     "SAM3_VideoTrack": {
@@ -10439,7 +10439,7 @@
             "positive": "正面条件",
             "sampler": "采样器",
             "sigmas": "Sigmas",
-            "latent_image": "Latent"
+            "latent_image": "Latent 图像"
         },
         "outputs": {
             "0": "Latent",
@@ -10450,10 +10450,10 @@
         "title": "自定义采样器（高级）",
         "inputs": {
             "guider": "引导器",
-            "latent_image": "Latent图像",
+            "latent_image": "Latent 图像",
             "noise": "噪波",
             "sampler": "采样器",
-            "sigmas": "西格玛"
+            "sigmas": "Sigmas"
         },
         "outputs": {
             "0": "Latent",
@@ -10804,7 +10804,7 @@
         "description": "从 SenseNova 条件生成的交错历史中提取生成的文本、图像和思考内容，包括 U1.6 自我修正。使用循环时，请使用禁用累积的结束循环。输入的参考图像不包含在内。未生成图像时，会跳过图像使用节点。",
         "inputs": {
             "conditioning": "条件",
-            "samples": "采样"
+            "samples": "Latent"
         },
         "outputs": {
             "0": "文本",
@@ -11308,7 +11308,7 @@
             "image_right": "右侧图像",
             "model": "模型",
             "seed": "种子",
-            "generate_type_pbr": "PBR"
+            "generate_type_pbr": "生成类型 PBR"
         },
         "outputs": {
             "0": "模型文件"
@@ -11343,7 +11343,7 @@
             "model": "模型",
             "prompt": "提示词",
             "seed": "种子",
-            "generate_type_pbr": "PBR"
+            "generate_type_pbr": "生成类型 PBR"
         },
         "outputs": {
             "0": "模型文件"
@@ -11431,8 +11431,8 @@
             "system_prompt": "系统提示词",
             "thinking": "思考模式",
             "video": "视频",
-            "sampling_mode_top_k": "Top K",
-            "sampling_mode_top_p": "Top P"
+            "sampling_mode_top_k": "采样模式 Top K",
+            "sampling_mode_top_p": "采样模式 Top P"
         },
         "outputs": {
             "0": "生成文本",
@@ -11580,14 +11580,14 @@
             "existing_lora": "现有LoRA",
             "grad_accumulation_steps": "梯度累积步数",
             "gradient_checkpointing": "梯度检查点",
-            "latents": "潜变量",
+            "latents": "Latent",
             "learning_rate": "学习率",
             "lora_dtype": "LoRA 数据类型",
             "loss_function": "损失函数",
             "model": "模型",
             "optimizer": "优化器",
             "positive": "正向条件",
-            "rank": "秩",
+            "rank": "Rank",
             "seed": "种子",
             "steps": "步数",
             "training_dtype": "训练数据类型"
@@ -12078,7 +12078,7 @@
         "title": "UltraTex 条件",
         "description": "使用 UltraTex LoRA 为 FLUX.2 Klein 9B 提供条件：将参考图像的外观绘制到网格上，每个视图生成一张图像。视图来自 Render Mesh（世界法线），使用 Create Camera Orbit 创建 4 个视图，另加顶部和底部视图；使用 Bake Texture From Views 烘焙结果。",
         "inputs": {
-            "masks": "蒙版",
+            "masks": "遮罩",
             "normals": "法线",
             "reference": "参考图像",
             "conditioning": "条件",
@@ -12129,7 +12129,7 @@
         "title": "VAE解码音频（分块）",
         "inputs": {
             "overlap": "重叠",
-            "samples": "样本",
+            "samples": "Latent",
             "tile_size": "分块大小"
         }
     },
@@ -12138,7 +12138,7 @@
         "inputs": {
             "num_chunks": "块数",
             "octree_resolution": "八叉树分辨率",
-            "samples": "样本"
+            "samples": "Latent"
         }
     },
     "VAEDecodeTiled": {
@@ -12209,13 +12209,13 @@
         "inputs": {
             "detail": "细节",
             "images": "图像",
-            "samples": "样本"
+            "samples": "Latent"
         }
     },
     "VaeDecodeShapeTrellis": {
         "title": "Trellis2 VAE 解码形状",
         "inputs": {
-            "samples": "样本"
+            "samples": "Latent"
         },
         "outputs": {
             "0": "网格",
@@ -12226,7 +12226,7 @@
         "title": "Trellis2 VAE 解码结构",
         "inputs": {
             "resolution": "分辨率",
-            "samples": "样本"
+            "samples": "Latent"
         },
         "outputs": {
             "0": "体素"
@@ -12235,7 +12235,7 @@
     "VaeDecodeTextureTrellis": {
         "title": "Trellis2 VAE 解码纹理",
         "inputs": {
-            "samples": "样本",
+            "samples": "Latent",
             "shape_subdivides": "形状细分"
         },
         "outputs": {
@@ -13168,7 +13168,7 @@
         "inputs": {
             "model": "模型"
         },
-        "description": "NOP"
+        "description": "空操作"
     },
     "HeyGenVoiceCloneTextToSpeechNode": {
         "title": "HeyGen Voice 1.0 即时克隆文本转语音",
@@ -13319,6 +13319,83 @@
             "0": "结果",
             "1": "答案",
             "2": "概率"
+        }
+    },
+    "ByteDanceSeedAudio15": {
+        "description": "使用 ByteDance Seed Audio 1.5，根据一个提示词生成语音、多说话人对话和带歌词的歌曲，并添加环境音、音效和音乐。可从片段中克隆最多 6 种声音、使用预设声音，或让角色图像选择声音。音频最长 6 分钟。",
+        "inputs": {
+            "prompt": "提示词",
+            "reference_mode": "参考模式",
+            "speech_rate": "语速",
+            "pitch_rate": "音高调节",
+            "seed": "种子",
+            "control_after_generate": "生成后控制"
+        },
+        "outputs": {
+            "1": "字幕"
+        }
+    },
+    "ByteDanceSeedAudio15StemSeparation": {
+        "title": "ByteDance Seed Audio 1.5 音轨分离",
+        "description": "使用 ByteDance Seed Audio 1.5 将音频（2 秒至 6 分钟）分离为人声、音效和音乐。最适用于对话、电影和视频；歌曲经常会被 ByteDance 的内容过滤器拒绝。",
+        "inputs": {
+            "audio": "音频",
+            "seed": "种子",
+            "control_after_generate": "生成后控制"
+        },
+        "outputs": {
+            "0": "人声",
+            "1": "效果",
+            "2": "音乐"
+        }
+    },
+    "ByteDanceSeedAudio15VideoToAudio": {
+        "title": "ByteDance Seed Audio 1.5 视频转音频",
+        "description": "使用 ByteDance Seed Audio 1.5 为视频配音：使语音与画面同步，并配以匹配的环境音、音效和音乐。可从片段中克隆最多 6 种声音，或使用预设声音。返回带有新音轨的视频、单独的音轨和字幕。",
+        "inputs": {
+            "video": "视频",
+            "prompt": "提示词",
+            "reference_mode": "参考模式",
+            "pitch_rate": "音高调节",
+            "seed": "种子",
+            "control_after_generate": "生成后控制"
+        },
+        "outputs": {
+            "2": "字幕"
+        }
+    },
+    "ByteDanceSeedAudio15VideoTranslation": {
+        "title": "ByteDance Seed Audio 1.5 视频翻译",
+        "description": "使用 ByteDance Seed Audio 1.5 将视频中的语音翻译为另一种语言，同时保留说话人的声音、背景音乐和音效。返回配音后的视频、新音轨，以及目标语言和原始语言的字幕。",
+        "inputs": {
+            "video": "视频",
+            "target_language": "目标语言",
+            "translation": "翻译",
+            "control_after_generate": "生成后控制"
+        },
+        "outputs": {
+            "2": "字幕",
+            "3": "原始字幕"
+        }
+    },
+    "TencentHunyuan3D36ImageToModelNode": {
+        "title": "Hunyuan3D 3.6：图像转模型",
+        "inputs": {
+            "image": "图像",
+            "control_after_generate": "生成后控制"
+        },
+        "outputs": {
+            "3": "金属度",
+            "4": "法线",
+            "5": "粗糙度"
+        }
+    },
+    "TencentHunyuan3D36TextToModelNode": {
+        "title": "Hunyuan3D 3.6：文本转模型",
+        "inputs": {
+            "prompt": "提示词",
+            "style": "风格",
+            "control_after_generate": "生成后控制"
         }
     }
 }

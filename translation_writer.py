@@ -13,10 +13,50 @@
 
 import os
 import json
+import re
 import logging
 from typing import Dict, Any
 
 logger = logging.getLogger("UIIIAIII Toolkit")
+
+# 目标语言文字检测：用于过滤"英文→英文"的无效翻译
+_CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+_JA_KANA_RE = re.compile(r"[\u3040-\u30ff]")
+_KO_RE = re.compile(r"[\uac00-\ud7af\u1100-\u11ff]")
+_CYRILLIC_RE = re.compile(r"[\u0400-\u04ff]")
+
+
+def _has_target_script(lang: str, text: str) -> bool:
+    """
+    判断文本是否包含目标语言的文字。
+
+    翻译 API 有时会把英文原样返回，或返回另一个英文写法（如
+    "Transfer Color" -> "ColorTransfer"）。这类结果写入字典后会成为
+    无效翻译，并在前端被误判为"已翻译"，导致该词永远无法再翻译。
+    因此写入前按目标语言字符集过滤。
+    """
+    if not isinstance(text, str) or not text.strip():
+        return False
+    lang = (lang or "").lower()
+    if lang.startswith("zh"):
+        return bool(_CJK_RE.search(text))
+    if lang.startswith("ja"):
+        return bool(_CJK_RE.search(text) or _JA_KANA_RE.search(text))
+    if lang.startswith("ko"):
+        return bool(_KO_RE.search(text))
+    if lang.startswith("ru"):
+        return bool(_CYRILLIC_RE.search(text))
+    # 拉丁字母语言（en/fr/es/de 等）无法靠字符集区分，交给原文相同判断
+    return True
+
+
+def _is_valid_translation(lang: str, source: str, target: str) -> bool:
+    """有效翻译：非空、不等于原文、包含目标语言字符"""
+    if not isinstance(target, str) or not target.strip():
+        return False
+    if isinstance(source, str) and source.strip() and target.strip() == source.strip():
+        return False
+    return _has_target_script(lang, target)
 
 
 # ============================================================
@@ -120,21 +160,23 @@ def write_translation(
             if not isinstance(node_def, dict):
                 continue
             clean_def: Dict[str, Any] = {}
-            # title
-            if "title" in node_def and node_def["title"]:
-                clean_def["title"] = node_def["title"]
-            # description（节点级描述，悬停节点标题时显示）
-            if "description" in node_def and node_def["description"]:
-                clean_def["description"] = node_def["description"]
-            # inputs / outputs / widgets：过滤 value==key 的未翻译条目
-            # 若不过滤，脏数据（英文原样）会进入翻译文件并被界面翻译前端的
-            # translatedValueSet 误判为"已翻译"，导致该词永远无法再翻译。
+            # title：翻译结果必须包含目标语言字符，否则视为未翻译丢弃
+            title = node_def.get("title")
+            if title and _is_valid_translation(target_lang, class_name, title):
+                clean_def["title"] = title
+            # description（节点级描述，悬停节点标题时显示）：同样过滤无效翻译
+            description = node_def.get("description")
+            if description and _is_valid_translation(target_lang, "", description):
+                clean_def["description"] = description
+            # inputs / outputs / widgets：统一由 _is_valid_translation 过滤
+            # （已包含 value==key 与"英文→英文"两种无效情况）
             for field in ("inputs", "outputs", "widgets"):
                 raw = node_def.get(field)
                 if isinstance(raw, dict) and raw:
                     filtered = {
                         k: v for k, v in raw.items()
-                        if k != v and not _is_oversized_field_value(k, v)
+                        if not _is_oversized_field_value(k, v)
+                        and _is_valid_translation(target_lang, k, v)
                     }
                     if filtered:
                         clean_def[field] = filtered
@@ -189,8 +231,11 @@ def write_translation(
                 except Exception as e:
                     logger.warning("读取已有分类翻译失败，将覆盖写入：%s", e)
 
-            # 过滤 value==key 的未翻译项，再合并（新翻译覆盖旧翻译，旧翻译中未涉及的保留）
-            merged_categories.update({k: v for k, v in translated_categories.items() if k != v})
+            # 过滤未翻译项与"英文→英文"无效改写，再合并（新翻译覆盖旧翻译，旧翻译中未涉及的保留）
+            merged_categories.update({
+                k: v for k, v in translated_categories.items()
+                if _is_valid_translation(target_lang, k, v)
+            })
 
             with open(categories_file, "w", encoding="utf-8") as f:
                 json.dump(merged_categories, f, ensure_ascii=False, indent=4)
@@ -222,8 +267,11 @@ def write_translation(
                 except Exception as e:
                     logger.warning("读取已有菜单翻译失败，将覆盖写入：%s", e)
 
-            # 过滤 value==key 的未翻译项，再合并（新翻译覆盖旧翻译，旧翻译中未涉及的保留）
-            merged_menus.update({k: v for k, v in translated_menus.items() if k != v})
+            # 过滤未翻译项与"英文→英文"无效改写，再合并（新翻译覆盖旧翻译，旧翻译中未涉及的保留）
+            merged_menus.update({
+                k: v for k, v in translated_menus.items()
+                if _is_valid_translation(target_lang, k, v)
+            })
 
             with open(menus_file, "w", encoding="utf-8") as f:
                 json.dump(merged_menus, f, ensure_ascii=False, indent=4)

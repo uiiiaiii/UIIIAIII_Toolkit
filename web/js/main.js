@@ -172,10 +172,99 @@ export class TUtils {
     };
   }
 
+  /**
+   * rgthree Fast Groups / Fast Muter / Bypasser 行控件适配层。
+   *
+   * 这些行是 DOM widget：label 与 yes/no 由 rgthreeApi.updateView() 直接写
+   * labelEl.textContent / toggleText.textContent，完全不经过 Canvas 的
+   * drawNodeWidgets，所以普通 widget.label 翻译对它们无效，且每次点击切换
+   * 都会把 toggleText 重置回 "yes"/"no"。
+   *
+   * 适配方式：包装 api.updateView——原始 updateView 先把英文写入 DOM，
+   * 随后 applyRgthreeDomText 把 labelEl 与 toggleText 替换为译文。
+   * state.label 始终保留英文原文（RG 刷新比对依赖它），
+   * state.toggled、工作流序列化完全不受影响。
+   */
+  static ensureRgthreeToggleAdapter(node) {
+    try {
+      const widgets = node?.widgets;
+      if (!widgets) return;
+      for (const w of widgets) {
+        const api = w?.element?.rgthreeApi;
+        if (!api || typeof api.updateView !== "function") continue;
+        if (api._uiiaiii_wrapped) continue;
+        api._uiiaiii_wrapped = true;
+        const original = api.updateView;
+        api.updateView = function () {
+          // state.label 保持英文原文：RG 刷新时 widget.label != widgetLabel 的
+          // 比对不会误判为脏值，避免每轮刷新都触发无谓的 updateView。
+          // 翻译只发生在 DOM 显示层。
+          original.call(this);
+          TUtils.applyRgthreeDomText(w.element, api);
+        };
+        // 立即对当前已渲染的行生效一次
+        api.updateView();
+      }
+    } catch (e) { /* 不影响 RG 自身逻辑 */ }
+  }
+
+  /**
+   * Enable {用户名称} → 启用 {用户名称} 的 DOM 显示层翻译。
+   * 不修改 state.label（RG 刷新比对依赖原始英文），只改 labelEl 显示文本。
+   */
+  static translateRgthreeDisplayLabel(label) {
+    try {
+      if (!isTranslationEnabled()) return null;
+      if (typeof label !== "string" || !label) return null;
+      const m = /^Enable\s+(.+)$/.exec(label);
+      if (!m) return null;
+      const menu = TUtils.T?.Menu || {};
+      const prefix = menu["Enable"] || "启用";
+      return `${prefix} ${m[1]}`;
+    } catch (e) { return null; }
+  }
+
+  /** updateView 执行后，把 RG 写死的 yes/no 与 labelEl 文本替换为译文 */
+  static applyRgthreeDomText(element, api) {
+    try {
+      if (!element) return;
+      const bar = element.firstElementChild;
+      const labelEl = bar?.children?.[0];
+      const toggleText = bar?.querySelector?.("button > span");
+      const label = api.state?.label;
+      if (!isTranslationEnabled()) {
+        // 关闭翻译：恢复 RG 原始英文显示
+        if (labelEl && typeof label === "string" && labelEl.textContent !== label) {
+          labelEl.textContent = label;
+          element.title = label;
+        }
+        if (toggleText) toggleText.textContent = api.state?.toggled ? "yes" : "no";
+        return;
+      }
+      if (labelEl && typeof label === "string") {
+        const translated = this.translateRgthreeDisplayLabel(label) || label;
+        if (labelEl.textContent !== translated) {
+          labelEl.textContent = translated;
+          element.title = translated;
+        }
+      }
+      if (toggleText) {
+        const menu = TUtils.T?.Menu || {};
+        const value = api.state?.toggled ? (menu["yes"] || "是") : (menu["no"] || "否");
+        if (toggleText.textContent !== value) toggleText.textContent = value;
+      }
+    } catch (e) { /* 忽略 */ }
+  }
+
   static translateNodeWidgetLabels(node, force = false) {
     try {
       const widgets = node?.widgets;
       if (!widgets || !widgets.length) return;
+
+      // rgthree 的 Fast Groups / Fast Muter / Bypasser 行是 DOM widget：
+      // label 与 yes/no 由 rgthreeApi.updateView() 直接写 DOM，不走 Canvas 绘制。
+      // 普通 label 翻译对它们无效，必须走专用适配层。
+      this.ensureRgthreeToggleAdapter(node);
 
       // 子图容器的控件是内部控件投影，显示名以子图输入定义为准，跳过翻译
       if (this.isSubgraphNode(node)) return;
@@ -195,18 +284,8 @@ export class TUtils {
         return;
       }
 
-      // 大工作流下避免每次绘制都全量扫描：同一节点最多每 500ms 兜底一次。
-      // 字典版本变化（切换语言/重新同步）时立即重新扫描。
-      const dictVersion = TUtils._dictVersion || 0;
-      const now = performance.now();
-      if (!force
-          && node._uiiaiii_tl_ver === dictVersion
-          && node._uiiaiii_tl_ts
-          && now - node._uiiaiii_tl_ts < 500) {
-        return;
-      }
-      node._uiiaiii_tl_ver = dictVersion;
-      node._uiiaiii_tl_ts = now;
+      // 每次绘制都检查：插件运行时改写/重建控件后，下一帧即可补回译文。
+      // 控件显示名未变化时会逐项直接跳过；字典版本号保留给切换语言/重新同步使用。
 
       const menuT = this.T.Menu || {};
       const nodesT = this.T.Nodes || {};
@@ -223,7 +302,11 @@ export class TUtils {
         // 显示名优先 label，其次 name
         const shown = (typeof w.label === "string" && w.label) ? w.label : w.name;
         if (typeof shown !== "string" || !shown) continue;
-        if (w._uiiaiii_tl === shown) continue;   // 显示名未变，无需重复处理
+        // 只有文本未变化且当前就是预期译文时才跳过。
+        // 首次翻译前 _uiiaiii_tl 记录的是英文；插件刷新若把它写回同一个英文，
+        // 仅比较 _uiiaiii_tl 会误判为未变化，导致译文永久回退。
+        if (w._uiiaiii_tl === shown
+            && (w._uiiaiii_applied === undefined || shown === w._uiiaiii_applied)) continue;
         w._uiiaiii_tl = shown;
         if (isAlreadyTranslatedText(shown)) continue;   // 已是译文
         // 字典以控件内部名为 key；插件改写 label 时按 label 兜底
@@ -1448,6 +1531,9 @@ export class TUtils {
       const rootMap = this.getNodeDomRootMap();
       for (const node of allNodes) {
         if (!node || node.id === undefined) continue;
+        // rgthree 行控件适配层：Vue 渲染的 DOM widget 不走 Canvas 绘制，
+        // 必须在 DOM 同步路径挂载（子图容器内部的行同样需要）
+        this.ensureRgthreeToggleAdapter(node);
         // 子图内部节点可能与主图节点使用相同 id，处理该 id 下全部匹配的 DOM 根
         const roots = rootMap.get(String(node.id)) || [];
         if (!roots.length) continue;
@@ -2464,8 +2550,9 @@ export class TUtils {
       // 把在场节点类的字段名→译文合并进 Menu。
       // Nodes 2.0 在英文界面下不会加载官方 nodeDefs，控件名/端口名只能靠
       // DOM 翻译器查 Menu；不合并时 bit_depth/codec 等会一直显示英文。
+      // outputs 的数字索引仅供节点输出槽专用查询，不能进入全局 Menu 污染普通 DOM 文本。
       if (t && this.T && this.T.Menu) {
-        for (const section of ["inputs", "outputs", "widgets", "options"]) {
+        for (const section of ["inputs", "widgets", "options"]) {
           const kv = t[section];
           if (!kv || typeof kv !== "object") continue;
           for (const [fieldKey, fieldValue] of Object.entries(kv)) {

@@ -13,6 +13,7 @@
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from aiohttp import web
 from server import PromptServer
@@ -354,6 +355,14 @@ def _flatten_json(obj, prefix="", out=None):
     return out
 
 
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def _has_cjk(text):
+    """文本是否包含中日韩统一表意文字（用于判断官方是否真的翻译过）"""
+    return isinstance(text, str) and bool(_CJK_RE.search(text))
+
+
 def _collect_pair_counts(en_data, zh_data, counters=None):
     """按 key 路径对齐 en/zh，累计 {英文原文: {中文译文: 出现次数}}"""
     if counters is None:
@@ -366,8 +375,11 @@ def _collect_pair_counts(en_data, zh_data, counters=None):
             continue
         if not isinstance(en_text, str) or not en_text.strip():
             continue
-        if zh_text == en_text:
-            continue  # 官方未翻译，不作为对齐依据
+        # 官方"翻译"仍是纯英文（仅大小写/标点差异）时不算中文译文，
+        # 否则会把 "Transfer Color" -> "ColorTransfer" 这类无意义映射写进字典。
+        # 该判断同时覆盖"官方未翻译（zh 与 en 相同）"的情况。
+        if not _has_cjk(zh_text):
+            continue
         bucket = counters.setdefault(en_text, {})
         bucket[zh_text] = bucket.get(zh_text, 0) + 1
     return counters
@@ -404,7 +416,9 @@ def _load_template_pair_counts(counters=None):
     def add(en_text, zh_text):
         if not isinstance(en_text, str) or not isinstance(zh_text, str):
             return
-        if not en_text.strip() or not zh_text.strip() or en_text == zh_text:
+        if not en_text.strip() or not zh_text.strip():
+            return
+        if not _has_cjk(zh_text):
             return
         bucket = counters.setdefault(en_text, {})
         bucket[zh_text] = bucket.get(zh_text, 0) + 1
@@ -446,14 +460,25 @@ def _merge_official_nodes(nodes, en_defs, zh_defs, mode):
              "title_overwritten": 0, "fields_overwritten": 0}
 
     def official_cn(section, key, en_entry, zh_entry):
-        """取官方中文值；官方未翻译（与英文相同）返回 None"""
-        en_name = (en_entry or {}).get("name")
+        """取官方中文值；官方未翻译成中文（纯英文）返回 None"""
         zh_name = (zh_entry or {}).get("name")
-        if not isinstance(zh_name, str) or not zh_name.strip():
-            return None
-        if zh_name == en_name:
+        # 官方 zh 语言包里大量字段名仍是英文（如 "Latent"、"Vae"），
+        # 不能把这种"英文换英文"当成译文写入，否则界面会显示类名/英文变体。
+        # 含中文即说明是真实译文，无需再比较是否与英文名相同。
+        if not _has_cjk(zh_name):
             return None
         return zh_name
+
+    def official_display(zh_def, en_def):
+        """官方节点标题；未翻译成中文时返回 None"""
+        display = zh_def.get("display_name")
+        # 与英文 display_name 相同必然不含中文，_has_cjk 已覆盖该情况。
+        return display if _has_cjk(display) else None
+
+    def official_desc(zh_def):
+        """官方节点描述；未翻译成中文时返回 None"""
+        desc = zh_def.get("description")
+        return desc if _has_cjk(desc) else None
 
     for cls, en_def in en_defs.items():
         if not isinstance(en_def, dict):
@@ -463,11 +488,11 @@ def _merge_official_nodes(nodes, en_defs, zh_defs, mode):
 
         if not isinstance(ours, dict):
             entry = {}
-            display = zh_def.get("display_name")
-            if isinstance(display, str) and display.strip() and display != en_def.get("display_name"):
+            display = official_display(zh_def, en_def)
+            if display:
                 entry["title"] = display
-            desc = zh_def.get("description")
-            if isinstance(desc, str) and desc.strip():
+            desc = official_desc(zh_def)
+            if desc:
                 entry["description"] = desc
             inputs = {}
             for field, en_entry in (en_def.get("inputs") or {}).items():
@@ -489,24 +514,25 @@ def _merge_official_nodes(nodes, en_defs, zh_defs, mode):
             continue
 
         # 已有节点类
-        display = zh_def.get("display_name")
-        if isinstance(display, str) and display.strip() and display != en_def.get("display_name"):
+        display = official_display(zh_def, en_def)
+        if display:
             if not ours.get("title"):
                 ours["title"] = display
             elif mode == "align" and ours.get("title") != display:
                 ours["title"] = display
                 stats["title_overwritten"] += 1
 
-        desc = zh_def.get("description")
-        if isinstance(desc, str) and desc.strip() and not ours.get("description"):
+        desc = official_desc(zh_def)
+        if desc and not ours.get("description"):
             ours["description"] = desc
 
         for section in ("inputs", "outputs"):
+            target = ours.get(section)
             for field, en_entry in (en_def.get(section) or {}).items():
                 value = official_cn(section, field, en_entry, (zh_def.get(section) or {}).get(field))
                 if not value:
+                    # 官方没有中文：保留本地已有译文（不删除，本地可自行补译）
                     continue
-                target = ours.get(section)
                 if not isinstance(target, dict):
                     target = {}
                     ours[section] = target
@@ -516,6 +542,8 @@ def _merge_official_nodes(nodes, en_defs, zh_defs, mode):
                 elif mode == "align" and target[field] != value:
                     target[field] = value
                     stats["fields_overwritten"] += 1
+            if isinstance(target, dict) and not target:
+                del ours[section]
     return stats
 
 
@@ -561,7 +589,11 @@ def sync_official_translations(mode="fill"):
     for en_text, zh_text in pairs.items():
         if not isinstance(en_text, str) or not isinstance(zh_text, str):
             continue
-        if not en_text.strip() or not zh_text.strip() or en_text == zh_text:
+        if not en_text.strip() or not zh_text.strip():
+            continue
+        # 只收集中文译文：官方未翻译时保留了英文（如 "Transfer Color" -> "ColorTransfer"），
+        # 这类映射不是翻译，写进字典只会造成无效条目；_has_cjk 同时覆盖 en==zh 的情况。
+        if not _has_cjk(zh_text):
             continue
         current = menus.get(en_text)
         if current is None:
