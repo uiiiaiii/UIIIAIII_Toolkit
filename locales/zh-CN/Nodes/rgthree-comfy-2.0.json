@@ -1,0 +1,369 @@
+{
+    "Any Switch (rgthree)": {
+        "title": "任意切换",
+        "outputs": {
+            "*": "输出"
+        }
+    },
+    "Image or Latent Size (rgthree)": {
+        "title": "图像或Latent尺寸",
+        "outputs": {
+            "WIDTH": "宽度",
+            "HEIGHT": "高度"
+        }
+    },
+    "Power Prompt (rgthree)": {
+        "title": "提示词",
+        "inputs": {
+            "opt_model": "模型"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "MODEL": "模型",
+            "CLIP": "CLIP模型",
+            "TEXT": "文本"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "insert_lora": "插入LoRA",
+            "insert_embedding": "插入embedding",
+            "insert_saved": "插入自定义"
+        }
+    },
+    "SDXL Power Prompt - Positive (rgthree)": {
+        "title": "SDXL提示词(正面)",
+        "inputs": {
+            "opt_model": "模型",
+            "opt_clip_width": "CLIP宽度",
+            "opt_clip_height": "CLIP高度"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "MODEL": "模型",
+            "CLIP": "CLIP模型",
+            "TEXT_G": "文本G",
+            "TEXT_L": "文本L"
+        },
+        "widgets": {
+            "prompt_g": "提示词G",
+            "prompt_l": "提示词L",
+            "insert_lora": "插入LoRA",
+            "insert_embedding": "插入embedding",
+            "insert_saved": "插入自定义",
+            "target_width": "目标宽度",
+            "target_height": "目标高度",
+            "crop_width": "裁剪宽度",
+            "crop_height": "裁剪高度"
+        }
+    },
+    "Context Switch Big (rgthree)": {
+        "title": "上下文切换大 (rgthree)",
+        "outputs": {
+            "CONTEXT": "上下文",
+            "MODEL": "模型",
+            "CLIP": "CLIP模型",
+            "POSITIVE": "正面条件",
+            "NEGATIVE": "负面条件",
+            "IMAGE": "图像",
+            "SEED": "随机种",
+            "STEPS": "步数",
+            "STEP_REFINER": "Refiner步数",
+            "CFG": "引导系数",
+            "CKPT_NAME": "模型名称",
+            "SAMPLER": "采样器",
+            "SCHEDULER": "调度器",
+            "CLIP_WIDTH": "CLIP宽度",
+            "CLIP_HEIGHT": "CLIP高度",
+            "TEXT_POS_G": "正面文本G",
+            "TEXT_POS_L": "正面文本L",
+            "TEXT_NEG_G": "负面文本G",
+            "TEXT_NEG_L": "负面文本L",
+            "MASK": "遮罩"
+        }
+    },
+    "Image Resize (rgthree)": {
+        "title": "图像调整大小 (rgthree)",
+        "description": "调整图像大小。",
+        "inputs": {
+            "image": "图像"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "WIDTH": "宽度",
+            "HEIGHT": "高度"
+        },
+        "widgets": {
+            "measurement": "测量",
+            "width": "宽度",
+            "The width of the desired resize. A pixel value if measurement is 'pixels' or a 100% scale percentage value if measurement is 'percentage'. Passing '0' will calculate the dimension based on the height.": "所需调整的宽度。如果测量单位为“像素”，则为像素值；如果测量单位为“百分比”，则为100%缩放百分比值。传入“0”将根据高度计算该尺寸。",
+            "height": "高度",
+            "fit": "适应画布",
+            "'crop' resizes so the image covers the desired width and height, and center-crops the excess, returning exactly the desired width and height.\n'pad' resizes so the image fits inside the desired width and height, and fills the empty space returning exactly the desired width and height.\n'contain' resizes so the image fits inside the desired width and height, and returns the image with it's new size, with one side liekly smaller than the desired.\n\nNote, if either width or height is '0', the effective fit is 'contain'.": "“裁剪”会调整大小，使图像覆盖所需的宽度和高度，并居中裁剪多余部分，返回恰好所需的宽度和高度。\n“填充”会调整大小，使图像适配在所需的宽度和高度内，并填充空白区域，返回恰好所需的宽度和高度。\n“包含”会调整大小，使图像适配在所需的宽度和高度内，并返回具有新尺寸的图像，其中一侧可能小于所需尺寸。\n\n注意，如果宽度或高度任一为“0”，则实际适配方式为“包含”。",
+            "method": "方法"
+        }
+    },
+    "Context Switch (rgthree)": {
+        "title": "上下文切换 (rgthree)",
+        "outputs": {
+            "CONTEXT": "上下文",
+            "MODEL": "模型",
+            "CLIP": "CLIP模型",
+            "POSITIVE": "正面条件",
+            "NEGATIVE": "负面条件",
+            "IMAGE": "图像",
+            "SEED": "随机种"
+        }
+    },
+    "Image Comparer (rgthree)": {
+        "title": "图像对比",
+        "description": "通过悬停滑块或从属性中点击来比较两张图像。",
+        "inputs": {
+            "image_a": "图像_A",
+            "image_b": "图像_B"
+        },
+        "outputs": {
+            "images": "图像"
+        }
+    },
+    "Power Prompt - Simple (rgthree)": {
+        "title": "提示词(简易)",
+        "outputs": {
+            "CONDITIONING": "条件",
+            "TEXT": "文本"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "insert_embedding": "插入embedding",
+            "insert_saved": "插入自定义"
+        }
+    },
+    "SDXL Power Prompt - Simple / Negative (rgthree)": {
+        "title": "SDXL提示词(简易/负面)",
+        "inputs": {
+            "opt_clip_width": "CLIP宽度",
+            "opt_clip_height": "CLIP高度"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "TEXT_G": "文本G",
+            "TEXT_L": "文本L"
+        },
+        "widgets": {
+            "prompt_g": "提示词G",
+            "prompt_l": "提示词L",
+            "insert_embedding": "插入embedding",
+            "insert_saved": "插入自定义",
+            "target_width": "目标宽度",
+            "target_height": "目标高度",
+            "crop_width": "裁剪宽度",
+            "crop_height": "裁剪高度"
+        }
+    },
+    "Context Merge (rgthree)": {
+        "title": "上下文合并 (rgthree)",
+        "outputs": {
+            "CONTEXT": "上下文",
+            "MODEL": "模型",
+            "CLIP": "CLIP模型",
+            "POSITIVE": "正面条件",
+            "NEGATIVE": "负面条件",
+            "IMAGE": "图像",
+            "SEED": "随机种"
+        }
+    },
+    "Display Int (rgthree)": {
+        "title": "显示整数",
+        "inputs": {
+            "input": "输入"
+        }
+    },
+    "Context (rgthree)": {
+        "title": "上下文 (rgthree)",
+        "inputs": {
+            "base_ctx": "上下文",
+            "model": "模型",
+            "positive": "正面条件",
+            "negative": "负面条件",
+            "latent": "潜空间",
+            "images": "图像",
+            "seed": "种子"
+        },
+        "outputs": {
+            "CONTEXT": "上下文",
+            "MODEL": "模型",
+            "CLIP": "CLIP模型",
+            "POSITIVE": "正面条件",
+            "NEGATIVE": "负面条件",
+            "IMAGE": "图像",
+            "SEED": "随机种"
+        }
+    },
+    "KSampler Config (rgthree)": {
+        "title": "K采样器设置",
+        "outputs": {
+            "STEPS": "步数",
+            "REFINER_STEP": "Refiner步数",
+            "CFG": "引导系数",
+            "SAMPLER": "采样器",
+            "SCHEDULER": "调度器"
+        },
+        "widgets": {
+            "steps_total": "总步数",
+            "refiner_step": "Refiner步数",
+            "sampler_name": "采样器名称",
+            "scheduler": "调度器"
+        }
+    },
+    "Context Merge Big (rgthree)": {
+        "title": "上下文合并大 (rgthree)",
+        "outputs": {
+            "CONTEXT": "上下文",
+            "MODEL": "模型",
+            "CLIP": "CLIP模型",
+            "POSITIVE": "正面条件",
+            "NEGATIVE": "负面条件",
+            "IMAGE": "图像",
+            "SEED": "随机种",
+            "STEPS": "步数",
+            "STEP_REFINER": "Refiner步数",
+            "CFG": "引导系数",
+            "CKPT_NAME": "模型名称",
+            "SAMPLER": "采样器",
+            "SCHEDULER": "调度器",
+            "CLIP_WIDTH": "CLIP宽度",
+            "CLIP_HEIGHT": "CLIP高度",
+            "TEXT_POS_G": "正面文本G",
+            "TEXT_POS_L": "正面文本L",
+            "TEXT_NEG_G": "负面文本G",
+            "TEXT_NEG_L": "负面文本L",
+            "MASK": "遮罩"
+        }
+    },
+    "Power Lora Loader (rgthree)": {
+        "title": "权重Lora加载器",
+        "inputs": {
+            "model": "模型"
+        },
+        "outputs": {
+            "MODEL": "模型",
+            "CLIP": "CLIP模型"
+        }
+    },
+    "Seed (rgthree)": {
+        "title": "随机种子",
+        "outputs": {
+            "SEED": "随机种"
+        },
+        "widgets": {
+            "seed": "种子"
+        }
+    },
+    "Image Inset Crop (rgthree)": {
+        "title": "图像嵌入裁剪",
+        "inputs": {
+            "image": "图像"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        },
+        "widgets": {
+            "measurement": "测量",
+            "left": "左侧",
+            "right": "右侧",
+            "top": "顶",
+            "bottom": "底"
+        }
+    },
+    "Power Puter (rgthree)": {
+        "title": "功率计算器",
+        "outputs": {
+            "*": "输出"
+        }
+    },
+    "Display Any (rgthree)": {
+        "title": "显示任意",
+        "inputs": {
+            "source": "来源"
+        }
+    },
+    "Lora Loader Stack (rgthree)": {
+        "title": "LoRA堆加载器",
+        "inputs": {
+            "model": "模型"
+        },
+        "outputs": {
+            "MODEL": "模型",
+            "CLIP": "CLIP模型"
+        },
+        "widgets": {
+            "strength_01": "强度_01",
+            "strength_02": "强度_02",
+            "strength_03": "强度_03",
+            "strength_04": "强度_04"
+        }
+    },
+    "SDXL Empty Latent Image (rgthree)": {
+        "title": "SDXL空Latent图像",
+        "outputs": {
+            "CLIP_WIDTH": "CLIP宽度",
+            "CLIP_HEIGHT": "CLIP高度"
+        },
+        "widgets": {
+            "dimensions": "尺寸",
+            "clip_scale": "CLIP缩放",
+            "batch_size": "批量大小"
+        }
+    },
+    "Context Big (rgthree)": {
+        "title": "上下文大 (rgthree)",
+        "inputs": {
+            "base_ctx": "上下文",
+            "model": "模型",
+            "positive": "正面条件",
+            "negative": "负面条件",
+            "latent": "潜空间",
+            "images": "图像",
+            "seed": "种子",
+            "steps": "步数",
+            "step_refiner": "Refiner步数",
+            "ckpt_name": "Checkpoint名称",
+            "sampler": "采样器",
+            "scheduler": "调度器",
+            "clip_width": "CLIP宽度",
+            "clip_height": "CLIP高度",
+            "text_pos_g": "正面文本G",
+            "text_pos_l": "正面文本L",
+            "text_neg_g": "负面文本G",
+            "text_neg_l": "负面文本L",
+            "mask": "遮罩"
+        },
+        "outputs": {
+            "CONTEXT": "上下文",
+            "MODEL": "模型",
+            "CLIP": "CLIP模型",
+            "POSITIVE": "正面条件",
+            "NEGATIVE": "负面条件",
+            "IMAGE": "图像",
+            "SEED": "随机种",
+            "STEPS": "步数",
+            "STEP_REFINER": "Refiner步数",
+            "CFG": "引导系数",
+            "CKPT_NAME": "模型名称",
+            "SAMPLER": "采样器",
+            "SCHEDULER": "调度器",
+            "CLIP_WIDTH": "CLIP宽度",
+            "CLIP_HEIGHT": "CLIP高度",
+            "TEXT_POS_G": "正面文本G",
+            "TEXT_POS_L": "正面文本L",
+            "TEXT_NEG_G": "负面文本G",
+            "TEXT_NEG_L": "负面文本L",
+            "MASK": "遮罩"
+        }
+    },
+    "Power Primitive (rgthree)": {
+        "title": "数量多功能工具",
+        "outputs": {
+            "*": "输出"
+        }
+    }
+}

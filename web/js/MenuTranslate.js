@@ -53,6 +53,33 @@ class TExe {
     if (isAlreadyTranslatedText(txt)) {
       return null;
     }
+    const rawText = String(txt);
+
+    // 多行动态消息（如 rgthree 的 toast 详情）：
+    // 运行时由模板拼接出数字、节点名和换行，整段无法命中字典。
+    // 按行拆分逐行翻译，任一行命中即重组返回。
+    if (rawText.includes("\n")) {
+      let changed = false;
+      const lines = rawText.split("\n").map((line) => {
+        const translated = this.translateLine(line);
+        if (translated && translated !== line) {
+          changed = true;
+          return translated;
+        }
+        return line;
+      });
+      if (changed) return lines.join("\n");
+    }
+
+    return this.translateLine(txt);
+  }
+
+  /** 单行文本翻译：精确匹配 → 模板匹配 → 快捷键/属性后缀规则 */
+  translateLine(txt) {
+    if (!txt) return null;
+    if (isAlreadyTranslatedText(txt)) {
+      return null;
+    }
     const direct = this.T?.Menu?.[txt] || this.T?.Menu?.[txt?.trim?.()];
     if (direct) return direct;
 

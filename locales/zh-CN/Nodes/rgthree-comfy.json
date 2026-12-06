@@ -334,71 +334,84 @@
         }
     },
     "Reroute (rgthree)": {
-        "title": "转接点"
+        "title": "转接点",
+        "description": "纯前端节点：Reroute (rgthree)"
     },
     "Node Collector (rgthree)": {
-        "title": "节点集合"
+        "title": "节点集合",
+        "description": "纯前端节点：Node Collector (rgthree)"
     },
     "Fast Muter (rgthree)": {
         "title": "禁用节点",
+        "description": "纯前端节点：Fast Muter (rgthree)",
         "outputs": {
             "OPT_CONNECTION": "可选连接"
         }
     },
     "Fast Bypasser (rgthree)": {
         "title": "忽略节点",
+        "description": "纯前端节点：Fast Bypasser (rgthree)",
         "outputs": {
             "OPT_CONNECTION": "可选连接"
         }
     },
     "Mute / Bypass Repeater (rgthree)": {
         "title": "禁用/忽略节点 (中继)",
+        "description": "纯前端节点：Mute / Bypass Repeater (rgthree)",
         "outputs": {
             "OPT_CONNECTION": "可选连接"
         }
     },
     "Mute / Bypass Relay (rgthree)": {
         "title": "禁用/忽略节点 (发送)",
+        "description": "纯前端节点：Mute / Bypass Relay (rgthree)",
         "outputs": {
             "OPT_CONNECTION": "可选连接"
         }
     },
     "Fast Group Bypasser (rgthree)": {
         "title": "忽略框",
+        "description": "纯前端节点：Fast Group Bypasser (rgthree)",
         "outputs": {
             "OPT_CONNECTION": "可选连接"
         }
     },
     "Fast Groups Bypasser (rgthree)": {
         "title": "忽略多框",
+        "description": "纯前端节点：Fast Groups Bypasser (rgthree)",
         "outputs": {
             "OPT_CONNECTION": "可选连接"
         }
     },
     "Fast Actions Button (rgthree)": {
         "title": "操作键",
+        "description": "纯前端节点：Fast Actions Button (rgthree)",
         "widgets": {
             "🎬 Action!": "🎬启动!"
         }
     },
     "Bookmark (rgthree)": {
         "title": "🔖书签",
+        "description": "纯前端节点：Bookmark (rgthree)",
         "widgets": {
             "shortcut_key": "快捷键",
             "zoom": "缩放"
         }
     },
     "Random Unmuter (rgthree)": {
-        "title": "随机启用"
+        "title": "随机启用",
+        "description": "纯前端节点：Random Unmuter (rgthree)"
     },
     "Fast Groups Muter (rgthree)": {
         "title": "禁用框",
+        "description": "纯前端节点：Fast Groups Muter (rgthree)",
         "outputs": {
             "OPT_CONNECTION": "可选连接"
         }
     },
     "Label (rgthree)": {
-        "title": "标签"
+        "title": "标签",
+        "description": "纯前端节点：Label (rgthree)"
     },
     "Image Comparer (rgthree)": {
         "title": "图像对比",
@@ -413,6 +426,7 @@
     },
     "Node Combiner (rgthree)": {
         "title": "节点组合器",
+        "description": "纯前端节点：Node Combiner (rgthree)",
         "inputs": {
             "image_a": "图像_A",
             "image_b": "图像_B"
