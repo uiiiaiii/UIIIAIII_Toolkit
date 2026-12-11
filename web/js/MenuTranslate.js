@@ -10,6 +10,13 @@ import {
 } from "./utils.js";
 
 /**
+ * 模板中表示数量/时长的占位符：只应匹配数字。
+ * 若用宽松的 (.+?) ，"{count}s" 会命中任意以 s 结尾的文本
+ * （如 "RG Properties" 变成 "RG Propertie秒"）。
+ */
+const _NUMERIC_PLACEHOLDER_RE = /^(count|n|num|number|i|idx|index|x|y|w|h|width|height|lo|hi|min|max|seconds?|minutes?|hours?|ms|fps)$/i;
+
+/**
  * 节点库树的英文分类名集合（来自后端 /object_info 的原始 category）。
  *
  * 不能从 LiteGraph.registered_node_types 取：那里的 category 已被翻译成中文，
@@ -48,7 +55,7 @@ async function loadCategorySegments() {
 
 class TExe {
   static T = null;
-  MT(txt) {
+  MT(txt, opts = null) {
     if (!txt) return null;
     if (isAlreadyTranslatedText(txt)) {
       return null;
@@ -61,7 +68,7 @@ class TExe {
     if (rawText.includes("\n")) {
       let changed = false;
       const lines = rawText.split("\n").map((line) => {
-        const translated = this.translateLine(line);
+        const translated = this.translateLine(line, opts);
         if (translated && translated !== line) {
           changed = true;
           return translated;
@@ -71,14 +78,24 @@ class TExe {
       if (changed) return lines.join("\n");
     }
 
-    return this.translateLine(txt);
+    return this.translateLine(txt, opts);
   }
 
   /** 单行文本翻译：精确匹配 → 模板匹配 → 快捷键/属性后缀规则 */
-  translateLine(txt) {
+  translateLine(txt, opts = null) {
     if (!txt) return null;
     if (isAlreadyTranslatedText(txt)) {
       return null;
+    }
+
+    // 通用文本拒绝超短 key：字典里的单字符/双字符小写条目（如 s→秒、of→共）
+    // 来自下拉选项值，一旦标题或句子被拆成片段就会误命中（"Properties" 变
+    // "Propertie秒"）。下拉选项翻译显式传 allowShort，不受此限制。
+    if (!opts?.allowShort) {
+      const shortKey = String(txt).trim();
+      if (/^[A-Za-z0-9]$/.test(shortKey) || /^[a-z]{2}$/.test(shortKey)) {
+        return null;
+      }
     }
     const direct = this.T?.Menu?.[txt] || this.T?.Menu?.[txt?.trim?.()];
     if (direct) return direct;
@@ -104,6 +121,12 @@ class TExe {
     // 输出 "<节点标题> 属性"；不依赖完整标题词条。
     const raw = String(txt).trim();
     if (raw === "Properties") return "属性";
+    // RG 节点属性面板标题 "<节点名> · RG Properties"：
+    // 整段是运行时拼接的，字典只有 "RG Properties" 词条，精确匹配不会命中。
+    if (raw.endsWith("· RG Properties")) {
+      const base = raw.slice(0, -"· RG Properties".length).trim();
+      return base ? `${base} · RG 属性` : null;
+    }
     if (raw.endsWith(" Properties")) {
       const base = raw.slice(0, -" Properties".length).trim();
       if (!base) return null;
@@ -161,7 +184,8 @@ class TExe {
             const esc = enText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const pattern = esc.replace(/\\\{([A-Za-z0-9_$]+)\\\}/g, (m, name) => {
               names.push(name);
-              return "(.+?)";
+              // 数量/时长占位符只匹配数字；文本占位符保持宽松匹配
+              return _NUMERIC_PLACEHOLDER_RE.test(name) ? "(\\d+(?:[.,]\\d+)?)" : "(.+?)";
             });
             if (!names.length) continue;
             let re;
@@ -261,7 +285,8 @@ class TExe {
         return true;
       }
       // 表单控件里的用户输入同样不能改写。
-      if (el.closest?.("input, textarea, select")) {
+      // select 例外：它的选项文本是界面文案而非用户输入，需要继续翻译。
+      if (el.closest?.("input, textarea")) {
         return true;
       }
 
@@ -312,22 +337,6 @@ class TExe {
     }
   }
 
-  translateKjPopDesc(node) {
-    try {
-      let T = this.T;
-      if (!T) return false;
-      if (!node || !node.querySelectorAll) return false;
-      if (!node?.classList?.contains("kj-documentation-popup")) return false;
-      
-      // 直接递归整棵子树，避免 querySelectorAll 生成大数组
-      this.replaceText(node);
-      return true;
-    } catch (e) {
-      error("翻译KJ弹窗出错:", e);
-      return false;
-    }
-  }
-
   translateAllText(node) {
     try {
       let T = this.T;
@@ -335,7 +344,7 @@ class TExe {
       // 过滤掉不合理的 DOM 节点
       if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
 
-      // 把待翻译节点加入防抖队列 (应对你第3、4轮发现的 target 重复重入问题)
+      // 把待翻译节点加入防抖队列，合并同一目标的高频重复触发
       this.pendingNodes.add(node);
 
       if (!this.isScheduling) {
@@ -498,7 +507,8 @@ class TExe {
       if (target.nodeName === "SELECT" && isOptionTranslationEnabled()) {
         Array.from(target.options).forEach(option => {
           if (option.text && !isAlreadyTranslatedText(option.text)) {
-            const optionTextTranslated = this.MT(option.text);
+            // 选项值是明确的界面文案，"s"/"of" 这类短值也应正常翻译
+            const optionTextTranslated = this.MT(option.text, { allowShort: true });
             if (optionTextTranslated) {
               rememberAttr(option, "optionText", option.text);
               option.text = optionTextTranslated;

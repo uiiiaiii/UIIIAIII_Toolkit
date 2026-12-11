@@ -193,5 +193,15 @@
     "lanczos": "矩阵特征值算法",
     "Only one node may be enabled before linking downstream": "在连接下游之前，只能启用一个节点",
     "Currently enabled ({count}): {names}": "当前已启用 ({count})：{names}",
-    "Turn off all but one, then connect again.": "请只保留一个启用节点，然后重新连接。"
+    "Turn off all but one, then connect again.": "请只保留一个启用节点，然后重新连接。",
+    "true": "是",
+    "Node": "节点",
+    "Close": "关闭",
+    "Save": "保存",
+    "RG Properties": "RG 属性",
+    "none": "无",
+    "Regex matched against node titles. Empty means no title filter.": "用于匹配节点标题的正则表达式。留空表示不过滤标题。",
+    "One colour. Empty means no colour filter.": "只匹配一种颜色。留空表示不过滤颜色。",
+    "Only used when sort is \"custom alphabet\".": "仅当排序方式为“自定义字母表”时使用。",
+    "\"max one\" turns the others off; \"always one\" refuses to leave all off.": "“max one”会关闭其他节点；“always one”拒绝全部关闭。"
 }

@@ -22,7 +22,7 @@ import re
 import logging
 import urllib.request
 import urllib.error
-from typing import Optional, Dict, Any, List, Tuple
+from typing import Optional, Dict, Any, List
 
 from . import config
 
@@ -948,25 +948,4 @@ def translate_nodes(nodes_data: Dict[str, Any]) -> Dict[str, Any]:
         "categories": translated_categories,
         "menus": translated_menus,
         "dict_hits": dict_hits,
-    }
-
-
-# ============================================================
-# 配置检查
-# ============================================================
-
-def check_config() -> Dict[str, Any]:
-    """
-    检查翻译 API 配置是否完整
-
-    Returns:
-        包含 is_configured / base_url / model 的字典
-    """
-    cfg = config.get_translator_config()
-    return {
-        "is_configured": bool(cfg["api_key"]),
-        "base_url": cfg["base_url"],
-        "model": cfg["model"],
-        "output_mode": cfg["output_mode"],
-        "target_lang": cfg.get("target_lang", "zh-CN"),
     }

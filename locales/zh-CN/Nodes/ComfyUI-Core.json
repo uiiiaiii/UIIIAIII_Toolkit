@@ -8889,7 +8889,8 @@
         "inputs": {
             "OPENAI_INPUT_FILES": "OpenAI输入文件",
             "file": "文件"
-        }
+        },
+        "title": "OpenAI ChatGPT 输入文件"
     },
     "OpenRouterImageNode": {
         "title": "OpenRouter 图像",
@@ -10637,7 +10638,15 @@
             "format_bit_depth": "位深度",
             "format_channels": "通道",
             "format_input_color_space": "输入色彩空间",
-            "images": "图像"
+            "images": "图像",
+            "format_crf": "CRF 质量",
+            "format_save_mode": "保存模式",
+            "format_save_mode_fps": "帧率",
+            "format_save_mode_loop_count": "循环次数",
+            "save_mode": "保存模式",
+            "save_mode_fps": "帧率",
+            "save_mode_loop_count": "循环次数",
+            "crf": "CRF 质量"
         }
     },
     "SaveImageDataSetToFolder": {
@@ -13333,7 +13342,8 @@
         },
         "outputs": {
             "1": "字幕"
-        }
+        },
+        "title": "字节跳动 Seed Audio 1.5"
     },
     "ByteDanceSeedAudio15StemSeparation": {
         "title": "ByteDance Seed Audio 1.5 音轨分离",
@@ -13396,6 +13406,293 @@
             "prompt": "提示词",
             "style": "风格",
             "control_after_generate": "生成后控制"
+        }
+    },
+    "Flux31TextToVideoNode": {
+        "title": "Flux 3.1 文生视频"
+    },
+    "Flux31ImageToVideoNode": {
+        "title": "Flux 3.1 图生视频"
+    },
+    "Flux31ReferenceToVideoNode": {
+        "title": "Flux 3.1 参考生视频"
+    },
+    "MeshyEditModelNode": {
+        "title": "Meshy：编辑模型"
+    },
+    "MeshyRiggingCheckNode": {
+        "title": "Meshy：绑定检查"
+    },
+    "OpenModelState": {
+        "title": "加载或创建模型状态",
+        "description": "从 models/model_states 加载模型状态，或启动新状态。",
+        "inputs": {
+            "filename": "文件名",
+            "mode": "模式"
+        },
+        "outputs": {
+            "0": "模型状态"
+        },
+        "options": {
+            "load state": "加载状态",
+            "create state": "创建状态"
+        }
+    },
+    "SaveModelState": {
+        "title": "保存模型状态",
+        "description": "将模型状态写入 models/model_states，并自动添加 .safetensors。",
+        "inputs": {
+            "filename": "文件名",
+            "model_state": "模型状态"
+        },
+        "outputs": {
+            "0": "模型状态"
+        }
+    },
+    "BriaUpscaleExact": {
+        "title": "Bria 精确放大",
+        "description": "使用 Bria Upscale Exact 将图像放大至最高 4 倍，同时保留原始细节。输入最高 1680 万像素，输出最高 7000 万像素。",
+        "inputs": {
+            "auto_downscale": "自动缩小",
+            "control_after_generate": "生成后控制",
+            "image": "图像",
+            "moderation": "内容审核",
+            "seed": "种子",
+            "upscale_factor": "放大倍数"
+        }
+    },
+    "ByteDanceSeedTTS3": {
+        "title": "字节跳动 Seed TTS 3.0",
+        "description": "使用字节跳动 Seed TTS 3.0 将文本转换为语音：提供 538 种声音，可说 119 种语言和方言，并可在文本中使用 [laughs] 或 [whispering] 等音频标签来指导演绎方式。返回音频和 SRT 字幕。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "language": "语言",
+            "markdown_filter": "Markdown 过滤",
+            "pitch": "音高",
+            "seed": "种子",
+            "speed": "速度",
+            "text": "文本",
+            "voice": "声音",
+            "volume": "音量"
+        }
+    },
+    "ByteDanceTalkingAvatarNode": {
+        "title": "字节跳动说话头像",
+        "description": "将肖像制作成该人物说话或唱出音频内容的唇形同步视频。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "model": "模型",
+            "model_prompt": "提示词",
+            "model_seed": "种子"
+        }
+    },
+    "Direct3DV3Conditioning": {
+        "title": "Direct3D-V3 条件化",
+        "description": "对图像进行编码，并将网格体素化为 Direct3D-V3 第一阶段的稀疏结构。阶段分辨率为 512、1024 和 1536，每个阶段都有自己的模型；级联可以从其中任一阶段开始，Direct3D-V3 上采样阶段会设置后续阶段。",
+        "inputs": {
+            "mesh": "网格",
+            "resolution": "分辨率"
+        }
+    },
+    "Direct3DV3Decode": {
+        "title": "Direct3D-V3 解码",
+        "description": "从采样的 SDF 中提取表面（表面网络），使用输入网格的坐标系。",
+        "inputs": {
+            "samples": "样本"
+        }
+    },
+    "Direct3DV3UpsampleStage": {
+        "title": "Direct3D-V3 上采样阶段",
+        "description": "根据上一阶段采样的潜空间设置级联的下一阶段：对其解码，并利用第一阶段的图像特征以更高分辨率将其体素化。",
+        "inputs": {
+            "positive": "正向",
+            "resolution": "分辨率",
+            "samples": "样本"
+        }
+    },
+    "Flux31ImageNode": {
+        "title": "FLUX 3.1 图像",
+        "description": "使用 FLUX 3.1 图像根据提示词生成图像，或编辑并组合最多 10 张参考图像。在提示词中将参考图像称为图像 1、图像 2，依此类推。",
+        "inputs": {
+            "aspect_ratio": "宽高比",
+            "bounding_boxes": "边界框",
+            "control_after_generate": "生成后控制",
+            "grounding": "网络搜索",
+            "images": "图像",
+            "mode": "模式",
+            "prompt": "提示词",
+            "resolution": "分辨率",
+            "safety_tolerance": "安全容忍度",
+            "seed": "种子"
+        }
+    },
+    "GeminiTextToDialog": {
+        "title": "Google Gemini 文本转对话",
+        "description": "使用 Google 的 Gemini 3.8 TTS 模型将双人脚本转换为单条对话音轨。每个轮次单独一行，格式为“姓名: 文本”。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "model": "模型",
+            "seed": "种子",
+            "speaker_1_language": "说话人 1 语言",
+            "speaker_1_language_voice": "声音",
+            "speaker_1_name": "说话人 1 姓名",
+            "speaker_1_style": "说话人 1 风格",
+            "speaker_2_language": "说话人 2 语言",
+            "speaker_2_language_voice": "声音",
+            "speaker_2_name": "说话人 2 名称",
+            "speaker_2_style": "说话人 2 风格",
+            "text": "文本"
+        }
+    },
+    "GeminiTextToSpeech": {
+        "title": "Google Gemini 文本转语音",
+        "description": "使用 Google 的 Gemini 3.8 TTS 模型将文本转换为语音，声音按语言和口音分组。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "language": "语言",
+            "language_voice": "声音",
+            "model": "模型",
+            "seed": "种子",
+            "style": "风格",
+            "text": "文本"
+        }
+    },
+    "HappyWanImageToVideoApi": {
+        "title": "HappyWan 图像转视频",
+        "description": "使用 HappyWan 模型生成视频，可指定首帧、末帧，或同时指定两者。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "model": "模型",
+            "model_audio": "音频",
+            "model_duration": "时长",
+            "model_prompt": "提示词",
+            "model_ratio": "比例",
+            "model_resolution": "分辨率",
+            "model_seed": "种子",
+            "model_watermark": "水印"
+        }
+    },
+    "HappyWanReferenceToVideoApi": {
+        "title": "HappyWan 参考转视频",
+        "description": "使用 HappyWan 模型，根据文本提示词以及可选的参考图像、视频和音频生成视频。参考媒体可自由组合，并可在提示词中以 {'@'}Image1、{'@'}Video1、{'@'}Audio1 的形式提及。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "model": "模型",
+            "model_audio": "音频",
+            "model_duration": "时长",
+            "model_prompt": "提示词",
+            "model_ratio": "比例",
+            "model_resolution": "分辨率",
+            "model_seed": "种子",
+            "model_watermark": "水印"
+        }
+    },
+    "HappyWanVideoEditApi": {
+        "title": "HappyWan 视频编辑",
+        "description": "使用 HappyWan 模型，根据文本指令以及可选的参考图像、视频和音频编辑视频。输出会保持输入视频的时长和画面比例。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "model": "模型",
+            "model_audio": "音频",
+            "model_prompt": "提示词",
+            "model_resolution": "分辨率",
+            "model_seed": "种子",
+            "model_watermark": "水印"
+        }
+    },
+    "HappyWanVideoExtendApi": {
+        "title": "HappyWan 视频扩展",
+        "description": "使用 HappyWan 模型向前或向后扩展视频。输出仅包含新增部分；请使用“连接视频”将其与原始视频合并。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "model": "模型",
+            "model_audio": "音频",
+            "model_duration": "时长",
+            "model_prompt": "提示词",
+            "model_resolution": "分辨率",
+            "model_seed": "种子",
+            "model_watermark": "水印"
+        }
+    },
+    "Ideogram46MagicPrompt": {
+        "title": "Ideogram 4.6 魔法提示词",
+        "description": "将提示词扩展为 Ideogram 4.6 可读取的 JSON 标题，并采用魔法提示词 LoRA 训练时使用的提示方式。使用参考图像时，会编写编辑指令标题。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "height": "高度",
+            "images": "图像",
+            "prompt": "提示词",
+            "seed": "种子",
+            "temperature": "温度",
+            "width": "宽度"
+        }
+    },
+    "Ideogram46Snapback": {
+        "title": "Ideogram 4.6 回弹",
+        "description": "恢复编辑未从参考图像更改的像素，避免它们在反复编辑中逐渐偏移。仅轻微更改整张图像的编辑（例如细微的风格调整）可能会被部分还原。以向下取整到 32 的倍数后的参考尺寸生成的图像，会先调整回参考尺寸；任何其他尺寸的图像均保持不变。",
+        "inputs": {
+            "blur": "模糊",
+            "change_threshold": "更改阈值",
+            "feather": "羽化",
+            "image": "图像",
+            "mask": "遮罩",
+            "reference": "参考图像",
+            "shade_match": "色调匹配"
+        }
+    },
+    "LtxApiVideoCompositing": {
+        "title": "LTX 视频合成",
+        "description": "将粘贴在视频素材上的元素融入镜头：LTX 会匹配其光照和颜色、柔化边缘，并添加接触阴影和反射。保留尺寸、帧率、帧数和音频。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "prompt": "提示词",
+            "seed": "种子",
+            "video": "视频"
+        }
+    },
+    "LtxApiVideoShotEdit": {
+        "title": "LTX 视频镜头编辑",
+        "description": "根据已编辑的帧编辑镜头：LTX 会将静帧中显示的更改（重新着色、移除、替换、添加、重新布光、重新设定风格）贯穿整个片段。保留尺寸、帧率、帧数和音频。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "prompt": "提示词",
+            "seed": "种子",
+            "stills": "静帧",
+            "video": "视频"
+        }
+    },
+    "ViggleRemakeNode": {
+        "title": "Viggle 重制",
+        "description": "使用 Viggle 重制，将视频中的人物替换为图像中的角色，同时保留视频的动作、镜头、时序和音频。费用随驱动视频的时长增加。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "mode": "模式",
+            "mode_seed": "种子",
+            "mode_targets": "目标",
+            "video": "视频"
+        }
+    },
+    "ViggleVideoRemixNode": {
+        "title": "Viggle 视频混剪",
+        "description": "使用 Viggle，将视频中的主要人物替换为图像中的角色，同时保留视频的动作。费用随输出时长增加。",
+        "inputs": {
+            "background": "背景",
+            "control_after_generate": "生成后控制",
+            "image": "图像",
+            "model": "模型",
+            "seed": "种子",
+            "video": "视频"
+        }
+    },
+    "ViggleVideoRemixTransparentNode": {
+        "title": "Viggle 视频混剪（透明）",
+        "description": "使用 Viggle 将视频中的主要人物替换为图像中的角色，并返回帧和该角色的 mask。使用 Join Image with Alpha 和 Save WEBM 写出透明视频。费用随输出时长增加。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "image": "图像",
+            "model": "模型",
+            "seed": "种子",
+            "video": "视频"
         }
     }
 }

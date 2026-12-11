@@ -57,7 +57,6 @@
         }
     },
     "Context Switch Big (rgthree)": {
-        "title": "上下文切换大 (rgthree)",
         "outputs": {
             "CONTEXT": "上下文",
             "MODEL": "模型",
@@ -93,7 +92,7 @@
             "HEIGHT": "高度"
         },
         "widgets": {
-            "measurement": "测量",
+            "measurement": "模式",
             "width": "宽度",
             "The width of the desired resize. A pixel value if measurement is 'pixels' or a 100% scale percentage value if measurement is 'percentage'. Passing '0' will calculate the dimension based on the height.": "所需调整的宽度。如果测量单位为“像素”，则为像素值；如果测量单位为“百分比”，则为100%缩放百分比值。传入“0”将根据高度计算该尺寸。",
             "height": "高度",
@@ -103,7 +102,6 @@
         }
     },
     "Context Switch (rgthree)": {
-        "title": "上下文切换 (rgthree)",
         "outputs": {
             "CONTEXT": "上下文",
             "MODEL": "模型",
@@ -160,7 +158,6 @@
         }
     },
     "Context Merge (rgthree)": {
-        "title": "上下文合并 (rgthree)",
         "outputs": {
             "CONTEXT": "上下文",
             "MODEL": "模型",
@@ -178,7 +175,6 @@
         }
     },
     "Context (rgthree)": {
-        "title": "上下文 (rgthree)",
         "inputs": {
             "base_ctx": "上下文",
             "model": "模型",
@@ -215,7 +211,6 @@
         }
     },
     "Context Merge Big (rgthree)": {
-        "title": "上下文合并大 (rgthree)",
         "outputs": {
             "CONTEXT": "上下文",
             "MODEL": "模型",
@@ -267,7 +262,7 @@
             "IMAGE": "图像"
         },
         "widgets": {
-            "measurement": "测量",
+            "measurement": "模式",
             "left": "左侧",
             "right": "右侧",
             "top": "顶",
@@ -315,7 +310,6 @@
         }
     },
     "Context Big (rgthree)": {
-        "title": "上下文大 (rgthree)",
         "inputs": {
             "base_ctx": "上下文",
             "model": "模型",
