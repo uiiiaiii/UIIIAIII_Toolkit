@@ -1,0 +1,220 @@
+{
+    "AceMusicFlashGenerateABC": {
+        "title": "ACE Music Flash 生成 ABC",
+        "description": "生成 ABC 乐谱和 YAML 计划。两者均可编辑，也可连接到“生成音乐”。",
+        "inputs": {
+            "caption": "说明",
+            "control_after_generate": "生成后控制",
+            "duration": "时长",
+            "lyrics": "歌词",
+            "seed": "种子"
+        },
+        "outputs": {
+            "plan": "计划"
+        }
+    },
+    "Chat": {
+        "title": "对话",
+        "description": "聊天记录、内联媒体与模型状态保存。一次工作流运行即一轮对话。",
+        "inputs": {
+            "text": "文本",
+            "filename": "文件名",
+            "model_state": "模型状态",
+            "user_message": "用户消息",
+            "media": "媒体",
+            "media_tags": "媒体标签"
+        }
+    },
+    "ChatInput": {
+        "title": "对话输入",
+        "description": "从 Chat 接收一条消息并加载其保存的模型状态。",
+        "outputs": {
+            "text": "文本",
+            "model_state": "模型状态"
+        }
+    },
+    "EmptyAceMusicFlashLatentAudio": {
+        "title": "空 ACE Music Flash latent 音频",
+        "inputs": {
+            "seconds": "秒数"
+        }
+    },
+    "GeminiNanoBanana3": {
+        "description": "使用 Gemini Nano Banana 3 生成或编辑图像。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "resolution_aspect_ratio": "宽高比"
+        },
+        "outputs": {
+            "images": "图像",
+            "text": "文本"
+        }
+    },
+    "GeminiNanoBanana3SVG": {
+        "description": "使用 Gemini Nano Banana 3 将设计转换为可编辑的分层 SVG、编辑现有 SVG，或根据提示词创建新的 SVG。",
+        "inputs": {
+            "control_after_generate": "生成后控制",
+            "images": "图像",
+            "prompt": "提示词",
+            "resolution": "分辨率",
+            "seed": "种子",
+            "system_prompt": "系统提示词",
+            "thinking_level": "思考级别"
+        },
+        "outputs": {
+            "image": "图像"
+        }
+    },
+    "GetWorkflowKJ": {
+        "title": "获取工作流",
+        "description": "以 JSON 字符串输出当前运行的工作流。workflow 为可重新载入 ComfyUI 的界面格式，api prompt 为 API 格式。",
+        "inputs": {
+            "format": "格式"
+        },
+        "outputs": {
+            "json": "JSON"
+        }
+    },
+    "ImageOffset": {
+        "title": "图像偏移",
+        "description": "以环绕方式移动图像，并可选择将其在网格中重复，以检查能否无缝平铺。"
+    },
+    "Kling45DraftToFinalNode": {
+        "title": "Kling 4.5 草稿转终稿",
+        "description": "将 Kling 4.5 的 480p 草稿渲染为相同镜头、运动和音频的 1080p 视频。",
+        "outputs": {
+            "VIDEO": "视频"
+        }
+    },
+    "Kling45ImageToVideoNode": {
+        "title": "Kling 4.5 图像转视频",
+        "description": "生成带音频的视频，可从首帧开始、在尾帧结束或两者兼具，时长 3 至 45 秒。",
+        "outputs": {
+            "VIDEO": "视频",
+            "draft_id": "草稿ID"
+        }
+    },
+    "Kling45TextToVideoNode": {
+        "title": "Kling 4.5 文本转视频",
+        "description": "根据文本提示词生成带音频的视频，时长 3 至 45 秒。",
+        "outputs": {
+            "VIDEO": "视频",
+            "draft_id": "草稿ID"
+        }
+    },
+    "MeshyVideoToMotionNode": {
+        "title": "Meshy：视频转动作",
+        "description": "将单人视频转换为用于 Animate Model 的动作片段。拍摄一名人物，确保全身入镜，时长为 2 至 60 秒。",
+        "inputs": {
+            "video": "视频"
+        }
+    },
+    "MingImagePromptBuilderKJ": {
+        "title": "Ming 图像提示词构建器",
+        "description": "用于 Ming-Image 结构化 JSON 描述（canvas_settings + layers）的可视化提示词构建器。",
+        "inputs": {
+            "width": "宽度",
+            "height": "高度",
+            "custom": "自定义",
+            "ambient_lighting": "环境光照",
+            "image_style": "图像风格",
+            "elements_data": "元素数据",
+            "bg_brightness": "背景亮度",
+            "import_mode": "导入模式",
+            "output_format": "输出格式"
+        },
+        "outputs": {
+            "prompt": "提示词",
+            "preview": "预览",
+            "bboxes": "边界框",
+            "width": "宽度",
+            "height": "高度"
+        }
+    },
+    "PixverseV7ImageToVideoNode": {
+        "title": "PixVerse V7 图像转视频",
+        "description": "使用 PixVerse V7 将图像动画化为最长 60 秒的视频，可选原生音频，输出保持原图宽高比。",
+        "inputs": {
+            "image": "图像"
+        },
+        "outputs": {
+            "VIDEO": "视频"
+        }
+    },
+    "PixverseV7ReferenceToVideoNode": {
+        "title": "PixVerse V7 参考转视频",
+        "description": "使用 PixVerse V7 从参考图像、视频和音频生成最长 60 秒的视频。",
+        "outputs": {
+            "VIDEO": "视频"
+        }
+    },
+    "PixverseV7TextToVideoNode": {
+        "title": "PixVerse V7 文本转视频",
+        "description": "使用 PixVerse V7 从文本提示词生成最长 60 秒的视频，可选原生音频。",
+        "outputs": {
+            "VIDEO": "视频"
+        }
+    },
+    "SampleAceMusicFlash": {
+        "title": "ACE Music Flash 采样器",
+        "inputs": {
+            "conditioning": "条件",
+            "control_after_generate": "生成后控制",
+            "model": "模型",
+            "sampler": "采样器",
+            "seed": "种子",
+            "steps": "步数"
+        }
+    },
+    "SeamlessTiling": {
+        "title": "无缝平铺",
+        "description": "通过让注意力在图像边缘环绕，使模型生成可无缝平铺的图像。支持 Flux.1、Flux.3、Krea 2、Qwen Image 和 Qwen Image Edit、Qwen Image 2.1、Z-Image、Ideogram 4 和 4.6、MOSS-Image、MiniMax H3（每个视频帧都会环绕）以及 MiniMax H3 Image。请与“无缝平铺 (VAE)”搭配使用。"
+    },
+    "SeamlessTilingVAE": {
+        "title": "无缝平铺 (VAE)",
+        "description": "使 VAE 在图像边缘环绕连接的情况下进行编码和解码，从而让平铺图像没有接缝。"
+    },
+    "SkipDiTBlocksKJ": {
+        "title": "跳过 DiT 块",
+        "description": "完全跳过选定的 Transformer 块，不执行其计算。适用于支持 ComfyUI DiT 块索引的模型。",
+        "inputs": {
+            "model": "模型",
+            "double_blocks": "双流块",
+            "single_blocks": "单流块",
+            "start_percent": "起始百分比",
+            "end_percent": "结束百分比"
+        },
+        "outputs": {
+            "model": "模型"
+        }
+    },
+    "TextEncodeAceMusicFlash": {
+        "title": "ACE Music Flash 生成音乐",
+        "description": "使用 ACE Music v1 Flash (https://acemusic.ai) 生成音乐 tokens 和条件。将秒数连接到空的 ACE Music Flash latent 音频。",
+        "inputs": {
+            "caption": "描述",
+            "control_after_generate": "生成后控制",
+            "duration": "时长",
+            "lyrics": "歌词",
+            "plan_mode_plan_repetition_penalty": "计划重复惩罚",
+            "plan_mode_plan_temperature": "计划温度",
+            "plan_mode_plan_top_k": "计划 Top K",
+            "plan_mode_plan_top_p": "计划 Top P",
+            "seed": "种子"
+        },
+        "outputs": {
+            "seconds": "秒"
+        }
+    },
+    "VeedFabricH3Node": {
+        "description": "使用 VEED Fabric H3，将静态图像和语音轨道转换为会说话、口型同步的视频。提示词可指定手势、物体、情绪和镜头运动；视频时长与音频相同。",
+        "inputs": {
+            "audio": "音频",
+            "control_after_generate": "生成后控制",
+            "image": "图像",
+            "prompt": "提示词",
+            "resolution": "分辨率",
+            "seed": "种子"
+        }
+    }
+}

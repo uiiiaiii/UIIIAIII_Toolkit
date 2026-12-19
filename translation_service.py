@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import re
+import urllib.request
 from pathlib import Path
 from aiohttp import web
 from server import PromptServer
@@ -153,7 +154,8 @@ def compile_translation(locale, disabled_plugins=None):
     return json.dumps({
         "Nodes": nodes_translation,
         "NodeCategory": node_category_translation,
-        "Menu": menu_translation
+        "Menu": menu_translation,
+        "NodeDefs": build_official_node_defs(locale, disabled_plugins),
     }, ensure_ascii=False)
 
 
@@ -861,6 +863,48 @@ def _get_input_tooltips(node_class, class_name=None) -> dict:
     return result
 
 
+def _get_input_field_names(node_class, class_name=None) -> list:
+    """
+    反射节点全部真实输入字段名（含没有 tooltip 的字段与 DynamicCombo 子字段）。
+
+    只读取 INPUT_TYPES() 的字段键，不读取下拉选项值；用于在生成官方 nodeDefs 时
+    为节点词典漏收的字段（如 KSampler 的 cfg）做名称兜底。
+    """
+    if node_class is None:
+        return []
+    try:
+        input_types = node_class.INPUT_TYPES()
+    except Exception:
+        return []
+    if not isinstance(input_types, dict):
+        return []
+    names = []
+    seen = set()
+
+    def add(name):
+        if isinstance(name, str) and name and name not in seen:
+            seen.add(name)
+            names.append(name)
+
+    for section in ("required", "optional"):
+        section_data = input_types.get(section)
+        if not isinstance(section_data, dict):
+            continue
+        for field, spec in section_data.items():
+            add(field)
+            if not (isinstance(spec, (tuple, list)) and len(spec) >= 2
+                    and isinstance(spec[1], dict)):
+                continue
+            if spec[0] == "COMFY_DYNAMICCOMBO_V3":
+                for opt in (spec[1].get("options") or []):
+                    if not isinstance(opt, dict):
+                        continue
+                    for sec in ("required", "optional"):
+                        for sub in ((opt.get("inputs") or {}).get(sec) or {}).keys():
+                            add(f"{field}_{sub}")
+    return names
+
+
 def build_official_node_defs(locale, disabled_plugins=None) -> dict:
     """
     将本插件节点字典转换为 ComfyUI 官方 nodeDefs 语言包结构
@@ -957,9 +1001,29 @@ def build_official_node_defs(locale, disabled_plugins=None) -> dict:
                 if isinstance(key, str) and isinstance(value, str) and key != value:
                     text_lookup[key] = value
         for field_name, tip in _get_input_tooltips(node_class, class_name).items():
+            if not isinstance(field_name, str) or field_name in ("inputs", "widgets", "options", "outputs", "title", "description"):
+                continue
+            if field_name not in fields and not any(field_name in (node_def.get(s) or {}) for s in ("inputs", "widgets")):
+                continue
             translated_tip = text_lookup.get(tip) or menu_lookup.get(tip)
             if isinstance(translated_tip, str) and translated_tip and translated_tip != tip:
                 fields.setdefault(field_name, {})["tooltip"] = translated_tip
+
+        # 字段名兜底：节点词典（Nodes/<plugin>.json）里偶尔只收录了 tooltip 或漏了
+        # 个别字段（例如 KSampler 的 cfg）。对真实后端输入字段，用全局 Menu 里的
+        # 同名译文补齐 name；只接受与字段名实质不同的值（排除仅大小写不同的原样回写）。
+        for field_name in _get_input_field_names(node_class, class_name):
+            field_entry = fields.get(field_name)
+            if field_entry and field_entry.get("name"):
+                continue
+            fallback = menu_lookup.get(field_name)
+            if not isinstance(fallback, str) or not fallback.strip():
+                continue
+            if fallback == field_name or fallback.lower() == str(field_name).lower():
+                continue
+            if len(fallback) > 60:
+                continue
+            fields.setdefault(field_name, {})["name"] = fallback
 
         if fields:
             entry["inputs"] = fields
@@ -993,9 +1057,10 @@ def sync_official_node_defs(force: bool = False) -> bool:
     同步官方 nodeDefs 语言包（供 Nodes 2.0 使用）
 
     - 翻译开启：按当前语言生成官方语言包
-      除目标语言目录外，同时写入 locales/en，使插件翻译不依赖
-      ComfyUI 界面语言（英文界面下同样显示插件译文）
-    - 翻译关闭 / 目标语言为英文：删除本插件生成的语言包
+      只写入目标语言目录（如 zh），不把中文写进 locales/en：
+      英文界面需要中文时由前端在运行时把同一份 nodeDefs 注入当前 composer 语言，
+      关闭翻译时再还原英文快照，宿主默认状态始终干净。
+    - 翻译关闭 / 目标语言为英文：删除本插件生成的全部语言包
     - 配置或字典未变化时跳过（force=True 时强制重建）
 
     Returns:
@@ -1012,13 +1077,12 @@ def sync_official_node_defs(force: bool = False) -> bool:
         if not locales_root.exists():
             return False
 
-        # 目标目录集合：翻译关闭或目标语言为英文时不生成
+        # 目标目录集合：只写目标语言目录。翻译关闭或目标语言为英文时不生成。
+        # 不再写 locales/en：那会让宿主在英文界面下也默认渲染中文，关闭翻译时无法干净还原。
         targets = set()
         if enabled and official != "en":
             if official:
                 targets.add(official)
-            # 插件翻译独立于 ComfyUI 界面语言：英文界面也应用插件译文
-            targets.add("en")
 
         target_files = {locales_root.joinpath(t, "nodeDefs.json") for t in targets}
         changed = False
@@ -1089,3 +1153,439 @@ def sync_official_node_defs(force: bool = False) -> bool:
         logger.warning("同步官方语言包失败：%s", e)
         return False
 
+
+# ============================================================
+# 官方 nodeDefs 自动补齐（从后端 /object_info 反射 + 前端内置官方语言包）
+# ============================================================
+
+# 由后端反射自动生成的词典文件名（位于 locales/<locale>/Nodes/，不手工编辑）
+GENERATED_NODES_FILE = "AutoGenerated-Backend.json"
+
+# 前端打包后的 nodeDefs 模块：`var e={...};export{... as default}`。
+# 模块里只有对象/数组/字符串/数字/null，键名可带引号也可不带；字符串同时用
+# 单引号、双引号或反引号包裹（无 ${} 插值）。下面的轻量解析器只接受这个子集，
+# 不执行任何 JS 代码，也不依赖第三方库。
+_JS_NODE_DEFS_LEXER = re.compile(
+    r'\s*(?:'
+    r'(?P<dq>"(?:[^"\\]|\\.)*")'
+    r"|(?P<sq>'(?:[^'\\]|\\.)*')"
+    r'|(?P<bq>`(?:[^`\\]|\\.)*`)'
+    r'|(?P<punc>[{}\[\]:,])'
+    r'|(?P<num>-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)'
+    r'|(?P<ident>[A-Za-z_$][\w$]*)'
+    r')'
+)
+
+
+def _js_unescape_string(raw):
+    """把 JS 字符串字面量内容转为 Python 字符串（支持常见转义与 \\uXXXX）。"""
+    body = raw[1:-1]
+    if raw[0] == '"':
+        try:
+            return json.loads(raw)
+        except Exception:
+            pass
+    if raw[0] == "'":
+        body = body.replace("\\'", "'").replace('"', '\\"')
+        try:
+            return json.loads('"' + body + '"')
+        except Exception:
+            return body.replace("\\'", "'")
+    # 模板字面量：无反引号/转义场景极少，按反斜杠转义简单处理
+    try:
+        return json.loads('"' + body.replace('"', '\\"').replace("\\`", "`") + '"')
+    except Exception:
+        return body
+
+
+def _parse_js_object_literal(text, start=0):
+    """解析 JS 对象/数组字面量（只含数据，无可执行表达式），返回 (value, end_pos)。"""
+    # 只解析从 start 开始的对象字面量；模块里对象后面可能还有 `;` 或换行，去掉尾部噪声。
+    text = text[start:].rstrip()
+    while text.endswith(";"):
+        text = text[:-1].rstrip()
+    start = 0
+    tokens = []
+    pos = start
+    n = len(text)
+    while pos < n:
+        m = _JS_NODE_DEFS_LEXER.match(text, pos)
+        if not m or m.end() == pos:
+            raise ValueError(f"unexpected JS token at {pos}: {text[pos:pos + 30]!r}")
+        pos = m.end()
+        kind = m.lastgroup
+        if kind is None:
+            continue
+        if kind == "punc":
+            tokens.append((kind, m.group(kind)))
+        elif kind == "num":
+            tokens.append(("value", json.loads(m.group(kind))))
+        elif kind == "ident":
+            word = m.group(kind)
+            if word == "true":
+                tokens.append(("value", True))
+            elif word == "false":
+                tokens.append(("value", False))
+            elif word == "null":
+                tokens.append(("value", None))
+            else:
+                tokens.append(("ident", word))
+        else:
+            tokens.append(("value", _js_unescape_string(m.group(kind))))
+    idx = [0]
+
+    def parse_value():
+        if idx[0] >= len(tokens):
+            raise ValueError("unexpected end of JS literal")
+        kind, value = tokens[idx[0]]
+        if kind == "punc" and value == "{":
+            idx[0] += 1
+            obj = {}
+            while True:
+                if idx[0] >= len(tokens):
+                    raise ValueError("unterminated object")
+                k, v = tokens[idx[0]]
+                if k == "punc" and v == "}":
+                    idx[0] += 1
+                    return obj
+                if k not in ("value", "ident") or isinstance(v, (dict, list, bool)) or v is None:
+                    raise ValueError(f"bad object key at token {idx[0]}: {v!r}")
+                v = str(v)
+                idx[0] += 1
+                if idx[0] >= len(tokens) or tokens[idx[0]] != ("punc", ":"):
+                    raise ValueError(f"missing ':' at token {idx[0]}")
+                idx[0] += 1
+                obj[v] = parse_value()
+                if idx[0] < len(tokens) and tokens[idx[0]] == ("punc", ","):
+                    idx[0] += 1
+        if kind == "punc" and value == "[":
+            idx[0] += 1
+            arr = []
+            while True:
+                if idx[0] >= len(tokens):
+                    raise ValueError("unterminated array")
+                if tokens[idx[0]] == ("punc", "]"):
+                    idx[0] += 1
+                    return arr
+                arr.append(parse_value())
+                if idx[0] < len(tokens) and tokens[idx[0]] == ("punc", ","):
+                    idx[0] += 1
+        if kind == "value":
+            idx[0] += 1
+            return value
+        if kind == "ident":
+            # 导出映射表 `{ExportName: aliasVar}` 的值是标识符；按变量名返回。
+            idx[0] += 1
+            return value
+        raise ValueError(f"unexpected token {kind}:{value!r}")
+
+    return parse_value(), pos
+
+
+def _find_frontend_assets_dir():
+    """定位已安装的 comfyui_frontend_package/static/assets 目录，找不到返回 None。"""
+    import sys
+    candidates = []
+    for p in sys.path:
+        if p and os.path.isdir(p):
+            candidates.append(os.path.join(p, "comfyui_frontend_package", "static", "assets"))
+    try:
+        comfy_root = Path(__file__).resolve().parent.parent.parent
+        candidates.append(str(comfy_root / ".venv" / "Lib" / "site-packages" / "comfyui_frontend_package" / "static" / "assets"))
+    except Exception:
+        pass
+    for path in candidates:
+        if os.path.isdir(path):
+            return Path(path)
+    return None
+
+
+def _read_frontend_i18n_node_defs(locale="zh"):
+    """
+    读取前端内置官方语言包中的 nodeDefs（只读静态解析，不执行任何 JS）。
+
+    不同前端版本的打包文件名带内容哈希，因此从 i18n-*.js 的 locale 映射表里
+    解析 `"./zh/nodeDefs.json":()=>import("./nodeDefs-XXXX.js")` 定位模块文件。
+    """
+    assets = _find_frontend_assets_dir()
+    if not assets:
+        return {}
+    try:
+        i18n_file = None
+        for f in sorted(assets.glob("i18n-*.js")):
+            text = f.read_text(encoding="utf-8", errors="replace")
+            if f"./{locale}/nodeDefs.json" in text:
+                i18n_file = f
+                break
+        if i18n_file is None:
+            return {}
+        text = i18n_file.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r'"\./' + re.escape(locale) + r'/nodeDefs\.json":\(\)=>\w+\(\(\)=>import\(`\./([^`]+)`\)', text)
+        if not m:
+            return {}
+        module_file = assets / m.group(1)
+        if not module_file.is_file():
+            return {}
+        module_text = module_file.read_text(encoding="utf-8", errors="replace")
+        export_pos = module_text.rfind("export{")
+        if export_pos < 0:
+            return {}
+        export_block = module_text[export_pos:]
+        em = re.search(r"\b([A-Za-z_$][\w$]*)\s+as\s+default\b", export_block)
+        if not em:
+            return {}
+        alias = em.group(1)
+        body = module_text[:export_pos]
+        # 模块结构：每个节点定义是独立变量 `var e={display_name:...},t={...},...;`，
+        # 末尾 `nb={APG:e,ARVideoI2V:t,...}` 把导出名映射到这些变量，`nb as default`。
+        # 因此这里按顶层声明位置切出每个变量，再解析 default 映射表并按别名取值。
+        variables = {}
+        # 扫描顶层（花括号/方括号深度为 0、字符串之外）的 `name={` 声明；
+        # 每个定义以独立变量保存，属性顺序不固定（display_name 可能在后）。
+        depth = 0
+        in_string = None
+        i = 0
+        n = len(body)
+        decls = []
+        while i < n:
+            ch = body[i]
+            if in_string:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == in_string:
+                    in_string = None
+            elif ch in ("`", '"', "'"):
+                in_string = ch
+            elif ch in "{[":
+                depth += 1
+            elif ch in "}]":
+                depth -= 1
+            elif depth == 0 and ch == "=" and i + 1 < n and body[i + 1] == "{":
+                j = i - 1
+                while j >= 0 and body[j].isspace():
+                    j -= 1
+                k = j
+                while k >= 0 and (body[k].isalnum() or body[k] in "_$"):
+                    k -= 1
+                name = body[k + 1:j + 1]
+                if name and re.match(r"^[A-Za-z_$][\w$]*$", name):
+                    decls.append((name, i + 1))
+            i += 1
+        for idx, (name, start) in enumerate(decls):
+            end = decls[idx + 1][1] - 1 if idx + 1 < len(decls) else n
+            # 截到下一个声明前的最后一个 `}`，解析器遇到尾部噪声会忽略。
+            try:
+                value, _ = _parse_js_object_literal(body[start:end])
+            except Exception:
+                continue
+            if isinstance(value, dict):
+                variables[name] = value
+        default_value = variables.get(alias)
+        if isinstance(default_value, dict):
+            # default 若是导出映射表 `{ExportName: aliasVar}`（值均为变量名字符串），
+            # 按映射取回每个节点定义；否则它本身就是单个节点定义。
+            values = list(default_value.values())
+            if values and any(isinstance(v, str) and v in variables for v in values):
+                result = {}
+                for export_name, var_name in default_value.items():
+                    # 映射表里多数值是变量名字符串（如 `KSampler:Vo`），少数导出键
+                    # 直接内联了对象字面量（如 `"Video Slice":{...}`），两种都接受。
+                    target = variables.get(var_name) if isinstance(var_name, str) else var_name
+                    if isinstance(target, dict):
+                        result[export_name] = target
+                return result
+            return default_value
+        return {}
+    except Exception as e:
+        logger.debug("读取前端内置 nodeDefs 失败：%s", e)
+        return {}
+
+
+def _collect_backend_object_info():
+    """
+    在 ComfyUI 进程内收集当前已加载节点的 /object_info 等价定义。
+
+    直接读取 nodes.NODE_CLASS_MAPPINGS 并调用各节点的 INPUT_TYPES()，与
+    ComfyUI server.get_object_info 使用同一数据源；不需要启动额外 HTTP 请求，
+    也不会在启动钩子里等待自身服务。失败时返回空字典。
+    """
+    try:
+        import nodes as comfy_nodes
+        mappings = getattr(comfy_nodes, "NODE_CLASS_MAPPINGS", {}) or {}
+        display_map = getattr(comfy_nodes, "NODE_DISPLAY_NAME_MAPPINGS", {}) or {}
+        out = {}
+        for class_name, cls in mappings.items():
+            try:
+                try:
+                    from comfy_api.internal import _ComfyNodeInternal
+                    is_v3 = issubclass(cls, _ComfyNodeInternal)
+                except Exception:
+                    is_v3 = False
+                if is_v3:
+                    info = cls.GET_NODE_INFO_V1()
+                else:
+                    info = {
+                        "input": cls.INPUT_TYPES(),
+                        "output": list(getattr(cls, "RETURN_TYPES", ()) or ()),
+                        "output_name": list(getattr(cls, "RETURN_NAMES", ()) or getattr(cls, "RETURN_TYPES", ()) or ()),
+                        "display_name": display_map.get(class_name, class_name),
+                        "description": getattr(cls, "DESCRIPTION", "") or "",
+                        "python_module": getattr(cls, "RELATIVE_PYTHON_MODULE", "nodes"),
+                    }
+                    if hasattr(cls, "OUTPUT_TOOLTIPS"):
+                        info["output_tooltips"] = list(cls.OUTPUT_TOOLTIPS)
+                if isinstance(info, dict):
+                    out[class_name] = info
+            except Exception:
+                continue
+        return out
+    except Exception as e:
+        logger.debug("反射后端节点定义失败：%s", e)
+        return {}
+
+
+def _has_cjk_text(text):
+    return isinstance(text, str) and any("\u3400" <= ch <= "\u9fff" for ch in text)
+
+
+def _find_nodes_file_for_class(class_name, nodes_dir):
+    """在 Nodes 词典目录中查找已收录某节点类的文件（按文件名排序，稳定返回）。"""
+    if not os.path.isdir(nodes_dir):
+        return None
+    for fname in sorted(os.listdir(nodes_dir)):
+        if not fname.endswith(".json"):
+            continue
+        path = Path(nodes_dir) / fname
+        data = try_get_json(path)
+        if isinstance(data, dict) and class_name in data:
+            return path
+    return None
+
+
+def backfill_node_dictionaries(locale="zh-CN", disabled_plugins=None):
+    """
+    自动补齐当前已加载后端节点的词典缺口（不调用 LLM，不覆盖已有译法）。
+
+    1. 反射当前 ComfyUI 已加载的全部节点类（含 v3 节点）；
+    2. 只读解析前端内置官方 zh nodeDefs；
+    3. 对本插件节点词典中完全缺失的节点类：仅把官方已有中文的标题/描述/字段名写入
+       Nodes/AutoGenerated-Backend.json（其他字段留给运行时兜底或后续翻译）；
+    4. 对已收录但缺中文 title/description 的节点、缺中文的字段：用官方 zh 补入。
+    5. 由 sync_official_node_defs 统一编译为官方 nodeDefs.json。
+
+    Returns:
+        {"classes_added": int, "fields_added": int, "titles_added": int}
+    """
+    stats = {"classes_added": 0, "fields_added": 0, "titles_added": 0}
+    try:
+        nodes_dir = Path(LOCALES_DIR) / locale / "Nodes"
+        if not nodes_dir.is_dir():
+            return stats
+        info = _collect_backend_object_info()
+        if not info:
+            return stats
+        official_zh = _read_frontend_i18n_node_defs("zh")
+        if not official_zh:
+            return stats
+
+        existing = get_nodes_translation(locale, disabled_plugins)
+        added = {}
+        for class_name in info.keys():
+            if class_name in existing:
+                continue
+            zh = official_zh.get(class_name)
+            if not isinstance(zh, dict):
+                continue
+            entry = {}
+            display = zh.get("display_name")
+            if _has_cjk_text(display):
+                entry["title"] = display.strip()
+            desc = zh.get("description")
+            if _has_cjk_text(desc):
+                entry["description"] = desc.strip()
+            inputs = {}
+            for field, spec in (zh.get("inputs") or {}).items():
+                if isinstance(spec, dict) and _has_cjk_text(spec.get("name")):
+                    inputs[field] = spec["name"].strip()
+            if inputs:
+                entry["inputs"] = inputs
+            outputs = {}
+            backend_names = info.get(class_name, {}).get("output_name") or []
+            for idx, spec in (zh.get("outputs") or {}).items():
+                if not (isinstance(spec, dict) and _has_cjk_text(spec.get("name"))):
+                    continue
+                key = backend_names[int(idx)] if idx.isdigit() and int(idx) < len(backend_names) else str(idx)
+                if isinstance(key, str) and key:
+                    outputs[key] = spec["name"].strip()
+            if outputs:
+                entry["outputs"] = outputs
+            if entry:
+                added[class_name] = entry
+        if added:
+            gen_path = nodes_dir / GENERATED_NODES_FILE
+            current = try_get_json(gen_path) if gen_path.is_file() else {}
+            if not isinstance(current, dict):
+                current = {}
+            for class_name, entry in added.items():
+                if class_name not in current:
+                    current[class_name] = entry
+                    stats["classes_added"] += 1
+                    stats["fields_added"] += len(entry.get("inputs") or {})
+            _write_json_atomic(gen_path, dict(sorted(current.items())))
+            existing.update(added)
+
+        # 已有节点：只补官方有中文且本地缺失的标题/描述/字段中文名
+        changed_files = {}
+        for class_name, zh in official_zh.items():
+            ours = existing.get(class_name)
+            if not isinstance(ours, dict) or not isinstance(zh, dict):
+                continue
+            path = _find_nodes_file_for_class(class_name, nodes_dir)
+            if path is None:
+                continue
+            data = changed_files.get(path)
+            if data is None:
+                data = try_get_json(path)
+                if not isinstance(data, dict):
+                    continue
+                changed_files[path] = data
+            ours = data.get(class_name)
+            if not isinstance(ours, dict):
+                continue
+            dirty = False
+            display = zh.get("display_name")
+            if _has_cjk_text(display) and not ours.get("title"):
+                ours["title"] = display.strip()
+                stats["titles_added"] += 1
+                dirty = True
+            desc = zh.get("description")
+            if _has_cjk_text(desc) and not ours.get("description"):
+                ours["description"] = desc.strip()
+                stats["fields_added"] += 1
+                dirty = True
+            for section in ("inputs", "widgets"):
+                raw = ours.get(section)
+                if not isinstance(raw, dict):
+                    continue
+                for field, spec in (zh.get("inputs") or {}).items():
+                    if field not in raw or not isinstance(spec, dict):
+                        continue
+                    name = spec.get("name")
+                    if not _has_cjk_text(name):
+                        continue
+                    cur = raw.get(field)
+                    if isinstance(cur, str) and not _has_cjk_text(cur) and cur == field:
+                        raw[field] = name.strip()
+                        stats["fields_added"] += 1
+                        dirty = True
+            if dirty and path.name != GENERATED_NODES_FILE:
+                _write_json_atomic(path, data)
+
+        if stats["classes_added"] or stats["fields_added"] or stats["titles_added"]:
+            logger.info("节点词典自动补齐：新增 %d 个节点类、%d 个字段、%d 个标题",
+                        stats["classes_added"], stats["fields_added"], stats["titles_added"])
+        return stats
+    except Exception as e:
+        logger.warning("节点词典自动补齐失败：%s", e)
+        return stats

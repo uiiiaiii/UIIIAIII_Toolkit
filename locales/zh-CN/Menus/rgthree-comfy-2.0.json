@@ -203,5 +203,17 @@
     "Regex matched against node titles. Empty means no title filter.": "用于匹配节点标题的正则表达式。留空表示不过滤标题。",
     "One colour. Empty means no colour filter.": "只匹配一种颜色。留空表示不过滤颜色。",
     "Only used when sort is \"custom alphabet\".": "仅当排序方式为“自定义字母表”时使用。",
-    "\"max one\" turns the others off; \"always one\" refuses to leave all off.": "“max one”会关闭其他节点；“always one”拒绝全部关闭。"
+    "\"max one\" turns the others off; \"always one\" refuses to leave all off.": "“max one”会关闭其他节点；“always one”拒绝全部关闭。",
+    "Mute all": "全部静音",
+    "Bypass all": "全部绕过",
+    "Enable all": "全部启用",
+    "Toggle all": "全部切换",
+    "Use Last Queued Seed": "使用上次队列的随机种",
+    "Reset Crop": "重置裁剪",
+    "REMOVE Comfy Action": "移除 Comfy 操作",
+    "MOVE to end": "移到末尾",
+    "➕ Add Lora": "➕ 添加 LoRA",
+    "Add Lora": "添加 LoRA",
+    "Loop detected": "检测到循环",
+    "PowerLoraLoaderHeaderWidget": "权重Lora加载器"
 }

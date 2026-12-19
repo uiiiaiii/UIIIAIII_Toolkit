@@ -853,7 +853,9 @@
             "green": "绿色",
             "blue": "蓝色",
             "mask": "遮罩"
-        }
+        },
+        "title": "拆分图像通道",
+        "description": "将图像拆分为红色、绿色和蓝色图像，以及一个 Alpha 蒙版。"
     },
     "MergeImageChannels": {
         "title": "合并图像通道",

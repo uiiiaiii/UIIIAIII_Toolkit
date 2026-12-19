@@ -17,6 +17,31 @@ import {
 const _NUMERIC_PLACEHOLDER_RE = /^(count|n|num|number|i|idx|index|x|y|w|h|width|height|lo|hi|min|max|seconds?|minutes?|hours?|ms|fps)$/i;
 
 /**
+ * 通用 DOM 文本翻译的“歧义短键”保护。
+ *
+ * 全局 Menu 合并了官方 i18n 与各插件词典，其中大量短键来自下拉选项值、颜色名、
+ * 数学函数等（如 clear→晴朗、close→闭运算、open→开运算、play→游乐元素、
+ * add→相加、next→后向插值、error→错误、debug→Debug、low quality→低质量）。
+ * 它们在节点字段和下拉选项里是正确译文，但用同一份词典替换任意普通 DOM 文本时，
+ * 会把界面按钮/状态/文件名误译。这里在通用文本路径拒绝：
+ *   1. 纯英文小写单词（≤6 个字母）——绝大多数是选项值/颜色/算法名；
+ *   2. 纯符号/数字/单字符类极短键（如 "?"、"A:"、"B:"、"0s"、"1x"）。
+ * 注意：节点字段翻译（main.js applyNodeTranslation）与下拉选项（allowShort）走各自
+ * 的词典查询，不受此过滤影响；Title Case（如 "Clear"、"Save"）等真正的界面按钮文案
+ * 仍可正常翻译。
+ */
+const _LOWERCASE_WORD_KEY_RE = /^[a-z]{1,6}$/;
+const _SHORT_SYMBOL_KEY_RE = /^[\x20-\x7e]{1,3}$/;
+
+function isAmbiguousGenericKey(text) {
+  const key = String(text ?? "").trim();
+  if (!key) return true;
+  if (_LOWERCASE_WORD_KEY_RE.test(key)) return true;
+  if (_SHORT_SYMBOL_KEY_RE.test(key) && !/[A-Za-z]{2,}/.test(key)) return true;
+  return false;
+}
+
+/**
  * 节点库树的英文分类名集合（来自后端 /object_info 的原始 category）。
  *
  * 不能从 LiteGraph.registered_node_types 取：那里的 category 已被翻译成中文，
@@ -88,15 +113,9 @@ class TExe {
       return null;
     }
 
-    // 通用文本拒绝超短 key：字典里的单字符/双字符小写条目（如 s→秒、of→共）
-    // 来自下拉选项值，一旦标题或句子被拆成片段就会误命中（"Properties" 变
-    // "Propertie秒"）。下拉选项翻译显式传 allowShort，不受此限制。
-    if (!opts?.allowShort) {
-      const shortKey = String(txt).trim();
-      if (/^[A-Za-z0-9]$/.test(shortKey) || /^[a-z]{2}$/.test(shortKey)) {
-        return null;
-      }
-    }
+    // 通用文本拒绝歧义短键：纯小写短词来自下拉选项/颜色/算法名，纯符号/数字类短键
+    // 只对选项/字段有意义；下拉选项翻译显式传 allowShort，不受此限制。
+    if (!opts?.allowShort && isAmbiguousGenericKey(txt)) return null;
     const direct = this.T?.Menu?.[txt] || this.T?.Menu?.[txt?.trim?.()];
     if (direct) return direct;
 
@@ -297,6 +316,11 @@ class TExe {
       // 图标字体元素里的字符不参与翻译
       if (el.closest("i, svg, [class*='icon-'], [class*='lucide']")) return true;
 
+      // 自定义 DOM widget（插件通过 addDOMWidget 自绘的 DOM 控件）：其内部文字由插件
+      // 直接写进 DOM，不属于节点数据层/叠加层管理的 label，允许通用 DOM 翻译。
+      // 输入控件、contenteditable 与图标已在上面排除。
+      if (el.closest("[data-uiiaiii-domwidget]")) return false;
+
       // 画布节点内部交给节点数据层首帧写入；但节点上的操作按钮
       // （Issues / Show advanced / Enter subgraph 等）只在 DOM 上，需要放行。
       if (el.closest(".lg-node")) {
@@ -332,6 +356,26 @@ class TExe {
     try {
       const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
       return !!el?.closest?.(".tree-node, [role='treeitem']");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * 目标是否位于明确的菜单/对话框上下文：这些区域的短词是真实界面文案
+   * （如右键菜单的 clear/close、设置面板下拉里的 open/closed 等），
+   * 不应被通用文本的“歧义短键”过滤误伤。
+   */
+  isMenuContext(node) {
+    try {
+      const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+      if (!el?.closest) return false;
+      return !!el.closest(
+        "[role='menu'], [role='menuitem'], .litecontextmenu, .p-contextmenu, "
+        + ".p-dialog, .p-dialog-mask, [role='dialog'], [data-dialog-key], "
+        + ".comfy-modal, .comfyui-menu, .comfyui-popup, .comfy-menu, "
+        + "[role='listbox'], [role='option']"
+      );
     } catch (e) {
       return false;
     }
@@ -400,7 +444,19 @@ class TExe {
       const inTree = isText
         ? !!ctx?.inTree
         : (ctx?.inTree === true ? true : this.inTreeContext(target));
-      const translate = inTree ? (t) => this.MTTree(t) : (t) => this.MT(t);
+      // 语义上下文：菜单/对话框里的短词（如 clear/close/open/play）是明确的界面文案，
+      // 与画布节点外普通 DOM 中的同名文本不同，允许走完整 MT 匹配。
+      const inMenuContext = isText
+        ? !!ctx?.inMenu
+        : (ctx?.inMenu === true ? true : this.isMenuContext(target));
+      // 自定义 DOM widget 内部（插件自绘文案，如 KJ 预览面板）：属于明确的界面文案，
+      // 允许短词（如 idle）走完整 MT 匹配，不再被通用歧义短键过滤拦掉。
+      const inDomWidget = isText
+        ? !!ctx?.domWidget
+        : (ctx?.domWidget === true ? true : !!(target.closest?.("[data-uiiaiii-domwidget]")));
+      const translate = inTree
+        ? (t) => this.MTTree(t)
+        : (t) => this.MT(t, (inMenuContext || inDomWidget) ? { allowShort: true } : null);
 
       // 官方已翻译的设置项：只检查单个文本节点，
       // 避免对大子树反复拼接 textContent（深层 DOM 下是 O(N²) 开销）
@@ -420,7 +476,7 @@ class TExe {
       }
 
       if (target.childNodes && target.childNodes.length) {
-        const childCtx = { skip: false, inTree };
+        const childCtx = { skip: false, inTree, inMenu: inMenuContext, domWidget: inDomWidget };
         const childNodes = Array.from(target.childNodes);
         for (const childNode of childNodes) {
           this.replaceText(childNode, childCtx);
@@ -684,10 +740,105 @@ export function restoreNodeDomText(reverseMap, skipNodeIds) {
 export function stopMenuTranslation() {
   try {
     texe.cleanupObservers();
+    stopDomWidgetObservers();
     texe.T = null;
   } catch (e) {
     error("停止界面翻译失败:", e);
   }
+}
+
+// ---------------------------------------------------------------------------
+// 自定义 DOM widget（addDOMWidget 自绘 DOM 控件）通用翻译
+// ---------------------------------------------------------------------------
+
+// 已标记的 DOM widget 根（Set 便于关闭后重新开启时遍历恢复观察器；
+// 断开连接的根在 translateCustomDomWidgets/resumeDomWidgetObservers 中清理）。
+const _domWidgetRoots = new Set();
+const _domWidgetObservers = new Map(); // root element -> MutationObserver
+
+/** 节点控件是否为插件自绘的 DOM widget（有独立 element 根且不是文本输入控件）。 */
+function isCustomDomWidget(widget) {
+  try {
+    if (!widget || typeof widget !== "object") return false;
+    const el = widget.element;
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    // 文本输入类控件内部是 textarea/contenteditable，不参与 DOM 文本翻译。
+    if (widget.type === "customtext" || widget.type === "text" || widget.type === "string") return false;
+    if (el.matches?.("textarea, input, [contenteditable='true'], [contenteditable='']")) return false;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * 标记节点上所有自定义 DOM widget 根并挂载动态文本观察器。
+ * 插件会持续改写 textContent（进度/状态/单位切换），因此对标记根监听 childList +
+ * characterData，在每次改写后重新翻译；根被移除时自动断开。
+ */
+export function translateCustomDomWidgets(node) {
+  try {
+    const widgets = node?.widgets;
+    if (!Array.isArray(widgets)) return;
+    for (const w of widgets) {
+      if (!isCustomDomWidget(w)) continue;
+      const root = w.element;
+      if (!_domWidgetRoots.has(root)) {
+        _domWidgetRoots.add(root);
+        root.setAttribute?.("data-uiiaiii-domwidget", "1");
+      }
+      ensureDomWidgetObserver(root);
+      if (texe.T) texe.translateAllText(root);
+    }
+  } catch (e) { /* 忽略 */ }
+}
+
+/** 为已标记的 DOM widget 根确保挂有动态文本观察器（幂等）。 */
+function ensureDomWidgetObserver(root) {
+  if (!root || !root.isConnected || _domWidgetObservers.has(root)) return;
+  const observer = new MutationObserver(() => {
+    if (!root.isConnected || !texe.T) {
+      if (!root.isConnected) disconnectDomWidgetObserver(root);
+      return;
+    }
+    // 插件刚写入的文本节点：整根重新走 replaceText（已译文本会被跳过）。
+    texe.translateAllText(root);
+  });
+  observer.observe(root, { childList: true, subtree: true, characterData: true });
+  _domWidgetObservers.set(root, observer);
+}
+
+function disconnectDomWidgetObserver(root) {
+  try {
+    const observer = _domWidgetObservers.get(root);
+    if (observer) {
+      observer.disconnect();
+      _domWidgetObservers.delete(root);
+    }
+    if (root && !root.isConnected) _domWidgetRoots.delete(root);
+  } catch (e) { /* 忽略 */ }
+}
+
+/** 关闭翻译时断开所有 DOM widget 观察器（文本由 restoreDomTranslations 还原）。 */
+export function stopDomWidgetObservers() {
+  try {
+    for (const observer of _domWidgetObservers.values()) observer.disconnect();
+    _domWidgetObservers.clear();
+  } catch (e) { /* 忽略 */ }
+}
+
+/** 关闭翻译后重新开启时恢复 DOM widget 观察器并立即重译已标记的根。 */
+export function resumeDomWidgetObservers() {
+  try {
+    for (const root of _domWidgetRoots) {
+      if (!root?.isConnected) {
+        _domWidgetRoots.delete(root);
+        continue;
+      }
+      ensureDomWidgetObserver(root);
+      if (texe.T) texe.translateAllText(root);
+    }
+  } catch (e) { /* 忽略 */ }
 }
 
 export function applyMenuTranslation(T) {

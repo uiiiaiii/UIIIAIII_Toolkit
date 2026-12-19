@@ -369,7 +369,15 @@ def _apply_dict_to_input(
 
         # title / description：原文未持久化，仅当节点结构未变
         #（inputs/outputs/widgets 全部命中字典）时复用同类名节点的旧译文
-        structure_unchanged = bool(cached) and not any(
+        # 注意：只有输入节点确实带了 inputs/outputs/widgets 段时才能比较“结构是否未变”。
+        # 增量翻译会发送只含 description（或只含 widgets 子集）的节点；此时 api_def 中
+        # 没有结构字段是“输入里没有结构”，不能当成“结构全部命中字典”，否则 description
+        # 会被误判为可复用缓存并跳过 API，永远返回英文原文。
+        has_structure_in_input = any(
+            isinstance(node_def.get(f), dict) and bool(node_def.get(f))
+            for f in ("inputs", "outputs", "widgets")
+        )
+        structure_unchanged = bool(cached) and has_structure_in_input and not any(
             f in api_def for f in ("inputs", "outputs", "widgets")
         )
         if structure_unchanged:

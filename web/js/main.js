@@ -9,8 +9,18 @@
 // ComfyUI 已废弃 /scripts/app.js 等 legacy 导入路径，改用运行时全局对象
 // （window.comfyAPI 由前端在加载扩展前挂载；window.app 兼容更早的版本）
 const app = window.comfyAPI?.app?.app || window.app;
-import { applyMenuTranslation, observeFactory, restoreDomTranslations, restoreNodeDomText, stopMenuTranslation, translateAllDom } from "./MenuTranslate.js";
+import { applyMenuTranslation, observeFactory, restoreDomTranslations, restoreNodeDomText, resumeDomWidgetObservers, stopMenuTranslation, translateAllDom, translateCustomDomWidgets } from "./MenuTranslate.js";
 import { registerSettings, addPanelButtons, setupPluginManager } from "./SettingsPanel.js";
+import {
+  registerLabelAdapter,
+  findLabelAdapters,
+  collectWidgetTranslations,
+  syncAdaptersForNode,
+  restoreAdaptersForNode,
+  patchAdapters,
+} from "./label_adapters.js";
+import { rgthreeLabelAdapter } from "./adapters/rgthree.js";
+import { displayOverlay } from "./display_overlay.js";
 import {
   isAlreadyTranslatedText,
   isAlreadyTranslated,
@@ -30,9 +40,57 @@ export class TUtils {
     NodeCategory: {},
   };
 
+  /** 显示层叠加管理器（实时切换 / 宿主回写隔离 / 序列化挂起）。 */
+  static overlay = displayOverlay;
+
+  /** 配置叠加管理器：把“已知译文”判定与中文检测接入统一账本。 */
+  static configureOverlay() {
+    try {
+      displayOverlay.configure({
+        isKnownTranslation: (text) => isAlreadyTranslatedText(text),
+        containsCjk: (text) => TUtils.containsCjk(text),
+      });
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /** 叠加激活状态（= 翻译开关；主开关决定 getter 返回 base 还是 translated）。 */
+  static setOverlayActive(enabled) {
+    try {
+      displayOverlay.configure({
+        isKnownTranslation: (text) => isAlreadyTranslatedText(text),
+        containsCjk: (text) => TUtils.containsCjk(text),
+      });
+      TUtils.syncOverlayCustomFlags();
+      displayOverlay.setActive(!!enabled);
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /** 把宿主/用户设置的“自定义标题/自定义标签”同步给叠加层（用户输入优先于翻译覆盖）。 */
+  static syncOverlayCustomFlags() {
+    try {
+      const graph = (window.comfyAPI?.app?.app || window.app)?.graph;
+      for (const node of this.collectAllNodes(graph)) {
+        if (!node) continue;
+        const rec = displayOverlay._records.get(node);
+        if (rec && node._translation_custom_title) rec.custom = true;
+        for (const key of ["widgets", "inputs", "outputs"]) {
+          const arr = node[key];
+          if (!Array.isArray(arr)) continue;
+          for (const item of arr) {
+            if (!item) continue;
+            const itemRec = displayOverlay._records.get(item);
+            if (!itemRec || itemRec.custom) continue;
+            if (this.isCustomWidgetLabel(item) || (key !== "widgets" && this.isUserCustomLabel(item, node))) {
+              itemRec.custom = true;
+            }
+          }
+        }
+      }
+    } catch (e) { /* 忽略 */ }
+  }
+
   static async syncTranslation(OnFinished = () => {}, force = false) {
     try {
-      translatedValueSet.clear();
       const enabled = isTranslationEnabled();
       const locale = currentConfig.locale;
       if (!TUtils._dictCache) TUtils._dictCache = new Map();
@@ -51,6 +109,8 @@ export class TUtils {
       if (dict) {
         TUtils.buildTranslatedValueSet(dict);
       } else {
+        translatedValueSet.clear();
+        TUtils._translatedValueSetSource = null;
         // 首次加载/首次切换该语言：拉取字典并缓存
         dict = { Menu: {}, Nodes: {}, NodeCategory: {} };
         try {
@@ -82,6 +142,11 @@ export class TUtils {
       // 字典版本号：切换语言/重新同步后，绘制兜底立即重新扫描所有节点
       TUtils._dictVersion = (TUtils._dictVersion || 0) + 1;
 
+      // 叠加层激活状态与翻译开关/字典就绪同步：字典加载完成前 getter 无译文可返回，
+      // 加载完成后立即生效（首帧加载场景）。
+      TUtils.configureOverlay();
+      displayOverlay.setActive(!!enabled);
+
       // 暴露当前翻译字典给其他模块（顶部按钮等按字典显示译文）
       window.__UiTranslated = TUtils.T;
 
@@ -91,6 +156,8 @@ export class TUtils {
       if (enabled) translateAllDom(TUtils.T);
       // 注入 vue-i18n 消息：官方组件（右侧面板标题/标签等）首帧即中文
       TUtils.injectI18nTranslations(enabled);
+      // 通用动态文案模板（`Enable ${title}` 等）随词典同步重建
+      TUtils.installDynamicLabelTemplates();
 
       OnFinished();
     } catch (err) {
@@ -101,7 +168,7 @@ export class TUtils {
 
   /** 规范化后端字典：合并分类到 Menu、提取节点标题 */
   static normalizeTranslationDict(resp) {
-    const dict = { Menu: {}, Nodes: {}, NodeCategory: {} };
+    const dict = { Menu: {}, Nodes: {}, NodeCategory: {}, NodeDefs: {} };
     for (const key of Object.keys(dict)) {
       dict[key] = (resp && resp[key]) || {};
     }
@@ -121,15 +188,22 @@ export class TUtils {
 
   /** 构建“已翻译文本”集合，供恢复逻辑识别残留译文 */
   static buildTranslatedValueSet(dict) {
+    // 同一份字典对象（_dictCache 命中且未经 force 重建）直接复用已构建的集合：
+    // 切换开关时字典内容不变，避免每次重建约 5000 条文本集合（实测 ~67ms）。
+    if (dict && TUtils._translatedValueSetSource === dict) return;
     translatedValueSet.clear();
+    TUtils._translatedValueSetSource = dict || null;
     if (!dict) return;
 
     // ---- 提取所有字典内容 ----
     for (const d of [dict.Menu, dict.NodeCategory]) {
       if (!d) continue;
       for (const [key, val] of Object.entries(d)) {
-        // 跳过 value==key：英文原样不算翻译，避免该英文词被判为"已翻译"而永远跳过
-        if (val && typeof val === 'string' && key !== val) translatedValueSet.add(val);
+        // 跳过 value==key 以及仅大小写不同的原样回写（如 SIGMAS/sigmas → Sigmas）：
+        // 它们不是真正的译文，否则会把 "Sigmas" 这类正常英文词误判成已翻译而永远跳过。
+        if (val && typeof val === 'string' && key !== val && key.toLowerCase() !== val.toLowerCase()) {
+          translatedValueSet.add(val);
+        }
       }
     }
     for (const nodeKey in dict.Nodes) {
@@ -139,12 +213,31 @@ export class TUtils {
       for (const cat of ['inputs', 'outputs', 'widgets']) {
         if (nodeDict[cat]) {
           for (const [key, val] of Object.entries(nodeDict[cat])) {
-            // 跳过 value==key：未翻译原文不视为已翻译
-            if (val && typeof val === 'string' && key !== val) translatedValueSet.add(val);
+            // 跳过 value==key 与仅大小写不同的原样回写：未翻译原文不视为已翻译
+            if (val && typeof val === 'string' && key !== val && key.toLowerCase() !== val.toLowerCase()) {
+              translatedValueSet.add(val);
+            }
           }
         }
       }
     }
+  }
+
+  /**
+   * 查找对象 label 属性的描述符：先看自有属性，再沿原型链向上找。
+   * 新版 ComfyUI 的 widget label 是原型访问器（继承自 BaseWidget/具体 Widget 类），
+   * 仅检查 Object.getPrototypeOf(item) 会漏掉更上层的访问器。
+   */
+  static findLabelDescriptor(obj) {
+    let current = obj;
+    let depth = 0;
+    while (current && depth < 12) {
+      const desc = Object.getOwnPropertyDescriptor(current, "label");
+      if (desc) return desc;
+      current = Object.getPrototypeOf(current);
+      depth++;
+    }
+    return null;
   }
 
   /**
@@ -167,87 +260,155 @@ export class TUtils {
   }
 
   /**
-   * rgthree Fast Groups / Fast Muter / Bypasser 行控件适配层。
+   * 通用动态文案模板翻译（不绑定任何插件名）。
    *
-   * 这些行是 DOM widget：label 与 yes/no 由 rgthreeApi.updateView() 直接写
-   * labelEl.textContent / toggleText.textContent，完全不经过 Canvas 的
-   * drawNodeWidgets，所以普通 widget.label 翻译对它们无效，且每次点击切换
-   * 都会把 toggleText 重置回 "yes"/"no"。
+   * 许多第三方节点用 `Verb ${动态值}` 构造控件显示文案（如 rgthree 原生 toggle 行的
+   * `Enable ${title}`、按钮的 `Add ${name}`）。这里按通用模板表匹配，只返回显示译文，
+   * 绝不改写 widget.name/value 等被插件用于匹配或序列化的字段。
    *
-   * 适配方式：包装 api.updateView——原始 updateView 先把英文写入 DOM，
-   * 随后 applyRgthreeDomText 把 labelEl 与 toggleText 替换为译文。
-   * state.label 始终保留英文原文（RG 刷新比对依赖它），
-   * state.toggled、工作流序列化完全不受影响。
+   * @param {string} raw 运行时原始文案（通常为 widget.name）
+   * @param {{name?:string}} [widget] 可选控件对象（保留参数位，便于以后按控件类型扩展）
+   * @returns {string|null} 译文；无匹配或禁用翻译时返回 null
    */
-  static ensureRgthreeToggleAdapter(node) {
+  static translateDynamicLabelTemplate(raw, widget = null) {
     try {
-      const widgets = node?.widgets;
-      if (!widgets) return;
-      for (const w of widgets) {
-        const api = w?.element?.rgthreeApi;
-        if (!api || typeof api.updateView !== "function") continue;
-        if (api._uiiaiii_wrapped) continue;
-        api._uiiaiii_wrapped = true;
-        const original = api.updateView;
-        api.updateView = function () {
-          // state.label 保持英文原文：RG 刷新时 widget.label != widgetLabel 的
-          // 比对不会误判为脏值，避免每轮刷新都触发无谓的 updateView。
-          // 翻译只发生在 DOM 显示层。
-          original.call(this);
-          TUtils.applyRgthreeDomText(w.element, api);
-        };
-        // 立即对当前已渲染的行生效一次
-        api.updateView();
+      if (!isTranslationEnabled()) return null;
+      if (typeof raw !== "string") return null;
+      const text = raw.trim();
+      if (!text) return null;
+      const templates = TUtils._dynamicLabelTemplates;
+      if (!templates) return null;
+      for (const [pattern, make] of templates) {
+        const m = pattern.exec(text);
+        if (!m) continue;
+        const rest = (m[1] || "").trim();
+        if (!rest) continue;
+        const title = this.resolveDynamicTemplateValue(rest, widget);
+        const translated = make(title);
+        if (typeof translated === "string" && translated && translated !== raw) return translated;
       }
-    } catch (e) { /* 不影响 RG 自身逻辑 */ }
+      return null;
+    } catch (e) {
+      return null;
+    }
   }
 
   /**
-   * Enable {用户名称} → 启用 {用户名称} 的 DOM 显示层翻译。
-   * 不修改 state.label（RG 刷新比对依赖原始英文），只改 labelEl 显示文本。
+   * 解析模板占位符的动态值：若它仍是英文（如目标节点类名 `ManualSigmas`），
+   * 先按节点词典/宿主 nodeDefs 反查中文标题；已是中文或找不到译文则原样保留。
    */
-  static translateRgthreeDisplayLabel(label) {
-    try {
-      if (!isTranslationEnabled()) return null;
-      if (typeof label !== "string" || !label) return null;
-      const m = /^Enable\s+(.+)$/.exec(label);
-      if (!m) return null;
-      const menu = TUtils.T?.Menu || {};
-      const prefix = menu["Enable"] || "启用";
-      return `${prefix} ${m[1]}`;
-    } catch (e) { return null; }
+  static resolveDynamicTemplateValue(value, widget = null) {
+    let title = value;
+    if (title && !this.containsCjk(title)) {
+      const nodes = this.T?.Nodes || {};
+      const direct = nodes[title]?.title;
+      if (typeof direct === "string" && direct && direct !== title) {
+        title = direct;
+      } else {
+        const target = widget?.targetNode;
+        const cls = target?.constructor?.comfyClass || target?.constructor?.type || target?.type;
+        const byClass = cls ? nodes[cls]?.title : null;
+        if (typeof byClass === "string" && byClass) {
+          title = byClass;
+        } else {
+          const orig = target?.constructor?._uiiaiii_orig_title;
+          const byOrig = orig ? nodes[orig]?.title : null;
+          if (typeof byOrig === "string" && byOrig) title = byOrig;
+        }
+      }
+      if (title === value) {
+        const host = this.getHostNodeDef(title);
+        if (host && typeof host.display_name === "string" && host.display_name && host.display_name !== title) {
+          title = host.display_name;
+        }
+      }
+    }
+    return title;
   }
 
-  /** updateView 执行后，把 RG 写死的 yes/no 与 labelEl 文本替换为译文 */
-  static applyRgthreeDomText(element, api) {
-    try {
-      if (!element) return;
-      const bar = element.firstElementChild;
-      const labelEl = bar?.children?.[0];
-      const toggleText = bar?.querySelector?.("button > span");
-      const label = api.state?.label;
-      if (!isTranslationEnabled()) {
-        // 关闭翻译：恢复 RG 原始英文显示
-        if (labelEl && typeof label === "string" && labelEl.textContent !== label) {
-          labelEl.textContent = label;
-          element.title = label;
-        }
-        if (toggleText) toggleText.textContent = api.state?.toggled ? "yes" : "no";
-        return;
+  /** 安装通用动态文案模板表（按当前界面语言取词，缺省中文）。 */
+  static installDynamicLabelTemplates() {
+    // 动词译文优先取 Menu 词典；词典尚未同步（T 为空）时回退到内置常用 UI 译文，
+    // 只有确实表示界面动作的中文动词才允许生成模板，避免把数学/颜色类歧义词
+    // （如 Add→相加、Clear→晴朗、Open→开运算）带入动态文案。
+    const t = (en, zh) => {
+      const v = this.T?.Menu?.[en];
+      return (typeof v === "string" && this.containsCjk(v)) ? v : zh;
+    };
+    const verbs = [
+      ["Enable", "启用"], ["Disable", "禁用"], ["Mute", "静音"], ["Unmute", "取消静音"],
+      ["Bypass", "绕过"], ["Unbypass", "取消绕过"], ["Toggle", "切换"],
+      ["Add", "添加"], ["Remove", "移除"], ["Edit", "编辑"], ["Rename", "重命名"],
+      ["Select", "选择"], ["Delete", "删除"], ["Save", "保存"], ["Load", "加载"],
+      ["Copy", "复制"], ["Paste", "粘贴"], ["Show", "显示"], ["Hide", "隐藏"],
+      ["Open", "打开"], ["Close", "关闭"], ["Search", "搜索"], ["Filter", "筛选"],
+      ["Sort", "排序"], ["Reset", "重置"], ["Clear", "清除"], ["Apply", "应用"],
+      ["Confirm", "确认"], ["Create", "创建"], ["Insert", "插入"], ["Run", "运行"],
+      ["Stop", "停止"], ["Start", "启动"], ["Refresh", "刷新"], ["Download", "下载"],
+      ["Upload", "上传"], ["Export", "导出"], ["Import", "导入"], ["New", "新建"],
+      ["View", "查看"], ["Use", "使用"], ["Pin", "固定"], ["Unpin", "取消固定"],
+      ["Expand", "展开"], ["Collapse", "折叠"], ["Randomize", "随机化"], ["Locate", "定位"],
+      ["Jump to", "跳转到"], ["Go to", "转到"], ["Move to", "移到"], ["Convert to", "转换为"],
+      ["Enable all", "全部启用"], ["Disable all", "全部禁用"], ["Mute all", "全部静音"],
+      ["Unmute all", "全部取消静音"], ["Bypass all", "全部绕过"], ["Unbypass all", "全部取消绕过"],
+      ["Toggle all", "全部切换"], ["Show all", "显示全部"], ["Hide all", "全部隐藏"],
+      ["Use last", "使用上次"], ["Reset to", "重置为"], ["Set to", "设为"],
+    ];
+    const templates = [];
+    for (const [en, zh] of verbs) {
+      const zhVerb = t(en, zh);
+      if (!zhVerb || zhVerb === en) continue;
+      if (!this.containsCjk(zhVerb)) continue;
+      templates.push([new RegExp("^" + en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+(.+)$"), (v) => `${zhVerb} ${v}`]);
+    }
+    this._dynamicLabelTemplates = templates;
+  }
+
+  /**
+   * 把适配器返回的显示译文写入 widget.label，并走统一账本（原文 / 已应用译文）。
+   * 用户手动改过的中文显示名保持不动；适配器只提供显示层译文，不碰其它字段。
+   */
+  static applyAdapterWidgetTranslation(widget, translated) {
+    if (!widget || typeof translated !== "string" || !translated) return;
+    // 原生 widget / slot 优先走叠加层（getter 按开关返回译文/原文，不改底层字段）。
+    if (this.overlaySetWidgetLabel(widget, translated)) return;
+    const raw = typeof widget.name === "string" ? widget.name : "";
+    const shown = (typeof widget.label === "string" && widget.label) ? widget.label : raw;
+    // 当前显示已经是目标译文：补齐原文账本即可。
+    if (translated === shown) {
+      if (widget._uiiaiii_orig_label === undefined) {
+        this.recordItemLabelOrigin(widget, raw === shown ? null : raw);
       }
-      if (labelEl && typeof label === "string") {
-        const translated = this.translateRgthreeDisplayLabel(label) || label;
-        if (labelEl.textContent !== translated) {
-          labelEl.textContent = translated;
-          element.title = translated;
-        }
-      }
-      if (toggleText) {
-        const menu = TUtils.T?.Menu || {};
-        const value = api.state?.toggled ? (menu["yes"] || "是") : (menu["no"] || "否");
-        if (toggleText.textContent !== value) toggleText.textContent = value;
-      }
-    } catch (e) { /* 忽略 */ }
+      widget._uiiaiii_applied = translated;
+      return;
+    }
+    // 用户手动改过的中文显示名：尊重用户输入，不覆盖。
+    if (this.isCustomWidgetLabel(widget)) return;
+    // 外部（官方 i18n / 历史版本）写入的已知译文不是用户原文：原文回退到 name。
+    if (typeof widget.label === "string" && widget.label && widget.label !== raw
+        && isAlreadyTranslatedText(widget.label) && widget._uiiaiii_orig_label === undefined) {
+      this.recordItemLabelOrigin(widget, raw);
+    }
+    if (widget._uiiaiii_orig_label === undefined) {
+      this.recordItemLabelOrigin(widget, (typeof widget.label === "string" && widget.label) ? widget.label : null);
+    }
+    widget._uiiaiii_applied = translated;
+    if (widget.label !== translated) widget.label = translated;
+  }
+
+  /**
+   * 可选标签适配器的统一上下文：把核心能力（开关、词典、账本）交给适配器，
+   * 适配器本身不直接读写核心内部状态。
+   */
+  static getLabelAdapterContext() {
+    return {
+      isEnabled: isTranslationEnabled,
+      TUtils: TUtils,
+      isAlreadyTranslatedText,
+      containsCjk: (text) => TUtils.containsCjk(text),
+      recordItemLabelOrigin: (item, orig) => TUtils.recordItemLabelOrigin(item, orig),
+      restoreItemLabel: (item) => TUtils.restoreItemLabel(item),
+    };
   }
 
   /**
@@ -261,18 +422,54 @@ export class TUtils {
       const widgets = node?.widgets;
       if (!widgets || !widgets.length) return;
 
-      // rgthree 的 Fast Groups / Fast Muter / Bypasser 行是 DOM widget：
-      // label 与 yes/no 由 rgthreeApi.updateView() 直接写 DOM，不走 Canvas 绘制。
-      // 普通 label 翻译对它们无效，必须走专用适配层。
-      this.ensureRgthreeToggleAdapter(node);
+      // 可选插件适配器：只对已注册且匹配的适配器生效；普通节点不产生额外开销。
+      // 适配器负责识别插件特有的控件形状（如原生 toggle 行 / 旧版 DOM widget）。
+      const adapterCtx = this.getLabelAdapterContext();
+      if (isTranslationEnabled()) {
+        syncAdaptersForNode(node, adapterCtx);
+      } else {
+        restoreAdaptersForNode(node, adapterCtx);
+      }
+      // 确保节点标题与所有原生控件/端口都已安装响应式叠加访问器。
+      // 普通节点的安装是一次性的，已安装对象直接命中 WeakMap，成本极低。
+      if (!this.isSubgraphNode(node)) {
+        try {
+          displayOverlay.installNodeTitle(node);
+          for (const w of widgets) if (w) displayOverlay.installWidget(w);
+          for (const key of ["inputs", "outputs"]) {
+            const arr = node[key];
+            if (!Array.isArray(arr)) continue;
+            for (const item of arr) {
+              if (!item) continue;
+              // 首次安装；已安装对象在宿主 reload/configure 后自动修复访问器与译文缓存。
+              displayOverlay.syncSlotOverlay(item);
+            }
+          }
+        } catch (e) { /* 忽略 */ }
+      }
+      // 适配器通过 translateWidget 返回的显示译文，统一交给核心写入账本，
+      // 适配器本身不直接改字段（保证 name/value 等被插件用于匹配的字段不被触碰）。
+      const adapterWidgets = new Set();
+      if (isTranslationEnabled()) {
+        for (const entry of collectWidgetTranslations(node, adapterCtx)) {
+          adapterWidgets.add(entry.widget);
+          displayOverlay.markAdapterManaged(entry.widget);
+          this.applyAdapterWidgetTranslation(entry.widget, entry.translated);
+        }
+      }
 
       // 子图容器的控件是内部控件投影，显示名以子图输入定义为准，跳过翻译
       if (this.isSubgraphNode(node)) return;
 
       if (!isTranslationEnabled()) {
-        // 关闭翻译：还原先前被改写的控件显示名（label 可能来自运行时改写，需原样回退）
+        // 关闭翻译：叠加层对象只需清缓存（getter 已返回 base）；未安装的走旧还原。
         for (const w of widgets) {
           if (!w) continue;
+          if (displayOverlay.isManaged(w)) {
+            const rec = displayOverlay._records.get(w);
+            if (rec && rec.kind === "widgetLabel") displayOverlay.clearWidgetLabel(w);
+            continue;
+          }
           this.restoreItemLabel(w);
         }
         return;
@@ -280,13 +477,22 @@ export class TUtils {
 
       // 每次绘制都检查：插件运行时改写/重建控件后，下一帧即可补回译文。
       // 控件显示名未变化时会逐项直接跳过；字典版本号保留给切换语言/重新同步使用。
-
       const menuT = this.T.Menu || {};
       const nodesT = this.T.Nodes || {};
       const classType = node.constructor?.comfyClass || node.constructor?.type;
+      // 节点级字典优先，但缺失时回落到全局 Menu（如 RG 动态生成的按钮、第三方节点的通用字段名）。
       const widgetDict = (classType && nodesT[classType]?.widgets) || {};
+      const nodeTitleT = classType && nodesT[classType]?.title;
+      const hostDef = this.getHostNodeDef(classType);
       for (const w of widgets) {
         if (!w) continue;
+        // 原生 widget：安装响应式 _state.label 叠加访问器（getter 按开关返回译文/原文）。
+        // 无法安装时返回 null，后续走原有直接写入回退。
+        try { displayOverlay.installWidget(w); } catch (e) { /* 忽略 */ }
+        // 已有适配器接管的控件（如原生 toggle 行）不再走通用字段/Menu 查词，
+        // 避免把动态 name 记成已处理或覆盖适配器写入的显示译文。
+        if (adapterWidgets.has(w)) continue;
+        if (findLabelAdapters(node, w).some((a) => typeof a.translateWidget === "function")) continue;
         // 下拉选项：渲染前映射显示名，避免弹层打开后再替换文本
         this.ensureComboOptionLabel(w);
         // 撤销异常长的控件名（官方语言包/历史脏字典可能把 tooltip 整句写进 label）
@@ -296,35 +502,68 @@ export class TUtils {
         // 显示名优先 label，其次 name
         const shown = (typeof w.label === "string" && w.label) ? w.label : w.name;
         if (typeof shown !== "string" || !shown) continue;
-        // 只有文本未变化且当前就是预期译文时才跳过。
-        // 首次翻译前 _uiiaiii_tl 记录的是英文；插件刷新若把它写回同一个英文，
-        // 仅比较 _uiiaiii_tl 会误判为未变化，导致译文永久回退。
-        if (w._uiiaiii_tl === shown
-            && (w._uiiaiii_applied === undefined || shown === w._uiiaiii_applied)) continue;
-        w._uiiaiii_tl = shown;
-        if (isAlreadyTranslatedText(shown)) continue;   // 已是译文
         // 字典以控件内部名为 key；插件改写 label 时按 label 兜底。
         // DynamicCombo 子字段的 name 是 "format.bit_depth"，字典键为 "format_bit_depth"。
         const dottedKey = typeof w.name === "string" && w.name.includes(".")
           ? w.name.replace(/\./g, "_") : "";
+        // 按内部 name 查译文：即使当前 label 已是旧译文或已被还原，也能重新算出目标译文。
+        // 通用歧义过滤：Menu 词典里混有算法/颜色/数学等短词（如 clear→晴朗、close→闭运算、
+        // open→开运算、play→游乐元素、add→相加、next→后向插值），按钮内部名恰好是这些
+        // 全小写短词时不能直接当 UI 动作翻译。只接受节点词典的显式字段译文，或
+        // Title Case 的界面词条（Clear/Close/Open/Play/Add/Next…），除非当前已是目标语言。
+        const isAmbiguousMenuKey = (key) =>
+          typeof key === "string" && /^[a-z][a-z0-9_-]{0,7}$/.test(key);
         let translated = (w.name && widgetDict[w.name])
           || (dottedKey && widgetDict[dottedKey])
-          || widgetDict[shown] || menuT[shown];
-        if (this.isOversizedFieldLabel(w.name, translated)) translated = null;
-        if (translated && translated !== shown) {
-          // 仅首次改写时记录原文（null 表示原本没有 label，显示名取 name）
-          if (w._uiiaiii_tl_orig === undefined) {
-            w._uiiaiii_tl_orig = (typeof w.label === "string" && w.label) ? w.label : null;
-          }
-          w._uiiaiii_label = translated;
-          w._uiiaiii_applied = translated;
-          // 直接写入 label，让 Vue/画布首帧就用译文，避免「先英文后中文」的可见延迟；
-          // 保存时由序列化补丁按 _uiiaiii_orig_label 临时还原英文
-          if (w._uiiaiii_orig_label === undefined) {
-            w._uiiaiii_orig_label = w._uiiaiii_tl_orig;
-          }
-          w.label = translated;
+          || (w.name && !isAmbiguousMenuKey(w.name) && menuT[w.name])
+          || widgetDict[shown] || (!isAmbiguousMenuKey(shown) && menuT[shown]);
+        // 宿主官方 nodeDefs 兜底（新后端节点/官方自带中文节点无需本插件词典）。
+        if (!translated && hostDef && w.name && hostDef.inputs?.[w.name]?.name) {
+          const hostName = hostDef.inputs[w.name].name;
+          if (typeof hostName === "string" && hostName && hostName !== w.name) translated = hostName;
         }
+        // 通用动态文案模板：`Enable ${title}` 等运行时拼接文案（不绑定插件名）。
+        if (!translated) translated = this.translateDynamicLabelTemplate(w.name, w);
+        if (!translated && typeof w.name === "string" && w.type === "button") {
+          // RG Seed 等按钮的 name 带 emoji 前缀，节点词典可能只收录了不带前缀的 key。
+          const plain = w.name.replace(/^[^\p{L}\p{N}]+/u, "");
+          if (plain && plain !== w.name) translated = menuT[plain] || null;
+        }
+        // 节点标题译文是工具名，不应当作按钮/控件文案的来源（如 Power Lora Loader 的 header widget）。
+        if (translated === nodeTitleT && w.name !== classType) translated = null;
+        if (this.isOversizedFieldLabel(w.name, translated)) translated = null;
+        if (!translated) continue;
+
+      // 首选叠加层：widget.label getter 按开关返回译文/原文，宿主/插件写英文只改 base。
+      if (this.overlaySetWidgetLabel(w, translated)) continue;
+
+        // 当前显示已经是目标译文（官方 i18n 先写入或本插件已写入）：补齐原文账本即可。
+        if (translated === shown) {
+          if (w._uiiaiii_orig_label === undefined) {
+            // 官方 i18n 写入的译文或控件 name 本身就是显示名：原文回退到 name（相同则记 null）。
+            this.recordItemLabelOrigin(w, w.name === shown ? null : w.name);
+          }
+          w._uiiaiii_applied = translated;
+          continue;
+        }
+
+        // 用户手动改过的中文显示名：尊重用户输入，不覆盖。
+        if (this.isCustomWidgetLabel(w)) continue;
+
+        // 外部（官方 i18n 或历史版本）已把 label 写成译文、但与本插件词典措辞不同：
+        // 原文不能记成该译文，回退到控件 name，再由本插件写入统一译文。
+        if (typeof w.label === "string" && w.label && w.label !== w.name
+            && isAlreadyTranslatedText(w.label) && w._uiiaiii_orig_label === undefined) {
+          this.recordItemLabelOrigin(w, w.name);
+        }
+        // 仅首次改写时记录原文（null 表示原本没有 label，显示名取 name）
+        if (w._uiiaiii_orig_label === undefined) {
+          this.recordItemLabelOrigin(w, (typeof w.label === "string" && w.label) ? w.label : null);
+        }
+        w._uiiaiii_applied = translated;
+        // 直接写入 label，让 Vue/画布首帧就用译文，避免「先英文后中文」的可见延迟；
+        // 保存时由序列化补丁按 _uiiaiii_orig_label 临时还原英文
+        if (w.label !== translated) w.label = translated;
       }
     } catch (e) { /* 忽略，不影响绘制 */ }
   }
@@ -338,35 +577,47 @@ export class TUtils {
         }
         // 绘制前兜底翻译控件显示名（覆盖插件运行时改写的 label）
         TUtils.translateNodeWidgetLabels(node);
-        // 译文只在绘制期间临时写入 widget.label，绘制后恢复，
-        // 保证工作流序列化数据永远是英文原文
-        const restoreLabels = [];
-        for (const w of node.widgets) {
-          if (!w) continue;
-          const translated = w._uiiaiii_applied ?? w._uiiaiii_label;
-          if (translated === undefined) continue;
-          const hadOwn = Object.prototype.hasOwnProperty.call(w, "label");
-          restoreLabels.push([w, w.label, !hadOwn]);
-          w.label = translated;
-        }
+        // 译文已由 translateNodeWidgetLabels 写入 widget.label（首帧数据层），
+        // 绘制期间不再临时改写/还原 label，避免与官方 i18n 及原生 accessor 互相覆盖。
         const widgets = node.widgets.filter((w) => w.type === "slider");
         widgets.forEach((widget) => {
+          // 叠加层管理的 slider：临时带出“标签: 数值”显示后缀，绘制后恢复叠加读取，
+          // 不能把带数值的字符串写进 base（会永久污染原文/译文）。
           widget._ori_label = widget.label;
           const fixed = widget.options.precision != null ? widget.options.precision : 3;
-          widget.label = (widget.label || widget.name) + ": " + Number(widget.value).toFixed(fixed).toString();
+          const rec = displayOverlay._records.get(widget);
+          const shown = displayOverlay.isManaged(widget) && rec
+            ? (displayOverlay._isRecordActive(rec) ? rec.translated : rec.base)
+            : widget.label;
+          widget._ori_display_text = (shown || widget.name) + ": " + Number(widget.value).toFixed(fixed).toString();
+          if (displayOverlay.isManaged(widget)) {
+            widget._ori_overlay_notify = true;
+            widget._ori_overlay_value = rec._forcedValue;
+            widget._ori_overlay_force = rec._forceGet;
+            rec._forceGet = true;
+            rec._forcedValue = widget._ori_display_text;
+          } else {
+            widget.label = widget._ori_display_text;
+          }
         });
         let result;
         try {
           result = drawNodeWidgets.call(this, node, posY, ctx, active_widget);
         } finally {
           widgets.forEach((widget) => {
-            widget.label = widget._ori_label;
+            const rec = displayOverlay._records.get(widget);
+            if (widget._ori_overlay_notify && rec) {
+              rec._forceGet = !!widget._ori_overlay_force;
+              rec._forcedValue = widget._ori_overlay_value;
+              delete widget._ori_overlay_notify;
+              delete widget._ori_overlay_value;
+              delete widget._ori_overlay_force;
+            } else if (!displayOverlay.isManaged(widget)) {
+              widget.label = widget._ori_label;
+            }
             delete widget._ori_label;
+            delete widget._ori_display_text;
           });
-          for (const [w, oldLabel, remove] of restoreLabels) {
-            if (remove) delete w.label;
-            else w.label = oldLabel;
-          }
         }
         return result;
       };
@@ -676,6 +927,8 @@ export class TUtils {
       const protoTitle = node.constructor?.title;
       const origTitle = node.constructor?._uiiaiii_orig_title;
       if (typeof origTitle !== "string" || !origTitle) return;
+      // 叠加层管理后：底层 base 保持英文，不再需要把 title 归一化成英文。
+      if (displayOverlay.isManaged(node)) return;
       if (typeof node.title === "string" && node.title === protoTitle
           && isAlreadyTranslatedText(node.title)) {
         node.title = origTitle;
@@ -776,16 +1029,160 @@ export class TUtils {
 
   static needsTranslation(item) {
     if (!item || !item.hasOwnProperty("name")) return false;
-    
-    if (isAlreadyTranslated(item.name, item.label)) {
-      return false;
-    }
-    
+    // 叠加层管理的控件：getter 已按开关返回译文/原文，无需走“是否已翻译”的猜测。
+    if (displayOverlay.isManaged(item)) return false;
+
     if (isAlreadyTranslatedText(item.name)) {
       return false;
     }
-    
+
+    // 注意：不能直接用 isAlreadyTranslated(item.name, item.label)：它把任何大小写不同的
+    // label 都当成“已翻译”，但官方 i18n 的英文显示名常常只是 name 的首字母大写形式
+    // （如 sigmas → Sigmas、SIGMAS → Sigmas），这类英文原文必须继续翻译。
+    const label = item.label;
+    if (typeof label === "string" && label && label !== item.name) {
+      if (isAlreadyTranslatedText(label) || this.containsCjk(label)) return false;
+    }
+
     return true;
+  }
+
+  /**
+   * 记录端口/控件 label 的英文原文（统一账本）。
+   *
+   * 整个插件只保留一套原文记录：_uiiaiii_orig_label 是权威原文（null 表示原本没有独立
+   * label，显示名取控件 name）；_uiiaiii_applied 是当前写入的译文。
+   */
+  static recordItemLabelOrigin(item, orig) {
+    if (!item) return;
+    if (item._uiiaiii_orig_label === undefined) item._uiiaiii_orig_label = orig ?? null;
+  }
+
+  /**
+   * 把译文写入显示层叠加（首选）：
+   * - node.title → installNodeTitle + setNodeTitle
+   * - widget.label → installWidget + setWidgetLabel
+   * - slot.label/localized_name → installSlot + setSlotLabel
+   * 返回 true 表示已由叠加层接管；false 表示该对象不支持叠加，调用方应走原有直接写入回退。
+   */
+  static overlaySetNodeTitle(node, translation) {
+    if (!node || !translation) return false;
+    try {
+      // 用户自定义标题：不再覆盖，且不把内部译文写进 base（保持用户输入原样）。
+      if (node._translation_custom_title || displayOverlay.getNodeTitleCustom?.(node)) {
+        const rec = displayOverlay._records.get(node);
+        if (rec) rec.custom = true;
+        return true;
+      }
+      if (displayOverlay.setNodeTitle(node, translation)) {
+        node._uiiaiii_title = translation;
+        return true;
+      }
+    } catch (e) { /* 忽略 */ }
+    return false;
+  }
+
+  static overlaySetWidgetLabel(widget, translation) {
+    if (!widget || !translation) return false;
+    try {
+      const rec = displayOverlay._records.get(widget);
+      if (rec && rec.adapterManaged) {
+        // 适配器接管的控件（如 RG 原生 toggle 行）：label 由适配器/插件自己管理，
+        // 其动态 name 可能含中文（Enable 自定义Sigmas），不能走“自定义标签”误判。
+        return displayOverlay.setWidgetLabel(widget, translation);
+      }
+      // 用户自定义显示名（含英文自定义）：固定下来，不覆盖、不写回译文。
+      if ((rec && rec.custom) || this.isCustomWidgetLabel(widget)) {
+        if (rec) rec.custom = true;
+        // 已固定为自定义值：getter 直接返回 base（自定义值），不再返回旧译文。
+        if (rec) rec.translated = null;
+        return true;
+      }
+      if (displayOverlay.setWidgetLabel(widget, translation)) {
+        widget._uiiaiii_applied = translation;
+        return true;
+      }
+    } catch (e) { /* 忽略 */ }
+    return false;
+  }
+
+  static overlaySetSlotLabel(slot, translation) {
+    if (!slot || !translation) return false;
+    try {
+      if (displayOverlay.setSlotLabel(slot, translation)) {
+        slot._uiiaiii_applied = translation;
+        return true;
+      }
+    } catch (e) { /* 忽略 */ }
+    return false;
+  }
+
+  /** 适配器同步控件原始显示名（RG 行名随目标标题变化）：更新叠加层 base。 */
+  static overlaySyncAdapterBase(widget, base) {
+    try {
+      return displayOverlay.syncAdapterBase(widget, base);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * 检查端口/控件的 label 是否被外部（官方 i18n、其它插件、宿主重载）改回了英文原文，
+   * 但当前仍处于“本插件已应用译文”的状态。只检查本插件真正写入过的字段，不做全量扫描。
+   * @returns {boolean} 是否需要把 label 补回译文
+   */
+  static itemLabelNeedsRepair(item) {
+    if (!item || item._uiiaiii_applied === undefined) return false;
+    const orig = item._uiiaiii_orig_label;
+    const label = item.label;
+    // 已写入过 localized_name 的端口：宿主内置 i18n 把它重置为英文原文时，
+    // 即使 label 仍是译文也说明显示字段被覆盖，需要补回。
+    if (item._uiiaiii_orig_loc !== undefined && item.localized_name !== item._uiiaiii_applied) {
+      return true;
+    }
+    // 首次应用时 localized_name 已是官方中文译文（本插件未改写、没有 orig_loc 记录）：
+    // 若宿主随后把它重置成英文原文，同样需要补回。
+    if (item._uiiaiii_orig_loc === undefined
+        && Object.prototype.hasOwnProperty.call(item, "localized_name")) {
+      const loc = item.localized_name;
+      if (typeof loc === "string" && loc && loc !== item._uiiaiii_applied
+          && !isAlreadyTranslatedText(loc) && !this.containsCjk(loc)) {
+        return true;
+      }
+    }
+    if (label === item._uiiaiii_applied) return false;
+    // orig === null：原本没有独立 label（原生 widget 读取会回退到 name），
+    // label 等于 name 或为空说明译文被外部覆盖，需要补回。
+    if (orig === null || orig === undefined) {
+      if (label === undefined || label === null || label === "" || label === item.name) return true;
+      // 官方 i18n 的英文显示名可能只是 name 的首字母大写形式（如 Sigmas / sigmas）。
+      if (typeof label === "string" && typeof item.name === "string"
+          && label.toLowerCase() === item.name.toLowerCase()) return true;
+      // 其它来源写入了不同的已知译文：需要改回本插件的统一译文。
+      if (isAlreadyTranslatedText(label)) return true;
+      return false;
+    }
+    if (label === orig) return true;
+    if (typeof label === "string" && typeof item.name === "string"
+        && label.toLowerCase() === item.name.toLowerCase()) return true;
+    if (isAlreadyTranslatedText(label)) return true;
+    return false;
+  }
+
+  /** 判断当前 label 是否为用户自定义（非英文回退、非已知译文）：此时尊重用户输入，不覆盖。 */
+  static isCustomWidgetLabel(item) {
+    if (!item || item._uiiaiii_applied === undefined) return false;
+    const label = item.label;
+    if (typeof label !== "string" || !label) return false;
+    if (label === item._uiiaiii_applied) return false;
+    const orig = item._uiiaiii_orig_label;
+    if (orig !== null && orig !== undefined && label === orig) return false;
+    if (typeof item.name === "string" && label.toLowerCase() === item.name.toLowerCase()) return false;
+    // 已知译文属于外部写入的显示值，由插件统一成自己的译文；不在译文集合中的
+    // 非英文文本才视为用户自定义输入。
+    if (isAlreadyTranslatedText(label)) return false;
+    if (this.containsCjk(label)) return true;
+    return false;
   }
 
   /**
@@ -794,73 +1191,121 @@ export class TUtils {
    */
   static applyDisplayLabel(item, translation) {
     if (!item || !translation) return;
+    // 首选叠加层：不改底层字段，getter 按开关返回译文/原文，宿主回写不会覆盖显示译文。
+    if (displayOverlay.isManaged(item) || ("dir" in item || item.localized_name !== undefined)) {
+      if (this.overlaySetSlotLabel(item, translation)) return;
+    }
+    if (displayOverlay.isManaged(item)) {
+      if (this.overlaySetWidgetLabel(item, translation)) return;
+    }
     if (item._uiiaiii_orig_label === undefined) {
-      item._uiiaiii_orig_label = Object.prototype.hasOwnProperty.call(item, "label")
-        ? item.label
-        : null;
+      // 新版前端给 slot 预置了值为 undefined 的自有 label 属性，以及原生 widget 的
+      // label 是原型 accessor（读取会回退到 _state.label/name）：没有独立原文时记 null，
+      // 让还原逻辑回退到 name，并保证序列化补丁能识别到需要临时还原。
+      const ownLabel = Object.prototype.hasOwnProperty.call(item, "label") ? item.label : undefined;
+      if (typeof ownLabel === "string" && ownLabel) {
+        // 若 label 已经是词典译文（重载或其它扩展先写入），记录 name 作为英文原文。
+        if (isAlreadyTranslatedText(ownLabel) && item.name && ownLabel !== item.name) {
+          this.recordItemLabelOrigin(item, item.name);
+        } else {
+          this.recordItemLabelOrigin(item, ownLabel);
+        }
+      } else {
+        this.recordItemLabelOrigin(item, null);
+      }
     }
     if (item.label !== translation) item.label = translation;
-    item._uiiaiii_label = translation;
+    // 新版前端的端口用 localized_name 覆盖显示名（优先级高于 label）：
+    // 同步写入译文，保证首帧就是中文；原文仍由 _uiiaiii_orig_label 记录，
+    // 关闭翻译/序列化时通过 _uiiaiii_orig_loc 还原。
+    if (Object.prototype.hasOwnProperty.call(item, "localized_name")
+        && item.localized_name !== translation) {
+      if (item._uiiaiii_orig_loc === undefined) item._uiiaiii_orig_loc = item.localized_name ?? null;
+      item.localized_name = translation;
+    }
     item._uiiaiii_applied = translation;
-  }
-
-  /** 恢复真实显示 label */
-  static restoreDisplayLabel(item) {
-    if (!item || item._uiiaiii_orig_label === undefined) return;
-    const orig = item._uiiaiii_orig_label;
-    if (orig === null) delete item.label;
-    else item.label = orig;
-    delete item._uiiaiii_orig_label;
-    delete item._uiiaiii_label;
-    delete item._uiiaiii_applied;
   }
 
   /**
    * 清理单个端口/控件的翻译状态并恢复英文 label。
    *
-   * 多轮修改先后引入了 _uiiaiii_orig_label、_uiiaiii_tl_orig、_original_name
-   * 三套"原文"标记和 _uiiaiii_label、_uiiaiii_tl、_uiiaiii_applied 三套"译文"
-   * 标记，各恢复点原先是分别列举字段，容易漏删。这里统一处理，所有恢复点
-   * 只调用本函数。
+   * 唯一权威账本：_uiiaiii_orig_label（原文，null 表示取 name）+ _uiiaiii_applied（写入的译文）。
+   * 所有恢复点只调用本函数；旧版本遗留字段在此一并清理。
    *
    * @returns {boolean} 是否因用户手动改名而保留当前 label
    */
   static restoreItemLabel(item) {
     if (!item) return false;
-    const applied = item._uiiaiii_applied ?? item._uiiaiii_label;
-    const userChanged = typeof item.label === "string"
-      && applied !== undefined && item.label !== applied;
+    if (displayOverlay.isManaged(item)) {
+      // 叠加层对象：底层字段从未被我们改写，恢复只需清掉译文缓存并通知重渲染；
+      // 用户自定义值（base 已固定）保留不动。
+      const rec = displayOverlay._records.get(item);
+      if (rec && rec.kind === "slotLabel") displayOverlay.clearSlotLabel(item);
+      else if (rec && rec.kind === "widgetLabel") displayOverlay.clearWidgetLabel(item);
+      this.clearItemLabelLedger(item);
+      return !!(rec && rec.custom);
+    }
+    const applied = item._uiiaiii_applied;
+    const labelNow = item.label;
+    // 外部（官方 i18n/其它插件）写入的“另一个已知译文”不是用户自定义：恢复原文。
+    const externalTranslation = typeof labelNow === "string" && labelNow !== applied
+      && isAlreadyTranslatedText(labelNow);
+    const userChanged = typeof labelNow === "string"
+      && applied !== undefined && labelNow !== applied && !externalTranslation;
     if (userChanged) {
       // 用户手动改过显示名：保留用户输入，只清理我们的标记
-      delete item._original_name;
-      delete item._uiiaiii_orig_label;
-      delete item._uiiaiii_tl_orig;
-      delete item._uiiaiii_tl;
-      delete item._uiiaiii_label;
-      delete item._uiiaiii_applied;
+      this.clearItemLabelLedger(item);
       return true;
     }
-    // 首帧写入的译文：恢复记录下来的原始 label
     if (item._uiiaiii_orig_label !== undefined) {
-      this.restoreDisplayLabel(item);
+      this.restoreItemLabelValue(item);
+    } else if (item.name && applied !== undefined) {
+      // 只有旧标记、没有原文记录：原生 widget 至少回退到 name，其他情况保留现有 label。
+      const labelDesc = TUtils.findLabelDescriptor(item);
+      if (labelDesc && typeof labelDesc.set === "function" && typeof labelDesc.get === "function") {
+        item.label = item.name;
+      }
     }
-    delete item._uiiaiii_label;
-    delete item._uiiaiii_tl;
-    if (item._original_name) {
-      item.label = item._original_name;
-      delete item._original_name;
-    } else if (item._uiiaiii_tl_orig !== undefined) {
-      if (item._uiiaiii_tl_orig === null) delete item.label;
-      else item.label = item._uiiaiii_tl_orig;
-    }
-    delete item._uiiaiii_tl_orig;
-    delete item._uiiaiii_applied;
+    this.clearItemLabelLedger(item);
     return false;
+  }
+
+  /** 把 _uiiaiii_orig_label 记录的原文写回 label（原生 accessor 通过 setter 写回）。 */
+  static restoreItemLabelValue(item) {
+    if (!item || item._uiiaiii_orig_label === undefined) return;
+    const orig = item._uiiaiii_orig_label;
+    const labelDesc = TUtils.findLabelDescriptor(item);
+    const isNativeAccessor = !!(labelDesc && typeof labelDesc.get === "function" && typeof labelDesc.set === "function");
+    if (orig === null) {
+      // 原生 widget 的 label 是原型访问器，写入译文后实际改的是内部 _state.label；
+      // 删除自有属性不会清除它，必须通过 setter 写回英文 name。
+      if (isNativeAccessor) item.label = item.name || null;
+      else delete item.label;
+    } else if (isNativeAccessor && orig === item.name) {
+      // 原生 widget 的 label 是原型 accessor：写回 name，由组件按 name 显示。
+      item.label = item.name;
+    } else {
+      item.label = orig;
+    }
+    if (item._uiiaiii_orig_loc !== undefined) {
+      if (item._uiiaiii_orig_loc === null || item._uiiaiii_orig_loc === undefined) delete item.localized_name;
+      else item.localized_name = item._uiiaiii_orig_loc;
+    }
+  }
+
+  /** 清理单个端口/控件的全部翻译账本字段。 */
+  static clearItemLabelLedger(item) {
+    if (!item) return;
+    delete item._uiiaiii_orig_label;
+    delete item._uiiaiii_applied;
+    delete item._uiiaiii_orig_loc;
   }
 
   /** 写入真实节点标题（首帧渲染即译文，保存时由序列化补丁恢复英文） */
   static applyNodeTitleDisplay(node, translation) {
     if (!node || !translation) return;
+    // 首选叠加层：node._state.title getter 按开关返回译文/原文，宿主 configure() 回写英文只改 base。
+    if (this.overlaySetNodeTitle(node, translation)) return;
     if (node._uiiaiii_orig_title_instance === undefined) {
       node._uiiaiii_orig_title_instance = node.title;
     }
@@ -870,18 +1315,80 @@ export class TUtils {
 
   /** 恢复真实节点标题 */
   static restoreNodeTitleDisplay(node) {
+    if (displayOverlay.isManaged(node)) {
+      // 叠加层节点：只清译文缓存并通知重渲染；用户自定义标题（custom/base）保持不动。
+      displayOverlay.clearNodeTitle(node);
+      delete node._uiiaiii_orig_title_instance;
+      delete node._uiiaiii_title;
+      return;
+    }
     if (!node || node._uiiaiii_orig_title_instance === undefined) return;
-    node.title = node._uiiaiii_orig_title_instance;
+    // 用户手动改过标题时，当前 title 是用户输入，不能被首帧记录的英文原文覆盖。
+    if (!node._translation_custom_title) {
+      node.title = node._uiiaiii_orig_title_instance;
+    }
     delete node._uiiaiii_orig_title_instance;
     delete node._uiiaiii_title;
   }
 
+  /**
+   * 重新确认节点实例标题译文是否仍生效。
+   *
+   * 工作流加载时 LiteGraph 的 configure() 会把序列化数据里的英文 title 写回 node.title，
+   * 但节点的 _uiiaiii_apply_state 仍停留在 nodeCreated 阶段设置的值；之后 loadedGraphNode
+   * 再次调用 applyNodeTranslation 时会因状态相同而提前返回，导致 Nodes 2.0 直接读取的
+   * node.title 停留在英文（如 ManualSigmas），而 _uiiaiii_title 仍是中文。
+   *
+   * 这里在提前返回前做一次轻量校验：若节点不是自定义标题且当前 title 不等于应有译文，
+   * 就重新写回译文。只改显示层，序列化时仍由 patchSerialization 还原英文。
+   */
+  static syncNodeTitleTranslation(node) {
+    try {
+      if (!node || !isTranslationEnabled() || this.isSubgraphNode(node)) return;
+      if (node._translation_custom_title) return;
+      const expected = node._uiiaiii_title;
+      if (typeof expected !== "string" || !expected) return;
+      if (node.title === expected) return;
+      if (this.isCustomNodeTitle(node)) return;
+      this.applyNodeTitleDisplay(node, expected);
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /**
+   * 轻量指纹校验：检查已翻译节点是否有字段被宿主/官方 i18n/其它插件改回英文。
+   * 仅做字符串比较，不遍历字典、不写字段；只有返回 true 时才值得重跑完整 apply。
+   */
+  static nodeTranslationNeedsRepair(node) {
+    try {
+      if (!node || !isTranslationEnabled() || this.isSubgraphNode(node)) return false;
+      if (!node._translation_custom_title) {
+        const expected = node._uiiaiii_title;
+        if (typeof expected === "string" && expected && node.title !== expected
+            && !this.isCustomNodeTitle(node)) {
+          return true;
+        }
+      }
+      for (const key of ["inputs", "outputs", "widgets"]) {
+        const list = node[key];
+        if (!Array.isArray(list)) continue;
+        for (const item of list) {
+          if (!item) continue;
+          if (this.itemLabelNeedsRepair(item)) return true;
+        }
+      }
+    } catch (e) { /* 忽略 */ }
+    return false;
+  }
+
   static safeApplyTranslation(item, translation) {
     if (this.needsTranslation(item) && translation) {
-      if (!item._original_name) {
-        item._original_name = item.name;
-      }
       this.applyDisplayLabel(item, translation);
+    } else if (item && item._uiiaiii_applied !== undefined && translation
+        && item._uiiaiii_applied !== translation) {
+      // 已由本插件写入过旧译文（例如官方 i18n 先写入英文原文被误判为已翻译）：
+      // 直接更新为本插件词典译文，保持原文账本不变。
+      item._uiiaiii_applied = translation;
+      if (item.label !== translation) item.label = translation;
     }
   }
 
@@ -917,11 +1424,8 @@ export class TUtils {
   /**
    * 应用端口（inputs/outputs）显示名译文。
    *
-   * 关键原则：译文只写入自定义属性 _uiiaiii_label，**绝不写 slot.label**。
-   * LiteGraph 序列化会把 slot.label 写进工作流 JSON，一旦改写就会持久污染
-   * （关闭翻译后重新加载工作流仍显示中文）。显示层的译文由 patchNodeDrawing()
-   * 在绘制瞬间临时映射到 label，序列化数据始终只含英文原名。
-   * （widgets 的 label 不参与序列化，故仍可照常改写。）
+   * 译文写入真实 label（首帧渲染即译文），原文由 _uiiaiii_orig_label 记录；
+   * 保存工作流时由 patchSerialization() 临时还原英文，序列化数据始终只含英文原文。
    */
   /**
    * 判断译文是否为"整句说明"误当成了字段显示名。
@@ -981,11 +1485,7 @@ export class TUtils {
         if (!Array.isArray(arr)) continue;
         for (const item of arr) {
           if (!item) continue;
-          delete item._uiiaiii_label;
-          delete item._uiiaiii_tl;
-          delete item._uiiaiii_applied;
-          delete item._uiiaiii_tl_orig;
-          delete item._original_name;
+          this.clearItemLabelLedger(item);
         }
       }
     } catch (e) { /* 忽略 */ }
@@ -1127,6 +1627,26 @@ export class TUtils {
       this.syncSubgraphHostLabels(node);
       return;
     }
+    // 叠加层管理：底层 base 始终是原文，恢复只需清缓存并通知重渲染（不写底层字段）。
+    if (displayOverlay.isManaged(node)) {
+      displayOverlay.clearNodeTitle(node);
+      delete node._uiiaiii_title;
+      for (const key of ["inputs", "outputs", "widgets"]) {
+        const arr = node[key];
+        if (!Array.isArray(arr)) continue;
+        for (const item of arr) {
+          if (!item) continue;
+          if (displayOverlay.isManaged(item)) {
+            const rec = displayOverlay._records.get(item);
+            if (rec && rec.kind === "slotLabel") displayOverlay.clearSlotLabel(item);
+            else if (rec && rec.kind === "widgetLabel") displayOverlay.clearWidgetLabel(item);
+          } else {
+            this.restoreItemLabel(item);
+          }
+        }
+      }
+      return;
+    }
     // 标题还原：优先恢复首帧写入前的原始英文标题
     this.restoreNodeTitleDisplay(node);
     delete node._uiiaiii_title;
@@ -1168,14 +1688,11 @@ export class TUtils {
 
       const CLEAN_KEYS = [
         "localized_name",
-        "_uiiaiii_label",
         "_uiiaiii_title",
-        "_uiiaiii_tl",
-        "_uiiaiii_tl_orig",
         "_uiiaiii_applied",
         "_uiiaiii_orig_label",
+        "_uiiaiii_orig_loc",
         "_uiiaiii_orig_title_instance",
-        "_original_name",
         "_original_title",
         "_translation_custom_title",
       ];
@@ -1192,11 +1709,20 @@ export class TUtils {
       // 首帧写入的真实 label/title 在保存时临时恢复英文，保存后还原译文
       const hideDisplay = (obj, restoreDisplay) => {
         if (!obj || typeof obj !== "object") return;
+        // 叠加层管理的对象：序列化期间 getter 已返回 base 原文（runSuspended），
+        // 不需要也不能通过赋值“临时还原”（赋值只会写到 base，破坏原文账本）。
+        if (displayOverlay.isManaged(obj)) return;
         if (obj._uiiaiii_orig_label !== undefined
             && Object.prototype.hasOwnProperty.call(obj, "label")) {
           restoreDisplay.push([obj, "label", obj.label]);
           if (obj._uiiaiii_orig_label === null) delete obj.label;
           else obj.label = obj._uiiaiii_orig_label;
+        }
+        if (obj._uiiaiii_orig_loc !== undefined) {
+          // localized_name 是宿主内置 i18n 的显示字段，序列化时会写进工作流：
+          // 保存期间移除该字段，保存后恢复为写入前的原始值（译文或官方原文）。
+          restoreDisplay.push([obj, "localized_name", obj.localized_name]);
+          delete obj.localized_name;
         }
         if (obj._uiiaiii_orig_title_instance !== undefined
             && Object.prototype.hasOwnProperty.call(obj, "title")) {
@@ -1229,7 +1755,8 @@ export class TUtils {
         const restoreDisplay = [];
         try {
           walkGraph(this, restore, restoreDisplay);
-          return origSerialize.apply(this, arguments);
+          // 叠加层挂起：getter 返回 base 原文，保证工作流 JSON 永远是英文原文/用户自定义值。
+          return displayOverlay.runSuspended(() => origSerialize.apply(this, arguments));
         } finally {
           for (const [obj, key, value] of restoreDisplay) obj[key] = value;
           for (const [obj, key, value] of restore) obj[key] = value;
@@ -1276,6 +1803,8 @@ export class TUtils {
       this.refreshNodeSearchIndex();
 
       if (isTranslationEnabled()) {
+        // 叠加层激活：getter 按开关返回译文/原文，切换只翻标志位并通知重渲染。
+        this.setOverlayActive(true);
         const app = window.comfyAPI?.app?.app || window.app;
         const applyNode = (node) => {
           if (!node || this.isSubgraphNode(node)) return;
@@ -1286,6 +1815,12 @@ export class TUtils {
         const currentGraph = app?.canvas?.graph;
         if (currentGraph && currentGraph !== app?.graph) {
           for (const node of this.collectAllNodes(currentGraph)) applyNode(node);
+        }
+        // 原生 widget 的 label 也需要随语言切换重新计算。
+        for (const node of nodes) this.translateNodeWidgetLabels(node);
+        const switchCurrentGraph = app?.canvas?.graph;
+        if (switchCurrentGraph && switchCurrentGraph !== app?.graph) {
+          for (const node of this.collectAllNodes(switchCurrentGraph)) this.translateNodeWidgetLabels(node);
         }
         applyMenuTranslation(this.T);
         translateAllDom(this.T);
@@ -1344,24 +1879,33 @@ export class TUtils {
       const graph = (window.comfyAPI?.app?.app || window.app)?.graph;
       const nodes = this.collectAllNodes(graph);
 
-      // 关闭前保存「中文译文 → 英文原文」，用于关闭后强制刷新 Nodes 2.0 DOM
+      // 关闭前保存「中文译文 → 英文原文」，用于关闭后强制刷新 Nodes 2.0 DOM。
+      // 仅关闭方向需要；按字典对象缓存，开启方向完全跳过（省去每次遍历 5593 条词典）。
       const reverse = new Map();
-      try {
-        const dict = this.T || {};
-        for (const [en, zh] of Object.entries(dict.Menu || {})) {
-          if (typeof en === "string" && typeof zh === "string" && en && zh && en !== zh && !reverse.has(zh)) {
-            reverse.set(zh, en);
-          }
-        }
-        for (const nd of Object.values(dict.Nodes || {})) {
-          if (!nd || typeof nd !== "object") continue;
-          for (const sec of ["inputs", "outputs", "widgets", "options"]) {
-            for (const [k, v] of Object.entries(nd[sec] || {})) {
-              if (typeof v === "string" && v && v !== k && !reverse.has(v)) reverse.set(v, k);
+      if (!enabled) {
+        try {
+          const dict = this.T || {};
+          if (TUtils._reverseLabelSource === dict && TUtils._reverseLabelMap) {
+            for (const [zh, en] of TUtils._reverseLabelMap) reverse.set(zh, en);
+          } else {
+            for (const [en, zh] of Object.entries(dict.Menu || {})) {
+              if (typeof en === "string" && typeof zh === "string" && en && zh && en !== zh && !reverse.has(zh)) {
+                reverse.set(zh, en);
+              }
             }
+            for (const nd of Object.values(dict.Nodes || {})) {
+              if (!nd || typeof nd !== "object") continue;
+              for (const sec of ["inputs", "outputs", "widgets", "options"]) {
+                for (const [k, v] of Object.entries(nd[sec] || {})) {
+                  if (typeof v === "string" && v && v !== k && !reverse.has(v)) reverse.set(v, k);
+                }
+              }
+            }
+            TUtils._reverseLabelSource = dict;
+            TUtils._reverseLabelMap = new Map(reverse);
           }
-        }
-      } catch (e) { /* 忽略 */ }
+        } catch (e) { /* 忽略 */ }
+      }
 
       // 必须先停掉旧字典的观察器：否则恢复后的英文会在等待 syncTranslation
       // 的异步期间被旧观察器重新翻译，且原文账本已清，之后就再也恢复不了。
@@ -1369,24 +1913,26 @@ export class TUtils {
       TUtils._dragObserver?.disconnect?.();
       TUtils._dragObserver = null;
 
-      restoreDomTranslations();
-      for (const node of nodes) this.restoreNodeDisplay(node);
-
-      await this.syncTranslation();
-      // 早期请求可能拿到不完整字典（Nodes 为空），开启时再强制同步一次
-      if (isTranslationEnabled() && (!this.T?.Nodes || Object.keys(this.T.Nodes).length === 0)) {
-        await this.syncTranslation();
-      }
-
-      // 节点原型标题按新状态/语言重新应用（关闭时恢复英文）
-      this.applyNodeTypeTranslation(window.comfyAPI?.app?.app || window.app);
-      // 节点定义的 display_name 同步切换（搜索索引读取该字段）
-      this.applyVueNodeDefTranslations();
-      // 主动重建搜索索引，英文界面下也能直接中文搜索
-      this.refreshNodeSearchIndex();
+      // 叠加层激活状态与开关同步：关闭时 getter 立即返回 base 原文，开启时返回译文。
+      // 首帧显示路径只做“快操作”：翻开关、恢复/填充叠加层缓存、DOM 同步；
+      // 字典集合重建、vue-i18n 注入、nodeDefs/搜索索引重建等全局重活延后到空闲时执行。
+      this.configureOverlay();
+      displayOverlay.setActive(!!enabled && isTranslationEnabled());
+      const app = window.comfyAPI?.app?.app || window.app;
 
       if (enabled && isTranslationEnabled()) {
-        const app = window.comfyAPI?.app?.app || window.app;
+        // 先恢复字典引用（缓存命中时为纯赋值，不发请求、不重建集合）。
+        const cachedDict = TUtils._dictCache?.get(currentConfig.locale);
+        if (cachedDict && cachedDict.Nodes && Object.keys(cachedDict.Nodes).length) {
+          TUtils.T = cachedDict;
+          window.__UiTranslated = TUtils.T;
+          TUtils._dictVersion = (TUtils._dictVersion || 0) + 1;
+          TUtils.buildTranslatedValueSet(cachedDict);
+          TUtils.configureOverlay();
+          TUtils.installDynamicLabelTemplates();
+        } else {
+          await this.syncTranslation();
+        }
         const applyNode = (node) => {
           if (!node || this.isSubgraphNode(node)) return;
           // 强制重跑：子图内部节点可能是在关闭状态下创建的，需要清掉去重标记
@@ -1399,11 +1945,22 @@ export class TUtils {
         if (currentGraph && currentGraph !== app?.graph) {
           for (const node of this.collectAllNodes(currentGraph)) applyNode(node);
         }
+        // applyNodeTranslation 只处理节点/端口/标题；原生 widget 的 label 需要显式重译，
+        // 否则关闭再开启翻译后，已还原成英文的原生控件（ManualSigmas、RG Seed 按钮等）不会回到中文。
+        for (const node of nodes) this.translateNodeWidgetLabels(node);
+        const activeGraph = app?.canvas?.graph;
+        if (activeGraph && activeGraph !== app?.graph) {
+          for (const node of this.collectAllNodes(activeGraph)) this.translateNodeWidgetLabels(node);
+        }
+        // 叠加层缓存已填充：激活并通知 Vue 重渲染（首帧中文）。
+        this.setOverlayActive(true);
         // 让子图入口按钮首帧就是中文，避免退出子图后再补翻译造成刷新
         this.applySubgraphButtonI18n(true);
         this.watchEnabledSubgraphButtons();
         applyMenuTranslation(this.T);
-        translateAllDom(this.T);
+        // 关闭翻译时断开的 DOM widget 观察器在重新开启后恢复，并重译已标记的根
+        // （须在 applyMenuTranslation 设置好 texe.T 之后）。
+        try { resumeDomWidgetObservers(); } catch (e) { /* 忽略 */ }
         // Nodes 2.0 控件 DOM 是异步渲染的：首轮同步可能错过，
         // 下一帧和稍后再补一次，避免开关翻译后控件名丢失
         requestAnimationFrame(() => this.syncNodeDomLabels(nodes));
@@ -1417,6 +1974,11 @@ export class TUtils {
         setTimeout(() => this.syncNodeActionButtons(), 300);
         setTimeout(() => this.syncNodeActionButtons(), 800);
       } else {
+        restoreDomTranslations();
+        for (const node of nodes) this.restoreNodeDisplay(node);
+        // 关闭方向：仍需还原 vue-i18n 注入的 nodeDefs/Menu 消息并清空对外字典引用。
+        await this.syncTranslation();
+        this.setOverlayActive(false);
         // 恢复子图按钮的 i18n 原文，避免开启时覆盖的中文残留
         this.applySubgraphButtonI18n(false);
         // 关闭后立即、下一帧和稍后再强制恢复节点 DOM，
@@ -1458,6 +2020,9 @@ export class TUtils {
         comfyApp?.canvas?.setDirty?.(true, true);
         comfyApp?.canvas?.draw?.(true, true);
       });
+      // 全局重活延后到下一帧之后执行：不阻塞首帧显示；用 token 合并连续快速切换，
+      // 旧任务完成后不会覆盖新状态。
+      this.scheduleGlobalTranslationRefresh(enabled);
       const prevCats = TUtils._dictCache?.[currentConfig.locale]?.NodeCategory || {};
       window.dispatchEvent(new CustomEvent("uiiaiii-translation-state-changed", {
         detail: { enabled: isTranslationEnabled(), previousCategories: prevCats }
@@ -1465,6 +2030,35 @@ export class TUtils {
     } catch (e) {
       error("切换翻译状态失败:", e);
     }
+  }
+
+  /**
+   * 把切换翻译时的全局重活（整页 DOM 翻译、vue-i18n 注入、nodeDefs 翻译、搜索索引重建）
+   * 延后到首帧显示之后执行：首帧只走叠加层 + 节点/DOM 快路径（实测 ~15ms）。
+   * 用 token 合并连续快速切换：只有最后一次切换的任务会执行，旧任务不会覆盖新状态。
+   */
+  static scheduleGlobalTranslationRefresh(enabled) {
+    try {
+      const token = (this._globalRefreshToken = (this._globalRefreshToken || 0) + 1);
+      clearTimeout(this._globalRefreshTimer);
+      // 先让浏览器完成一帧绘制（rAF），再把重活放到下一轮宏任务，避免阻塞首帧显示。
+      const run = async () => {
+        if (token !== this._globalRefreshToken) return;
+        try {
+          if (enabled && isTranslationEnabled()) {
+            // 开启快速路径跳过了 syncTranslation：后台补做整页 DOM 翻译、vue-i18n 注入等。
+            await this.syncTranslation();
+            if (token !== this._globalRefreshToken) return;
+          }
+          this.applyNodeTypeTranslation(window.comfyAPI?.app?.app || window.app);
+          this.refreshNodeSearchIndex();
+        } catch (e) { /* 忽略 */ }
+      };
+      requestAnimationFrame(() => {
+        if (token !== this._globalRefreshToken) return;
+        this._globalRefreshTimer = setTimeout(run, 0);
+      });
+    } catch (e) { /* 忽略 */ }
   }
 
   /**
@@ -1538,9 +2132,11 @@ export class TUtils {
       const rootMap = this.getNodeDomRootMap();
       for (const node of allNodes) {
         if (!node || node.id === undefined) continue;
-        // rgthree 行控件适配层：Vue 渲染的 DOM widget 不走 Canvas 绘制，
-        // 必须在 DOM 同步路径挂载（子图容器内部的行同样需要）
-        this.ensureRgthreeToggleAdapter(node);
+        // 可选插件适配器：Vue 渲染的 DOM widget / 原生行控件不走 Canvas 绘制，
+        // 在 DOM 同步路径也补挂一次（只对已注册且匹配的适配器生效，子图内部同样处理）。
+        if (findLabelAdapters(node).length) {
+          syncAdaptersForNode(node, this.getLabelAdapterContext());
+        }
         // 子图内部节点可能与主图节点使用相同 id，处理该 id 下全部匹配的 DOM 根
         const roots = rootMap.get(String(node.id)) || [];
         if (!roots.length) continue;
@@ -1562,6 +2158,9 @@ export class TUtils {
           // 节点内的按钮控件（如 rgthree 随机种的 Randomize Each Time）
           // 没有 widget-name/label，文本直接渲染在 button 里，单独处理
           this.translateNodeButtons(root);
+          // 插件自绘 DOM widget（addDOMWidget）：内部文案由插件直接写进 DOM，
+          // 统一交给通用 DOM 翻译（标记根 + 动态观察器；输入控件由 tSkip 排除）。
+          try { translateCustomDomWidgets(node); } catch (e) { /* 忽略 */ }
 
           // 控件名标签
           for (const wEl of root.querySelectorAll('[data-testid="node-widget"][data-widget-name]')) {
@@ -1765,6 +2364,10 @@ export class TUtils {
         const walk = (obj, prefix) => {
           for (const [k, v] of Object.entries(obj || {})) {
             const path = prefix ? prefix + "." + k : k;
+            // nodeDefs 由 injectNodeDefsI18n 单独管理（带完整快照/还原）；
+            // 通用 Menu 注入不能把 nodeDefs.* 当成宿主 UI 词条写中文，
+            // 否则关闭翻译后 snapshot 恢复仍会覆盖到带中文的当前消息，导致残留。
+            if (path === "nodeDefs" || path.startsWith("nodeDefs.")) continue;
             if (typeof v === "string") {
               if (!index.has(v)) index.set(v, []);
               index.get(v).push(path);
@@ -1803,15 +2406,77 @@ export class TUtils {
           }
         }
         if (count) composer.mergeLocaleMessage(locale, patch);
+        // 英文界面（或宿主未加载中文语言包）时，把本插件节点词典按官方 nodeDefs
+        // 结构注入当前 composer：宿主新建节点时 addInputWidget 会直接读取它，
+        // 首帧即中文，不再依赖把中文写进 locales/en/nodeDefs.json。
+        this.injectNodeDefsI18n(enabled, composer, locale);
       } else {
         // 关闭翻译：把注入过的 key 恢复为英文原文
-        if (!this._i18nInjected.size) return;
-        const patch = {};
-        for (const [path, original] of this._i18nInjected) setPath(patch, path, original);
-        composer.mergeLocaleMessage(locale, patch);
-        this._i18nInjected.clear();
+        if (this._i18nInjected.size) {
+          const patch = {};
+          for (const [path, original] of this._i18nInjected) setPath(patch, path, original);
+          composer.mergeLocaleMessage(locale, patch);
+          this._i18nInjected.clear();
+        }
+        this.injectNodeDefsI18n(false, composer, locale);
       }
     } catch (e) { /* 忽略 */ }
+  }
+
+  /**
+   * 把节点词典按官方 nodeDefs 结构注入当前 composer 语言（仅非中文界面）。
+   * 注入前保存该语言原始 nodeDefs 快照，关闭翻译时整体还原，保证宿主默认状态干净。
+   */
+  static injectNodeDefsI18n(enabled, composer, locale) {
+    try {
+      if (!composer) return;
+      if (!this._nodeDefsInjected) this._nodeDefsInjected = new Map();
+      if (!enabled) {
+        const snapshot = this._nodeDefsInjected.get(locale);
+        if (snapshot === undefined) return;
+        const current = composer.getLocaleMessage?.(locale) || {};
+        const restored = { ...current };
+        if (snapshot === null) delete restored.nodeDefs;
+        else restored.nodeDefs = snapshot;
+        composer.setLocaleMessage(locale, restored);
+        this._nodeDefsInjected.delete(locale);
+        this._nodeDefsAppliedPatch?.delete(locale);
+        return;
+      }
+      // 宿主界面语言本身是中文时，官方语言包已包含中文 nodeDefs，无需重复注入。
+      if (locale !== "en") return;
+      if (!this._nodeDefsInjected.has(locale)) {
+        const current = composer.getLocaleMessage?.(locale) || {};
+        const existing = current.nodeDefs;
+        this._nodeDefsInjected.set(locale, existing === undefined ? null : JSON.parse(JSON.stringify(existing)));
+      }
+      // 后端在词典响应里附带按官方结构编译好的 NodeDefs（仅包含当前已加载节点类），
+      // 直接注入；这样标题/描述/字段名/tooltip/输出槽都由宿主官方 getter 读取。
+      const patch = this.T?.NodeDefs || null;
+      if (patch && typeof patch === "object" && Object.keys(patch).length) {
+        // 幂等：同一份 patch 已注入当前 composer 的该 locale 时不再重复 merge，
+        // 避免每次开启翻译都对 1800+ nodeDefs 做一次 vue-i18n 全量响应式合并（实测 ~140ms）。
+        if (this._nodeDefsAppliedPatch && this._nodeDefsAppliedPatch.get(locale) === patch) return;
+        composer.mergeLocaleMessage(locale, { nodeDefs: patch });
+        if (!this._nodeDefsAppliedPatch) this._nodeDefsAppliedPatch = new Map();
+        this._nodeDefsAppliedPatch.set(locale, patch);
+      }
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /** 读取宿主 composer 当前语言下的官方 nodeDefs 条目（无则返回 null）。 */
+  static getHostNodeDef(classType) {
+    try {
+      if (!classType) return null;
+      const composer = this.getAppI18nComposer();
+      if (!composer) return null;
+      const locale = composer.locale?.value || "en";
+      const defs = composer.getLocaleMessage?.(locale)?.nodeDefs;
+      if (!defs) return null;
+      return defs[classType] || null;
+    } catch (e) {
+      return null;
+    }
   }
 
   static applySubgraphButtonI18n(enabled) {
@@ -2117,7 +2782,7 @@ export class TUtils {
   /** 用户手动改过的端口/控件名：有自定义 label 且不是插件写入的译文标记 */
   static isUserCustomLabel(item, node = null) {
     if (!item) return false;
-    if (item._uiiaiii_label !== undefined || item._uiiaiii_applied !== undefined) return false;
+    if (item._uiiaiii_applied !== undefined) return false;
     const label = item.label;
     if (typeof label !== "string" || !label || label === item.name) return false;
     // 命中字典译文的 label 是翻译残留，不是用户自定义，关闭时要恢复
@@ -2388,6 +3053,16 @@ export class TUtils {
   }
 
   /**
+   * 安装已注册适配器的一次性原型钩子（例如控制器刷新包装）。
+   * 核心不包含任何具体插件名；适配器内部保证幂等。
+   */
+  static patchLabelAdapterPrototypes() {
+    try {
+      patchAdapters(this.getLabelAdapterContext());
+    } catch (e) { /* 忽略，不影响第三方插件自身逻辑 */ }
+  }
+
+  /**
    * 关闭翻译后，子图往往是之后才打开的：内部节点 DOM 新插入时补做一次英文恢复。
    * 只处理新增的节点 DOM；新增内容本身没有中文时直接跳过，避免无谓写入。
    * 观察器保持到重新开启翻译为止。
@@ -2456,8 +3131,7 @@ export class TUtils {
         if (!Array.isArray(list)) continue;
         for (const item of list) {
           if (!item) continue;
-          if (item._uiiaiii_label !== undefined || item._uiiaiii_applied !== undefined
-              || item._uiiaiii_tl_orig !== undefined || item._original_name) return true;
+          if (item._uiiaiii_applied !== undefined) return true;
           if (typeof item.label === "string"
               && (this.containsCjk(item.label) || isAlreadyTranslatedText(item.label))) return true;
           if (typeof item.localized_name === "string" && isAlreadyTranslatedText(item.localized_name)) return true;
@@ -2486,10 +3160,21 @@ export class TUtils {
 
       // 开关/字典未变化时跳过完整翻译（退出/再次进入子图不重复处理同一节点）
       const applyState = `${isTranslationEnabled() ? 1 : 0}:${TUtils._dictVersion || 0}`;
-      if (node._uiiaiii_apply_state === applyState) return;
+      if (node._uiiaiii_apply_state === applyState) {
+        // 叠加层节点：显示由 getter 按开关返回缓存译文，宿主回写只更新 base，无需指纹修复。
+        if (displayOverlay.isManaged(node)) return;
+        // 未安装叠加的节点（子图容器 / 极少数非响应式对象）保留旧指纹修复路径。
+        if (this.nodeTranslationNeedsRepair(node)) {
+          delete node._uiiaiii_apply_state;
+        } else {
+          this.syncNodeTitleTranslation(node);
+          return;
+        }
+      }
 
-      // 关闭翻译且没有任何中文残留时，无需逐字段恢复
-      if (!isTranslationEnabled() && !this.nodeHasTranslationResidue(node)) {
+      // 关闭翻译且没有任何中文残留时，无需逐字段恢复。
+      // 叠加层管理的节点：底层 base 永远是原文，没有“残留”需要清理，直接返回。
+      if (!isTranslationEnabled() && !displayOverlay.isManaged(node) && !this.nodeHasTranslationResidue(node)) {
         node._uiiaiii_apply_state = applyState;
         return;
       }
@@ -2503,6 +3188,12 @@ export class TUtils {
       }
 
       if (!isTranslationEnabled()) {
+        // 叠加层节点：只清译文缓存并通知重渲染，底层 base 从未被改写，无需还原。
+        if (displayOverlay.isManaged(node)) {
+          this.restoreNodeDisplay(node);
+          node._uiiaiii_apply_state = applyState;
+          return;
+        }
         for (let key of keys) {
           // 子蓝图内部节点的 inputs/outputs 可能来自原型/投影，不能用 own property 限制
           if (!Array.isArray(node[key])) continue;
@@ -2537,6 +3228,9 @@ export class TUtils {
       
       // 即使该节点类型没有 Nodes 字典条目也继续：前端动态创建的控件文案可能只在 Menu 字典中
       var t = (nodesT && nodesT[class_type]) || {};
+      // 宿主官方 nodeDefs（内置语言包 + 运行时注入）：优先于本插件词典的通用兜底来源。
+      // 这样后端新节点、官方自带中文的节点无需逐个补词典即可自动翻译。
+      const hostDef = this.getHostNodeDef(class_type);
 
       // 把在场节点类的字段名→译文合并进 Menu。
       // Nodes 2.0 在英文界面下不会加载官方 nodeDefs，控件名/端口名只能靠
@@ -2563,7 +3257,7 @@ export class TUtils {
         if (!Array.isArray(node[key])) continue;
         
         const dict = t[key] || {};
-        node[key].forEach((item) => {
+        node[key].forEach((item, itemIndex) => {
           if (!item || !item.name) return;
           // 下拉控件创建时即安装选项显示映射（弹层打开时直接显示译文）
           if (key === "widgets") TUtils.ensureComboOptionLabel(item);
@@ -2574,11 +3268,41 @@ export class TUtils {
             delete item.label;
           }
           let translation = dict[item.name];
+          // 宿主 nodeDefs 兜底：节点词典没有收录的字段/输出槽，用官方语言包里的译文。
+          if (!translation && hostDef) {
+            if (key === "outputs") {
+              const out = hostDef.outputs && hostDef.outputs[String(itemIndex)];
+              if (out && typeof out.name === "string" && out.name && out.name !== item.name) {
+                translation = out.name;
+              }
+            } else {
+              const field = hostDef.inputs && hostDef.inputs[item.name];
+              if (field && typeof field.name === "string" && field.name && field.name !== item.name) {
+                translation = field.name;
+              }
+            }
+          }
+          // 新版前端的 inputs 同时包含“由控件转换而来的输入”，其名字与 widgets 字典对应；
+          // 例如 ManualSigmas 的输入 sigmas 译文只收录在 widgets 段，这里按控件名再查一次。
+          if (!translation && key === "inputs" && t.widgets && typeof t.widgets[item.name] === "string") {
+            translation = t.widgets[item.name];
+          }
           // 端口/控件都额外查 Menu 兜底：子图内部节点或第三方节点
           // 可能只在 Menu 里有通用字段译文（如 video → 视频）
           if (!translation) {
             const menuT = this.T.Menu || {};
-            translation = menuT[item.name] || (item.label && menuT[item.label]) || null;
+            // 全局 Menu 里可能存在与字段名同名、但语义无关的条目（如 sigmas → Sigmas，
+            // 来自下拉选项），不能把它当作节点字段译文；字段名只认节点词典。
+            const fallback = menuT[item.name];
+            if (typeof fallback === "string" && fallback && fallback !== item.name
+                && !this.containsCjk(fallback) && fallback.toLowerCase() === String(item.name).toLowerCase()) {
+              // 原样回写/仅大小写不同的值不是译文。
+            } else if (typeof fallback === "string" && fallback && fallback !== item.name) {
+              translation = fallback;
+            }
+            if (!translation && item.label && menuT[item.label]) {
+              translation = menuT[item.label];
+            }
             // 动态子字段（如 format.codec）按最后一段再查一次
             if (!translation && typeof item.name === "string" && item.name.includes(".")) {
               const tail = item.name.split(".").pop();
@@ -2590,16 +3314,23 @@ export class TUtils {
           }
           if (translation) {
             if (key === "widgets") {
-              // widgets 译文也只写 _uiiaiii_label，绘制时临时映射；
-              // 不持久改写 label，避免任何序列化污染
-              const hasNativeTranslation = item.label && isAlreadyTranslatedText(item.label) && !item._original_name;
+              // 首选叠加层：widget.label getter 按开关返回译文/原文，宿主写英文只改 base。
+              if (this.overlaySetWidgetLabel(item, translation)) return;
+              // 回退（无法安装 accessor 的普通对象）：直接写 label，保存时由 patchSerialization 还原。
+              const hasNativeTranslation = item.label && isAlreadyTranslatedText(item.label) && item._uiiaiii_orig_label === undefined;
               if (!hasNativeTranslation) {
                 this.safeApplyTranslation(item, translation);
+              } else if (item._uiiaiii_applied !== translation) {
+                // 官方 i18n 先写入了译文（没有本插件账本）：补记原文为 name，便于关闭翻译还原。
+                this.recordItemLabelOrigin(item, item.name);
+                item._uiiaiii_applied = translation;
               }
             } else {
-              // inputs/outputs：译文只存自定义属性 _uiiaiii_label，绝不写 slot.label，
-              // 否则会被 LiteGraph 序列化进工作流 JSON 造成持久污染
-              this.applySlotTranslation(item, translation);
+              // 首选叠加层：slot.label/localized_name 双字段 getter 按开关返回译文/原文。
+              if (!this.overlaySetSlotLabel(item, translation)) {
+                // 回退：直接写 label，原文记录在账本，保存时临时还原。
+                this.applySlotTranslation(item, translation);
+              }
             }
           }
         });
@@ -2618,6 +3349,7 @@ export class TUtils {
         delete node._translation_custom_title;
       }
       const titleT = (t.hasOwnProperty("title") ? t["title"] : null)
+        || (hostDef && typeof hostDef.display_name === "string" && hostDef.display_name && hostDef.display_name !== class_type ? hostDef.display_name : null)
         || this.T.Menu?.[class_type]
         || (protoTitle ? this.T.Menu?.[protoTitle] : null);
       if (titleT) {
@@ -2626,11 +3358,13 @@ export class TUtils {
         if (!node._translation_custom_title && !this.isCustomNodeTitle(node)) {
           this.applyNodeTitleDisplay(node, titleT);
         } else {
-          delete node._uiiaiii_title;
-          if (node._translation_custom_title) delete node._uiiaiii_orig_title_instance;
+          if (!displayOverlay.isManaged(node)) {
+            delete node._uiiaiii_title;
+            if (node._translation_custom_title) delete node._uiiaiii_orig_title_instance;
+          }
         }
       } else {
-        delete node._uiiaiii_title;
+        if (!displayOverlay.isManaged(node)) delete node._uiiaiii_title;
       }
       
       // 输入钩子只包装一次：重复 apply 时不再层层嵌套闭包
@@ -2648,7 +3382,12 @@ export class TUtils {
             this.inputs.forEach((i) => {
               if (oldInputs.includes(i.name)) return;
               if (widgetsT && i.widget?.name in widgetsT) {
-                TUtils.applySlotTranslation(i, widgetsT[i.widget?.name]);
+                const slotT = widgetsT[i.widget?.name];
+                if (!slotT || slotT === i.name || TUtils.isOversizedFieldLabel(i.name, slotT)) return;
+                // 首选叠加层：新端口立即接管，base 保持原文；装不上 accessor 才回退旧直接写入。
+                if (!TUtils.overlaySetSlotLabel(i, slotT)) {
+                  TUtils.applySlotTranslation(i, slotT);
+                }
               }
             });
           }
@@ -2663,8 +3402,13 @@ export class TUtils {
           }
           const widgetsT = TUtils.T.Nodes?.[this.comfyClass || this.type]?.widgets;
           if (widgetsT && slot.name in widgetsT) {
-            if (TUtils.needsTranslation(slot)) {
-              TUtils.applySlotTranslation(slot, widgetsT[slot.name]);
+            const slotT = widgetsT[slot.name];
+            if (slotT && slotT !== slot.name && !TUtils.isOversizedFieldLabel(slot.name, slotT)
+                && TUtils.needsTranslation(slot)) {
+              // 首选叠加层：新端口立即接管，base 保持原文；装不上 accessor 才回退旧直接写入。
+              if (!TUtils.overlaySetSlotLabel(slot, slotT)) {
+                TUtils.applySlotTranslation(slot, slotT);
+              }
             }
           }
           return res;
@@ -2682,13 +3426,18 @@ export class TUtils {
           // 控件创建完毕后立刻检查翻译
           if (isTranslationEnabled() && res && res.name) {
             let class_type = this.constructor.comfyClass || this.constructor.type;
-            let dict = TUtils.T.Nodes[class_type];
-            if (dict && dict["widgets"] && res.name in dict["widgets"]) {
-              const widgetT = dict["widgets"][res.name];
-              if (!TUtils.isOversizedFieldLabel(res.name, widgetT)) {
-                TUtils.safeApplyTranslation(res, widgetT);
+              let dict = TUtils.T.Nodes[class_type];
+              if (dict && dict["widgets"] && res.name in dict["widgets"]) {
+                const widgetT = dict["widgets"][res.name];
+                if (widgetT && !TUtils.isOversizedFieldLabel(res.name, widgetT)
+                    && (TUtils.needsTranslation(res)
+                        || (res._uiiaiii_applied !== undefined && res._uiiaiii_applied !== widgetT))) {
+                  // 首选叠加层：新控件立即接管，base 保持原文；装不上 accessor 才回退旧直接写入。
+                  if (!TUtils.overlaySetWidgetLabel(res, widgetT)) {
+                    TUtils.safeApplyTranslation(res, widgetT);
+                  }
+                }
               }
-            }
           }
           return res;
         };
@@ -2973,65 +3722,6 @@ export class TUtils {
       error("添加节点标题监听失败:", e);
     }
   }
-
-  /**
-   * 绘制前把显示层译文映射到 LiteGraph 真正读取的字段（slot.label / node.title），绘制后立刻还原。
-   *
-   * 为什么需要：本插件把译文存放在自定义属性 _uiiaiii_label / _uiiaiii_title 中，
-   * 而 LiteGraph 绘制端口名与节点标题时读取的是 slot.label / node.title。
-   * 在绘制瞬间临时映射，界面即可显示译文，同时 label / title 在任何时刻都保持英文原文，
-   * 从结构上杜绝译文被序列化进工作流——无需拦截序列化，也无需事后清理。
-   */
-  static patchNodeDrawing() {
-    try {
-      if (typeof LGraphCanvas === "undefined" || LGraphCanvas.prototype._uiiaiii_draw_patched) return;
-      const origDrawNode = LGraphCanvas.prototype.drawNode;
-      if (typeof origDrawNode !== "function") return;
-
-      LGraphCanvas.prototype.drawNode = function (node) {
-        if (!node) return origDrawNode.apply(this, arguments);
-        const restore = [];
-        const pushRestore = (obj, key, val, remove) => restore.push({ obj, key, val, remove });
-
-        if (node._uiiaiii_title !== undefined) {
-          if (TUtils.isCustomNodeTitle(node)) {
-            // 用户已手动改名：自定义标题优先，撤销显示层译文
-            delete node._uiiaiii_title;
-          } else {
-            pushRestore(node, "title", node.title, false);
-            node.title = node._uiiaiii_title;
-          }
-        }
-
-        // 端口显示名：新版前端（ComfyUI 1.4+）给 socket 预置了 localized_name
-        // 作为内置 i18n 的显示字段，其优先级高于 label。只映射 label 时，
-        // 带 localized_name 的端口仍显示英文，因此两处都在绘制瞬间映射。
-        const applySlot = (slot) => {
-          if (!slot || slot._uiiaiii_label === undefined) return;
-          const hadOwn = Object.prototype.hasOwnProperty.call(slot, "label");
-          pushRestore(slot, "label", slot.label, !hadOwn);
-          slot.label = slot._uiiaiii_label;
-          const hadLN = Object.prototype.hasOwnProperty.call(slot, "localized_name");
-          pushRestore(slot, "localized_name", slot.localized_name, !hadLN);
-          slot.localized_name = slot._uiiaiii_label;
-        };
-        if (Array.isArray(node.inputs)) node.inputs.forEach(applySlot);
-        if (Array.isArray(node.outputs)) node.outputs.forEach(applySlot);
-
-        try {
-          return origDrawNode.apply(this, arguments);
-        } finally {
-          for (const r of restore) {
-            if (r.remove) delete r.obj[r.key];
-            else r.obj[r.key] = r.val;
-          }
-        }
-      };
-      LGraphCanvas.prototype._uiiaiii_draw_patched = true;
-    } catch (e) {
-      error("拦截节点绘制失败:", e);
-    }
-  }
 }
 
 const ext = {
@@ -3059,13 +3749,13 @@ const ext = {
       TUtils.watchSubgraphGraphChange();
       TUtils.addNodeTitleMonitoring(app);
 
-      // 绘制瞬间把译文映射到 label / title（绘制后还原），译文本身永不写入这些会被序列化的字段
-      TUtils.patchNodeDrawing();
       // 保存工作流时临时剥离翻译字段，保证 JSON 干净
       TUtils.patchSerialization();
 
       // 节点标题按开关应用或还原（函数内部自行判断开关）
       TUtils.applyNodeTypeTranslation(app);
+      // 已注册的可选适配器：安装一次性原型钩子（如控制器刷新后重算显示译文）
+      TUtils.patchLabelAdapterPrototypes();
 
       // setup 阶段 Pinia 可能尚未就绪，延迟重建搜索索引，
       // 否则英文界面下 Fuse 索引仍是旧英文，中文查询命中不了
@@ -3075,6 +3765,7 @@ const ext = {
       // 以下函数均按开关决定是否安装翻译钩子（关闭时内部提前返回，不做任何改写）
       TUtils.applyContextMenuTranslation(app);
       TUtils.installMenuTranslation(app);
+      TUtils.installDynamicLabelTemplates();
       TUtils.addRegisterNodeDefCB(app);
 
       addPanelButtons(app);
@@ -3153,6 +3844,18 @@ const ext = {
       const nodeT = TUtils.T.Nodes[node.constructor.comfyClass || node.constructor.type];
       const translatedTitle = nodeT?.title;
 
+      // 叠加层节点：node.title 的 getter 已按开关返回译文/原文，底层 base 由宿主 configure()
+      // 写入英文原文即可，无需清状态重译；只需刷新标题译文缓存（字典可能刚加载/切换语言）。
+      if (displayOverlay.isManaged(node)) {
+        // 宿主 configure() 已把工作流中的原文/宿主译文写回实例（slot.label/localized_name、
+        // widget label 都可能被重置）：清除去重状态，让 applyNodeTranslation 重新完整应用，
+        // 由叠加层恢复/刷新全部译文缓存与访问器。
+        delete node._uiiaiii_apply_state;
+        TUtils.applyNodeTranslation(node);
+        TUtils.scheduleNodeBatch(node);
+        return;
+      }
+
       // 已知译文标题是历史残留，不能当成用户自定义标题；
       // 否则刷新工作流后关闭翻译也恢复不回来。
       // 字典尚未加载时无法判断，不能贸然标记为自定义标题。
@@ -3161,6 +3864,9 @@ const ext = {
           && node.title !== translatedTitle && !isAlreadyTranslatedText(node.title)) {
         node._translation_custom_title = true;
       }
+      // configure() 已把序列化数据里的英文 title 写回实例，清掉 nodeCreated 阶段的去重状态，
+      // 让 loadedGraphNode 重新完整应用一次译文（否则提前返回会让 Nodes 2.0 标题停留英文）。
+      delete node._uiiaiii_apply_state;
       TUtils.applyNodeTranslation(node);
       // 合并到全局防抖批量：DOM 渲染完成后统一补一次翻译/恢复，
       // 避免每个节点各自安排定时器造成多次可见刷新
@@ -3187,3 +3893,7 @@ if (app && typeof app.registerExtension === "function") {
 } else {
   console.error("[UIIIAIII Toolkit] 无法获取 ComfyUI app，界面翻译未注册");
 }
+
+// 内置可选适配器：只声明“如何识别/翻译该插件的显示层”，由核心按需调度。
+// 新增第三方兼容时在 web/js/adapters/ 下增加模块并在此注册即可，核心 main.js 无需改动。
+registerLabelAdapter(rgthreeLabelAdapter);

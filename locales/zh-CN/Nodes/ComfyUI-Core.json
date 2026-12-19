@@ -7583,7 +7583,13 @@
         }
     },
     "ManualSigmas": {
-        "title": "自定义Sigmas"
+        "title": "自定义Sigmas",
+        "widgets": {
+            "sigmas": "Sigmas值"
+        },
+        "outputs": {
+            "SIGMAS": "Sigmas值"
+        }
     },
     "MarigoldV2PostProcess": {
         "title": "Marigold V2 后处理",
@@ -13409,19 +13415,24 @@
         }
     },
     "Flux31TextToVideoNode": {
-        "title": "Flux 3.1 文生视频"
+        "title": "Flux 3.1 文生视频",
+        "description": "通过 FLUX 3.1 根据文本提示生成带有同步音频的视频。"
     },
     "Flux31ImageToVideoNode": {
-        "title": "Flux 3.1 图生视频"
+        "title": "Flux 3.1 图生视频",
+        "description": "使用 FLUX 3.1 为图像制作动画：它将成为带同步音频的视频片段起始帧。"
     },
     "Flux31ReferenceToVideoNode": {
-        "title": "Flux 3.1 参考生视频"
+        "title": "Flux 3.1 参考生视频",
+        "description": "通过 FLUX 3.1 基于 1 至 8 个参考素材生成带同步音频的视频：图像承载主体和场景，视频片段提供运动或可就地编辑，音频则成为配乐或人声。在提示词中将它们称为 {'@'}Image1、{'@'}Video1 和 {'@'}Audio1。"
     },
     "MeshyEditModelNode": {
-        "title": "Meshy：编辑模型"
+        "title": "Meshy：编辑模型",
+        "description": "根据一句话提示词重塑无纹理的 Meshy 模型。结果是一个新的无纹理高面数 GLB。"
     },
     "MeshyRiggingCheckNode": {
-        "title": "Meshy：绑定检查"
+        "title": "Meshy：绑定检查",
+        "description": "在运行绑定模型前，询问 Meshy 已完成的模型能否进行绑定和制作动画，以及适合哪种动画类型。"
     },
     "OpenModelState": {
         "title": "加载或创建模型状态",

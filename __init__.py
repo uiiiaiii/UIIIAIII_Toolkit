@@ -28,6 +28,7 @@ API Key 配置（以下方式任选其一）：
 - 设置环境变量 AGNES_API_KEY / MODELSCOPE_API_TOKEN
 """
 
+import asyncio
 import logging
 import json
 
@@ -436,6 +437,43 @@ try:
     logger.info("翻译功能端点已注册：/agnes-translate/*")
 
     # ============================================================
+    # 增量翻译（P3）：只把尚未翻译的新增节点/字段交给 LLM，结果带缓存
+    # ============================================================
+    @PromptServer.instance.routes.get("/uiiiaiii/incremental-translation/plan")
+    async def incremental_translation_plan(request):
+        """只读：返回当前已加载节点相对现有词典的增量待译清单（不调用 API）。"""
+        try:
+            from . import incremental_translation as inc
+            loop = asyncio.get_running_loop()
+            result = await loop.run_in_executor(None, inc.plan_incremental_translation)
+            return web.json_response(result, status=200)
+        except Exception as e:
+            logger.warning("增量翻译计划生成失败：%s", e)
+            return web.json_response({"error": str(e)}, status=500)
+
+    @PromptServer.instance.routes.post("/uiiiaiii/incremental-translation/run")
+    async def incremental_translation_run(request):
+        """执行增量翻译：未配置 API key 时安全跳过，返回增量计划统计。"""
+        try:
+            from . import incremental_translation as inc
+            body = {}
+            try:
+                if request.can_read_body:
+                    body = await request.json()
+            except Exception:
+                body = {}
+            dry_run = bool(body.get("dry_run", False)) if isinstance(body, dict) else False
+            include_existing = bool(body.get("include_existing", False)) if isinstance(body, dict) else False
+            loop = asyncio.get_running_loop()
+            result = await loop.run_in_executor(
+                None, lambda: inc.run_incremental_translation(include_existing=include_existing, dry_run=dry_run)
+            )
+            return web.json_response(result, status=200)
+        except Exception as e:
+            logger.warning("增量翻译执行失败：%s", e)
+            return web.json_response({"error": str(e)}, status=500)
+
+    # ============================================================
     # Nodes 2.0 兼容：启动完成后同步 ComfyUI 官方 i18n 语言包
     # ============================================================
     # 官方前端只读取 locales/<官方语言>/nodeDefs.json，且 CustomNodeManager
@@ -443,6 +481,9 @@ try:
     # （输出端口按 RETURN_TYPES 顺序映射索引），早于浏览器首次请求。
     async def _sync_official_i18n_on_startup(_app):
         try:
+            # 自动补齐当前后端已加载节点的词典缺口（只读 /object_info 与前端内置官方
+            # 中文语言包，不调用 LLM、不覆盖已有译法），随后再生成官方 nodeDefs。
+            translation_service.backfill_node_dictionaries()
             translation_service.sync_official_node_defs(force=True)
         except Exception as e:
             logger.warning("启动时同步官方语言包失败：%s", e)
